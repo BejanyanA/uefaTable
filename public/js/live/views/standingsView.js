@@ -346,7 +346,9 @@ function drawSheetHead(self) {
   const season = table?.data?.season;
   const text = el("span", "lvs-sheet-text");
   text.append(el("span", "lvs-sheet-name", competition ? competition.name : ""));
-  if (Number.isInteger(season)) text.append(el("span", "lvs-sheet-season", seasonText(season, competition)));
+  // Only for our own competitions: for others "2026" may mean 2026/27
+  // (Europe) or the year 2026 (Argentina, Brazil), and we cannot tell which.
+  if (Number.isInteger(season) && competition?.featured) text.append(el("span", "lvs-sheet-season", seasonText(season, competition)));
   sheet.title.replaceChildren(...(competition ? [logo(competition.logo, 24, "lvs-sheet-logo")] : []), text);
 }
 

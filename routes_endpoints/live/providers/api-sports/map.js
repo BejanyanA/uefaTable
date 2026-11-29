@@ -262,15 +262,35 @@ const STAGES = [
   [/quarter|1\/4/, STANDING_ZONE.QUARTER_FINALS],
   [/semi/, STANDING_ZONE.SEMI_FINALS],
 ];
+// [their words, zone, its qualifying, the cup's name for the legend]. Other
+// confederations first: "CAF Champions League" is not the Champions League.
+const C = STANDING_ZONE;
 const CUPS = [
-  [/champions league/, STANDING_ZONE.CHAMPIONS_LEAGUE, STANDING_ZONE.CHAMPIONS_LEAGUE_QUALIFYING],
-  [/europa league/, STANDING_ZONE.EUROPA_LEAGUE, STANDING_ZONE.EUROPA_LEAGUE_QUALIFYING],
-  [/conference league/, STANDING_ZONE.CONFERENCE_LEAGUE, STANDING_ZONE.CONFERENCE_LEAGUE_QUALIFYING],
+  [/caf champions league/, C.CONTINENTAL, C.CONTINENTAL_QUALIFYING, "CAF Champions League"],
+  [/caf confederation cup|confederation cup/, C.CONTINENTAL_2, C.CONTINENTAL_2_QUALIFYING, "CAF Confederation Cup"],
+  [/afc champions league two|acl two|afc cup/, C.CONTINENTAL_2, C.CONTINENTAL_2_QUALIFYING, "AFC Champions League Two"],
+  [/afc champions league|acl elite/, C.CONTINENTAL, C.CONTINENTAL_QUALIFYING, "AFC Champions League Elite"],
+  [/concacaf champions|champions cup/, C.CONTINENTAL, C.CONTINENTAL_QUALIFYING, "CONCACAF Champions Cup"],
+  [/ofc champions league/, C.CONTINENTAL, C.CONTINENTAL_QUALIFYING, "OFC Champions League"],
+  [/libertadores|\blibc\b/, C.CONTINENTAL, C.CONTINENTAL_QUALIFYING, "Copa Libertadores"],
+  [/sudamericana|\bsud\b/, C.CONTINENTAL_2, C.CONTINENTAL_2_QUALIFYING, "Copa Sudamericana"],
+  [/leagues cup/, C.CONTINENTAL_2, C.CONTINENTAL_2_QUALIFYING, "Leagues Cup"],
+  [/champions league/, C.CHAMPIONS_LEAGUE, C.CHAMPIONS_LEAGUE_QUALIFYING, null],
+  [/europa league/, C.EUROPA_LEAGUE, C.EUROPA_LEAGUE_QUALIFYING, null],
+  [/conference league/, C.CONFERENCE_LEAGUE, C.CONFERENCE_LEAGUE_QUALIFYING, null],
 ];
+
+// The name of the other confederation's cup a description names, for the
+// legend ("Copa Libertadores"), or null.
+export function zoneCupName(description) {
+  const text = String(description || "").toLowerCase();
+  const found = CUPS.find(([re]) => re.test(text));
+  return found ? found[3] : null;
+}
 
 // Raised when the reading of their words changes, so stored tables are read
 // again (service.js compares it).
-export const ZONES_VERSION = 3;
+export const ZONES_VERSION = 4;
 
 function stageOf(text) {
   // "Play Offs: 1/16-finals" in a league phase is the knockout play-off
@@ -285,6 +305,11 @@ export function standingZone(description, leagueName = "") {
   const text = String(description || "").toLowerCase().trim();
   if (!text) return null;
   const own = String(leagueName || "").toLowerCase();
+  // A league split in two: its top and bottom groups.
+  if (/championship (group|round)|title (group|round)|(upper|top) (group|half|six)/.test(text)) return STANDING_ZONE.CHAMPIONSHIP_ROUND;
+  if (/relegation (group|round)|(lower|bottom) (group|half|six)/.test(text)) return STANDING_ZONE.RELEGATION_ROUND;
+  // Serie B's "Play Out": a play-off against relegation.
+  if (/play.?out/.test(text)) return STANDING_ZONE.RELEGATION_PLAYOFF;
   if (/relegation/.test(text)) {
     return /^relegation/.test(text) && !/play.?off|round/.test(text)
       ? STANDING_ZONE.RELEGATION : STANDING_ZONE.RELEGATION_PLAYOFF;
@@ -294,6 +319,12 @@ export function standingZone(description, leagueName = "") {
     // A stage of this very competition.
     if (re.test(own)) return stageOf(text);
     return /qualif|play.?off/.test(text) ? qualifying : zone;
+  }
+  // The league's own play-offs ("Promotion - Primera A (Apertura - Play
+  // Offs)"): its title play-offs, not a promotion.
+  if (own && text.includes(own) && /play.?offs?/.test(text)) {
+    const stage = STAGES.find(([re]) => re.test(text));
+    return stage ? stage[1] : STANDING_ZONE.PLAYOFFS;
   }
   // A knockout stage ("Promotion - Euro (Play Offs: 1/8-finals)", "Round of
   // 32", "Play Offs: Quarter-finals") before plain promotion.
@@ -319,6 +350,8 @@ const QUALIFYING_BELOW = {
   [STANDING_ZONE.EUROPA_LEAGUE]: STANDING_ZONE.CONFERENCE_LEAGUE_QUALIFYING,
   [STANDING_ZONE.EUROPA_LEAGUE_QUALIFYING]: STANDING_ZONE.CONFERENCE_LEAGUE_QUALIFYING,
   [STANDING_ZONE.CONFERENCE_LEAGUE]: STANDING_ZONE.CONFERENCE_LEAGUE_QUALIFYING,
+  [STANDING_ZONE.CONTINENTAL]: STANDING_ZONE.CONTINENTAL_QUALIFYING,
+  [STANDING_ZONE.CONTINENTAL_2]: STANDING_ZONE.CONTINENTAL_2_QUALIFYING,
 };
 
 function tableZones(group, leagueName) {
@@ -344,7 +377,17 @@ export function mapStandings(items) {
       name: groups.length > 1 ? (group[0]?.group || null) : null,
       rows: group.map((r, i) => {
         const zone = groupZones[i];
-        if (zone && !zones.some((z) => z.key === zone)) zones.push({ key: zone, label: zoneLabel(r.description) });
+        if (zone && !zones.some((z) => z.key === zone)) {
+          const entry = { key: zone, label: zoneLabel(r.description) };
+          // Another confederation's cup: its name, for the legend.
+          // A vague "Qualifying" under it takes the name of the cup above.
+          const base = zone.replace(/_qualifying$/, "");
+          const name = zone.startsWith("continental")
+            ? zoneCupName(r.description) || zones.find((z) => z.key === base)?.name || null
+            : null;
+          if (name) entry.name = name;
+          zones.push(entry);
+        }
         return makeStanding({
           rank: r.rank,
           team: makeTeam({ id: `t_${r.team?.id}`, name: r.team?.name, logo: r.team?.logo }),
@@ -388,7 +431,8 @@ function mapCompetition(league) {
     country: international ? null : { name: league.country, flag: league.flag },
     logo: league.logo,
     featured: false,
-    hasStandings: false,
+    // The provider says per competition whether it keeps a table.
+    hasStandings: Boolean(league.standings),
   });
 }
 
@@ -424,19 +468,23 @@ function mapFixture(item) {
 
 // A list of their fixtures -> { matches, competitions } in our model.
 // One broken item never loses the rest of the list.
+// `tableSeasons`: for each competition that keeps a table, the season its
+// matches are in ({ c_128: 2026 }), so its table can be asked for later.
 export function mapFixtures(items) {
   const matches = [];
   const competitions = {};
+  const tableSeasons = {};
   for (const item of items) {
     try {
       const { match, competition } = mapFixture(item);
       matches.push(match);
       competitions[competition.key] = competition;
+      if (item.league?.standings && Number.isInteger(item.league.season)) tableSeasons[competition.key] = item.league.season;
     } catch {
       // Skip an item we cannot read.
     }
   }
-  return { matches, competitions };
+  return { matches, competitions, tableSeasons };
 }
 
 // Body parts we name, found in their injury wording ("Sprained Ankle",

@@ -91,6 +91,20 @@ test("featured competitions keep our name and logo; others come from the provide
   assert.ok(international, "an international competition has no country");
 });
 
+test("other competitions say whether they keep a table, with the season for it", () => {
+  const items = sample("date");
+  const { competitions, tableSeasons } = mapFixtures(items);
+  for (const item of items) {
+    const key = item.league.id === 2 ? "champions-league" : `c_${item.league.id}`;
+    if (key === "champions-league") continue;
+    assert.equal(competitions[key].hasStandings, Boolean(item.league.standings), key);
+    if (item.league.standings) assert.equal(tableSeasons[key], item.league.season, key);
+    else assert.equal(key in tableSeasons, false, key);
+  }
+  // Featured ones keep our own setting.
+  assert.equal(competitions["champions-league"].hasStandings, true);
+});
+
 test("live matches carry goals and cards in our words", () => {
   const { matches } = mapFixtures(sample("live"));
   assert.equal(matches.length, 4);

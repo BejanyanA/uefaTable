@@ -19,6 +19,8 @@ async function fixtures(env, params) {
 }
 
 // Every match of one UTC calendar date ("2026-11-25"), all competitions.
+// Also `tableSeasons`: { competitionKey: season } for the competitions that
+// keep a table.
 export function getMatchesByDate(env, { date }) {
   return fixtures(env, { date, timezone: "UTC" });
 }

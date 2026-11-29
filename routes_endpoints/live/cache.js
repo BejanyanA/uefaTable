@@ -65,6 +65,20 @@ export async function write(env, key, value, now) {
     .bind(key, JSON.stringify(value), now).run();
 }
 
+// Merge `change` into a stored object in one step inside the database
+// (JSON merge: a key set to null is removed), so two writers at the same
+// moment do not undo each other. Creates the row if there is none.
+export async function merge(env, key, change, now) {
+  await env.core_data
+    .prepare(
+      `INSERT INTO live_cache (key, body, fetched_at, refreshing_until) VALUES (?, ?, ?, 0)
+       ON CONFLICT(key) DO UPDATE SET
+         body = json_patch(CASE WHEN json_valid(live_cache.body) THEN live_cache.body ELSE '{}' END, excluded.body),
+         fetched_at = excluded.fetched_at`
+    )
+    .bind(key, JSON.stringify(change), now).run();
+}
+
 // Change a stored copy without making it look newer than it is.
 export async function patch(env, key, change) {
   const current = await read(env, key);

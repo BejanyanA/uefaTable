@@ -55,6 +55,14 @@ export const ZONE_COLORS = {
   europa_league_qualifying: "#ffcc66",
   conference_league: "#30d158",
   conference_league_qualifying: "#7fe0a0",
+  // Another confederation's first and second cup: the colours of the
+  // Champions League and the Europa League.
+  continental: "#0a84ff",
+  continental_qualifying: "#64d2ff",
+  continental_2: "#ff9f0a",
+  continental_2_qualifying: "#ffcc66",
+  championship_round: "#5e5ce6",
+  relegation_round: "#ffd60a",
   round_of_16: "#30d158",
   round_of_32: "#30d158",
   quarter_finals: "#30d158",
@@ -82,7 +90,13 @@ function drawLegend(zones, rows) {
     const mark = el("span", "lvd-zone-mark");
     mark.style.background = ZONE_COLORS[zone.key] || ZONE_COLORS.other;
     const key = `live_zone_${zone.key}`;
-    item.append(mark, el("span", null, zone.key !== "other" && has(key) ? t(key) : zone.label));
+    // Another confederation's cup: its own name ("Copa Libertadores") in our
+    // words around it; without a name, the provider's words.
+    const continental = zone.key.startsWith("continental");
+    const text = continental
+      ? (zone.name ? t(key, { name: zone.name }) : zone.label)
+      : zone.key !== "other" && has(key) ? t(key) : zone.label;
+    item.append(mark, el("span", null, text));
     box.append(item);
   }
   return box;

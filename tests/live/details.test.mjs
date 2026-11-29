@@ -201,6 +201,20 @@ test("standings zones: each place's line in our words, per competition", async (
   assert.equal(standingZone("Round of 32", "World Cup"), "round_of_32");
   assert.equal(standingZone("Next Round", "World Cup"), "next_round");
   assert.equal(standingZone("Promotion - Nations League A", "UEFA Nations League"), "promotion");
+  // Other confederations' cups are not the UEFA ones (seen 2026-11-30).
+  assert.equal(standingZone("Promotion - CAF Champions League (Qualification)", "Botola Pro"), "continental_qualifying");
+  assert.equal(standingZone("Promotion - CAF Confederation Cup (Qualification)", "Botola Pro"), "continental_2_qualifying");
+  assert.equal(standingZone("Promotion - Copa Libertadores (Group Stage)", "Serie A"), "continental");
+  assert.equal(standingZone("Promotion - Copa Sudamericana (Group Stage)", "Serie A"), "continental_2");
+  assert.equal(standingZone("LIBC CL group stage", "Liga Profesional Argentina"), "continental");
+  assert.equal(standingZone("LIBC Play-offs", "Liga Profesional Argentina"), "continental_qualifying");
+  // A league split in two, Serie B's play-out, a league's own play-offs.
+  assert.equal(standingZone("Promotion - Bundesliga (Championship Group)", "Bundesliga"), "championship_round");
+  assert.equal(standingZone("Bundesliga (Relegation Group)", "Bundesliga"), "relegation_round");
+  assert.equal(standingZone("Serie B (Play Out)", "Serie B"), "relegation_playoff");
+  assert.equal(standingZone("Promotion - Primera A (Apertura - Play Offs)", "Primera A"), "playoffs");
+  assert.equal(standingZone("Promotion - Liga MX (Apertura - Play Offs: Quarter-finals)", "Liga MX"), "quarter_finals");
+  assert.equal(standingZone("Promotion - Serie A", "Serie B"), "promotion");
   assert.equal(standingZone(null, "La Liga"), null);
   assert.equal(standingZone("Something new", "La Liga"), "other");
 
@@ -211,6 +225,12 @@ test("standings zones: each place's line in our words, per competition", async (
     ["champions_league", "champions_league", "champions_league", "champions_league_qualifying", "europa_league", "conference_league_qualifying", null]);
   assert.deepEqual(league("Bundesliga", ["Champions League league stage", "Europa League league stage", "Qualifying", null, "Relegation Playoffs", "Relegation"]),
     ["champions_league", "europa_league", "conference_league_qualifying", null, "relegation_playoff", "relegation"]);
+
+  // The legend names another confederation's cup, also for a vague place under it.
+  const brazil = mapStandings([{ league: { name: "Serie A", season: 2026, standings: [["Promotion - Copa Libertadores (Group Stage)", "Qualifying", "Promotion - Copa Sudamericana (Group Stage)", null].map((description, i) => ({
+    rank: i + 1, team: { id: i + 1, name: `T${i + 1}` }, description, all: {} }))] } }]);
+  assert.deepEqual(brazil.tables[0].rows.map((r) => r.zone), ["continental", "continental_qualifying", "continental_2", null]);
+  assert.deepEqual(brazil.zones.map((z) => [z.key, z.name]), [["continental", "Copa Libertadores"], ["continental_qualifying", "Copa Libertadores"], ["continental_2", "Copa Sudamericana"]]);
 
   assert.equal(currentSeasonOf([{ seasons: [{ year: 2020 }, { year: 2024, current: true }] }]), 2024);
   assert.equal(currentSeasonOf([{ seasons: [{ year: 2021 }, { year: 2017 }] }]), 2021);

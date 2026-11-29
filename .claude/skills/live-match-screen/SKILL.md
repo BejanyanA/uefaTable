@@ -197,8 +197,16 @@ number included, with its longer form.
   `date=` for another day). The right part of that heading (count and
   chevron) still opens and closes the group. Back, Escape and the chevron
   return to the list where it was left (`dayLeague`, `closeDayLeague` in
-  liveData.js, the same `backPending` guard as matches). Competitions we do
-  not feature have `hasStandings: false`, so their heading stays one button.
+  liveData.js, the same `backPending` guard as matches). Every competition
+  the provider keeps a table for has `hasStandings: true` (the server notes
+  them from the day lists, `tables-known`); those without stay one button.
+  Their sheet shows no season line: "2026" may mean 2026/27 or the year 2026.
+- **Zones of other continents:** `continental` / `continental_2` (+
+  `_qualifying`) for another confederation's first and second club cup,
+  coloured like the Champions League and the Europa League, the legend using
+  the cup's `name`; `championship_round` / `relegation_round` for a split
+  league. A provider description read differently means raising
+  `ZONES_VERSION` (map.js) and the number in `loadStandings` (service.js).
 - **Zones are worked out on the server** (`standingZone` in the provider's
   map.js) from the provider's descriptions: each competition's own words
   (`1/8` → round of 16, `Play Offs: 1/16` → knockout play-offs, "Promotion -

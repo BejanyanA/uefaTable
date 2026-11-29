@@ -244,6 +244,15 @@ export const STANDING_ZONE = Object.freeze({
   EUROPA_LEAGUE_QUALIFYING: "europa_league_qualifying",
   CONFERENCE_LEAGUE: "conference_league",
   CONFERENCE_LEAGUE_QUALIFYING: "conference_league_qualifying",
+  // Another confederation's club cups (Copa Libertadores, CAF Champions
+  // League, ...): its first and second cup. The zone's `name` says which.
+  CONTINENTAL: "continental",
+  CONTINENTAL_QUALIFYING: "continental_qualifying",
+  CONTINENTAL_2: "continental_2",
+  CONTINENTAL_2_QUALIFYING: "continental_2_qualifying",
+  // A league split in two after the first rounds (Austria, Israel, Scotland).
+  CHAMPIONSHIP_ROUND: "championship_round",
+  RELEGATION_ROUND: "relegation_round",
   ROUND_OF_16: "round_of_16",
   ROUND_OF_32: "round_of_32",
   QUARTER_FINALS: "quarter_finals",

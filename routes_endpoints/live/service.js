@@ -159,6 +159,9 @@ async function loadDate(env, ctx, utcDate, now, quota) {
 
   // A date whose matches are all over does not change any more.
   const freshFor = (have) => {
+    // A copy stored before competitions said whether they keep a table
+    // (2026-11-30) is fetched again once.
+    if (have && have.version !== DAY_VERSION) return 0;
     if (have && have.matches.length > 0 && have.matches.every(isOver)) return FRESH.dateFinished;
     return (utcDate > today ? FRESH.dateAhead : FRESH.dateInProgress) * slow;
   };
@@ -170,11 +173,43 @@ async function loadDate(env, ctx, utcDate, now, quota) {
     now,
     mayRefresh: share < STOP_AT,
     fetcher: async () => {
-      const { matches, competitions, quota: left } = await getProvider(env).getMatchesByDate(env, { date: utcDate });
+      const { matches, competitions, tableSeasons, quota: left } = await getProvider(env).getMatchesByDate(env, { date: utcDate });
       await recordQuota(env, left, Date.now());
-      return { matches, competitions };
+      await rememberTables(env, competitions, tableSeasons, Date.now()).catch((err) => console.error(`live: could not note tables: ${err?.message || err}`));
+      return { matches, competitions, version: DAY_VERSION };
     },
   });
+}
+
+const DAY_VERSION = 2;
+
+// The competitions seen in the day lists that keep a table, with the season
+// their matches are in: { key: { season, competition, at } }. A table may be
+// asked for only for these (and our featured ones), so no address can make
+// us call the provider for a competition nobody plays in. Kept for 30 days
+// after a competition was last seen.
+const KEY_TABLES = "tables-known";
+const TABLES_KEEP_MS = 30 * 24 * HOUR;
+
+async function rememberTables(env, competitions, tableSeasons, now) {
+  const seen = Object.entries(tableSeasons || {}).filter(([key, season]) => Number.isInteger(season) && competitions?.[key] && featuredIndex(key) < 0);
+  if (seen.length === 0) return;
+  const have = (await cache.read(env, KEY_TABLES))?.value || {};
+  const change = {};
+  // Not seen for a month: dropped (null removes it in the merge).
+  for (const [key, entry] of Object.entries(have)) if (!entry || now - entry.at >= TABLES_KEEP_MS) change[key] = null;
+  for (const [key, season] of seen) {
+    const old = have[key];
+    // Written again at most once a day per competition unless its season changes.
+    if (old && old.season === season && now - old.at < 24 * HOUR) continue;
+    change[key] = { season, competition: competitions[key], at: now };
+  }
+  if (Object.keys(change).length > 0) await cache.merge(env, KEY_TABLES, change, now);
+}
+
+async function knownTable(env, key) {
+  const copy = await cache.read(env, KEY_TABLES);
+  return copy?.value?.[key] || null;
 }
 
 // Ask the provider how a few matches stand now, and correct the stored days
@@ -425,7 +460,7 @@ function loadStandings(env, ctx, competition, season, now, quota) {
     key: `standings:${competition}:${season}`,
     // A copy stored before rows carried their zone (2026-11-30), or read with
     // an older reading of the provider's words, is fetched again once.
-    freshFor: (have) => (have?.standings && have.standings.zonesVersion !== 3 ? 0 : fresh),
+    freshFor: (have) => (have?.standings && have.standings.zonesVersion !== 4 ? 0 : fresh),
     wait: false,
     now,
     mayRefresh: share < STOP_AT,
@@ -478,8 +513,9 @@ async function missingFor(env, ctx, match, now, quota) {
 
 // A competition's whole table (GET /competitions/{key}/standings), from the
 // same stored copy the match details use. Featured competitions may be asked
-// for directly; any other only once one of its matches has been opened (its
-// table is stored then), so no address can cause a call we did not plan.
+// for directly; any other only if a day list showed it with a table
+// (KEY_TABLES) or its table is already stored, so no address can cause a call
+// for a competition nobody plays in.
 export const STANDINGS_REFRESH_SECONDS = 30 * 60;
 
 export function currentSeason(now) {
@@ -518,14 +554,17 @@ async function seasonNow(env, ctx, key, now, quota) {
 export async function getCompetitionStandings(env, ctx, { key, season, now }) {
   const featured = featuredIndex(key) >= 0;
   const quota = await readQuota(env, now);
-  const year = Number.isInteger(season) ? season : await seasonNow(env, ctx, key, now, quota);
-  if (!featured && !(await cache.read(env, `standings:${key}:${year}`))) throw new LiveError("not_found", 404);
+  // Any other competition: one the day lists showed with a table (its season
+  // is known from its matches), or one whose table is already stored.
+  const known = featured ? null : await knownTable(env, key);
+  const year = Number.isInteger(season) ? season : known ? known.season : await seasonNow(env, ctx, key, now, quota);
+  if (!featured && !known && !(await cache.read(env, `standings:${key}:${year}`))) throw new LiveError("not_found", 404);
   const copy = await loadStandings(env, ctx, key, year, now, quota);
   const standings = copy.value.standings;
   if (!standings || standings.tables.length === 0) throw new LiveError("not_found", 404);
   return {
     data: {
-      competition: featuredCompetition(key),
+      competition: featuredCompetition(key) || known?.competition || null,
       season: Number.isInteger(standings.season) ? standings.season : year,
       tables: standings.tables,
       // The zones the rows use, in order: { key, label } (label: the

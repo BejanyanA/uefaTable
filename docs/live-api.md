@@ -103,6 +103,9 @@ So every client must:
 ```
 
 - `featured`: one of the competitions this site puts first.
+- `hasStandings`: the competition keeps a table, which
+  `GET /live/v1/competitions/{key}/standings` gives. For a competition we do
+  not feature it comes from the provider (since 2026-11-30).
 - `kind`: `league`, `cup` or `national` for featured competitions; `null`
   when we do not know.
 - `country`: `null` for international competitions.
@@ -391,9 +394,13 @@ that starts in summer. A season is named by the year it starts in (`2026` for
 2026/27, `2026` for the 2026 World Cup).
 Match details carry `season`; a client showing a match's table passes it.
 
-A featured competition can be asked for at any time. Any other answers
-`not_found` until one of its matches has been opened (its table is stored
-then). A competition without a table also answers `not_found`.
+A featured competition can be asked for at any time. Any other can be asked
+for once a day list has shown it with `hasStandings: true` (in the last 30
+days), or once one of its matches has been opened; before that it answers
+`not_found`, so made-up keys cause no provider calls. For such a competition
+the season, when not given, is the one its matches were in, and
+`competition` is what the day list showed. A competition without a table
+also answers `not_found`.
 
 ```json
 {
@@ -438,12 +445,20 @@ then). A competition without a table also answers `not_found`.
   `conference_league_qualifying`, `round_of_16`, `round_of_32`,
   `quarter_finals`, `semi_finals`, `next_round`, `third_placed`,
   `knockout_playoffs`, `playoffs`, `promotion`, `promotion_playoff`,
-  `relegation`, `relegation_playoff`, `other`. Clients draw a coloured line by
+  `relegation`, `relegation_playoff`, `continental`, `continental_qualifying`,
+  `continental_2`, `continental_2_qualifying`, `championship_round`,
+  `relegation_round`, `other`. `continental` is another confederation's first
+  club cup (Copa Libertadores, CAF Champions League, AFC Champions League
+  Elite, CONCACAF Champions Cup), `continental_2` its second (Copa
+  Sudamericana, CAF Confederation Cup, AFC Champions League Two);
+  `championship_round` / `relegation_round` are the two halves of a league
+  split during the season. Clients draw a coloured line by
   the rank and a legend under the table. A new value may be added later;
   treat an unknown one like `other`.
 - `zones`: the zones the rows use, in table order, as `{ key, label }`.
   `label` is the provider's own words, for a client with no text of its own
-  for that key.
+  for that key. A `continental*` zone also has `name`, the cup's name
+  (`"Copa Libertadores"`), when it is known.
 - `competition`: `null` for a competition we do not feature (the client
   already has it from the match).
 - `meta.refreshAfterSeconds`: 1800.
@@ -457,6 +472,9 @@ then). A competition without a table also answers `not_found`.
 
 ## Change log
 
+- 2026-11-30: `hasStandings` is now set for competitions we do not feature,
+  and their tables can be asked for; new zones `continental*`,
+  `championship_round`, `relegation_round`, and `name` on zones.
 - 2026-11-30: standings rows gained `zone`, answers gained `zones`; without
   `season` the provider's current season is used.
 - 2026-11-30: standings rows gained `home` and `away`.
