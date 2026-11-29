@@ -290,7 +290,7 @@ export function zoneCupName(description) {
 
 // Raised when the reading of their words changes, so stored tables are read
 // again (service.js compares it).
-export const ZONES_VERSION = 5;
+export const ZONES_VERSION = 6;
 
 function stageOf(text) {
   // "Play Offs: 1/16-finals" in a league phase is the knockout play-off
@@ -367,8 +367,15 @@ function tableZones(group, leagueName) {
 
 function splitByGroup(rows) {
   const names = [...new Set(rows.map((r) => r?.group || ""))];
-  if (names.length <= 1) return [rows];
-  return names.map((name) => rows.filter((r) => (r?.group || "") === name));
+  if (names.length > 1) return names.map((name) => rows.filter((r) => (r?.group || "") === name));
+  // One name for all, but the places start again at 1: one table each time.
+  const parts = [];
+  for (const r of rows) {
+    const last = parts[parts.length - 1];
+    if (!last || !(Number(r?.rank) > Number(last[last.length - 1]?.rank))) parts.push([r]);
+    else last.push(r);
+  }
+  return parts;
 }
 
 export function mapStandings(items) {
@@ -377,12 +384,14 @@ export function mapStandings(items) {
   // Usually one list per group; some competitions (Bolivia's Nacional B)
   // send all groups in one list, each row naming its group: split those.
   const groups = league.standings.filter(Array.isArray).flatMap(splitByGroup);
+  const named = new Set(groups.map((g) => g[0]?.group || "")).size > 1;
   // The zones used, in the order they first appear, for the legend.
   const zones = [];
   const tables = groups.map((group) => {
     const groupZones = tableZones(group, league.name);
     return {
-      name: groups.length > 1 ? (group[0]?.group || null) : null,
+      // Named only when the groups have names of their own.
+      name: named ? (group[0]?.group || null) : null,
       rows: group.map((r, i) => {
         const zone = groupZones[i];
         if (zone && !zones.some((z) => z.key === zone)) {

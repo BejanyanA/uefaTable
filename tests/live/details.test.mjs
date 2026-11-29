@@ -231,6 +231,14 @@ test("standings zones: each place's line in our words, per competition", async (
     rank: (i % 2) + 1, team: { id: i + 1, name: `T${i + 1}` }, group, description: null, all: {} }))] } }]);
   assert.deepEqual(mixed.tables.map((t) => [t.name, t.rows.map((r) => r.rank)]), [["Group A", [1, 2]], ["Group B", [1, 2]]]);
 
+  const restarts = mapStandings([{ league: { name: "Nacional B", season: 2026, standings: [[1, 2, 1, 2, 3].map((rank, i) => ({
+    rank, team: { id: i + 1, name: `T${i + 1}` }, group: "Nacional B", description: null, all: {} }))] } }]);
+  assert.deepEqual(restarts.tables.map((t) => t.rows.map((r) => r.rank)), [[1, 2], [1, 2, 3]]);
+  assert.deepEqual(restarts.tables.map((t) => t.name), [null, null], "no heading repeated on every block");
+  // A normal league stays one table.
+  assert.equal(mapStandings([{ league: { name: "L", season: 2026, standings: [[1, 2, 3].map((rank, i) => ({
+    rank, team: { id: i + 1, name: `T${i + 1}` }, group: "L", description: null, all: {} }))] } }]).tables.length, 1);
+
   // The legend names another confederation's cup, also for a vague place under it.
   const brazil = mapStandings([{ league: { name: "Serie A", season: 2026, standings: [["Promotion - Copa Libertadores (Group Stage)", "Qualifying", "Promotion - Copa Sudamericana (Group Stage)", null].map((description, i) => ({
     rank: i + 1, team: { id: i + 1, name: `T${i + 1}` }, description, all: {} }))] } }]);

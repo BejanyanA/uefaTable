@@ -460,7 +460,7 @@ function loadStandings(env, ctx, competition, season, now, quota) {
     key: `standings:${competition}:${season}`,
     // A copy stored before rows carried their zone (2026-11-30), or read with
     // an older reading of the provider's words, is fetched again once.
-    freshFor: (have) => (have?.standings && have.standings.zonesVersion !== 5 ? 0 : fresh),
+    freshFor: (have) => (have?.standings && have.standings.zonesVersion !== 6 ? 0 : fresh),
     wait: false,
     now,
     mayRefresh: share < STOP_AT,
