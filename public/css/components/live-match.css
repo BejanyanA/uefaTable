@@ -45,8 +45,9 @@
 
 /* The small score bar (owner, 2026-11-29): teams, score and the time,
    fixed right under the tabs. It hangs below the tab row instead of taking
-   room in it, so nothing moves when it appears. Shown on Lineups and
-   Statistics, and on Summary once the big score has scrolled under. */
+   room in it, so nothing moves when it appears. Shown on Statistics and
+   Table, on Summary once the big score has scrolled under, and on Lineups
+   once the pitch has. */
 .lvd {
   --lvd-mini-h: 2.75rem;
   /* How far it tucks up toward the tabs (owner, 2026-11-29). */
@@ -141,7 +142,6 @@
 }
 
 /* Lineups and Statistics start below it. */
-.lvd[data-tab="lineups"] .lvd-body,
 .lvd[data-tab="stats"] .lvd-body,
 .lvd[data-tab="table"] .lvd-body {
   padding-top: calc(var(--lvd-mini-h) - var(--lvd-mini-lift));
@@ -1849,7 +1849,6 @@
     top: var(--lv-sticky-top, 0px);
   }
 
-  .lvd[data-tab="lineups"] .lvd-body,
   .lvd[data-tab="stats"] .lvd-body,
   .lvd[data-tab="table"] .lvd-body {
     padding-top: 0;

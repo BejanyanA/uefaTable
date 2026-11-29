@@ -370,8 +370,8 @@ function draw(self, state) {
 // ---- the small score bar under the tabs (owner, 2026-11-29)
 //
 // Teams, score and the time in one short row, fixed under the tabs: always
-// on Lineups and Statistics (they have no score of their own), and on
-// Summary once the big score has scrolled under the tabs.
+// on Statistics and Table, on Summary once the big score has scrolled under
+// the tabs, and on Lineups once the pitch has.
 
 function drawMini(self, match) {
   const key = match
@@ -414,10 +414,13 @@ function drawMini(self, match) {
 function showMini(self) {
   let on = false;
   if (self.mini.childElementCount > 0) {
-    if (self.tab === "lineups" || self.tab === "stats" || self.tab === "table") on = true;
-    else if (self.tab === "summary" && self.head.childElementCount > 0) {
-      on = self.head.getBoundingClientRect().bottom <= self.bar.getBoundingClientRect().bottom;
-    }
+    // Under the bar's bottom edge: the part has scrolled under the tabs.
+    const under = (node) => Boolean(node) && node.getBoundingClientRect().bottom <= self.bar.getBoundingClientRect().bottom;
+    if (self.tab === "stats" || self.tab === "table") on = true;
+    else if (self.tab === "summary" && self.head.childElementCount > 0) on = under(self.head);
+    // Lineups has the teams on its pitch: the bar comes once the pitch has
+    // gone under the tabs (owner, 2026-11-30).
+    else if (self.tab === "lineups") on = under(self.panel.querySelector(".lvd-pitch"));
   }
   self.root.classList.toggle("has-mini", on);
 }
