@@ -172,3 +172,14 @@ export function localDate(iso, timeZone) {
   const get = (type) => parts.find((p) => p.type === type)?.value;
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
+
+// A long name shortened to an initial: "Aleksandar Pavlović" -> "A. Pavlović",
+// "Virgil van Dijk" -> "V. van Dijk". A name already in that form, or a
+// single name, stays as it is.
+export function initialName(name) {
+  const parts = String(name || "").trim().split(/\s+/);
+  if (parts.length < 2 || /\.$/.test(parts[0])) return parts.join(" ");
+  const particle = parts.findIndex((p, i) => i > 0 && i < parts.length - 1 && /^[a-zà-ÿ]/.test(p));
+  const surname = particle > 0 ? parts.slice(particle) : parts.slice(-1);
+  return `${parts[0][0]}. ${surname.join(" ")}`;
+}

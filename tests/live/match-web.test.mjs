@@ -116,3 +116,12 @@ test("an event minute in two parts, for small added time", async () => {
   assert.deepEqual(eventMinuteParts({ minute: 90, addedTime: 2 }), { minute: "90'", added: "+2" });
   assert.deepEqual(eventMinuteParts({ minute: 67, addedTime: null }), { minute: "67'", added: "" });
 });
+
+test("long names shorten to an initial", async () => {
+  const { initialName } = await import("../../public/js/live/format.js");
+  assert.equal(initialName("Aleksandar Pavlović"), "A. Pavlović");
+  assert.equal(initialName("Hákon Arnar Haraldsson"), "H. Haraldsson");
+  assert.equal(initialName("Virgil van Dijk"), "V. van Dijk");
+  assert.equal(initialName("B. Özer"), "B. Özer");
+  assert.equal(initialName("Rodrygo"), "Rodrygo");
+});

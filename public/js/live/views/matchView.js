@@ -8,7 +8,7 @@
 import { langMap, currentLang } from "../../modules/LanguageManager.js";
 import * as api from "../api.js";
 import {
-  dateParts, eventMinute, eventMinuteParts, kickoffDateTime, kickoffTime, localDate, matchStatus,
+  dateParts, eventMinute, eventMinuteParts, initialName, kickoffDateTime, kickoffTime, localDate, matchStatus,
   scoreText, statShares, statText, updatedAgo,
 } from "../format.js";
 import { createMatchStore } from "../matchStore.js";
@@ -297,6 +297,7 @@ function draw(self, state) {
     };
     const panel = draws[self.tab]();
     self.panel.replaceChildren(...panel);
+    fitNames(self.panel);
     if (self.slide) {
       self.panel.classList.remove("is-from-right", "is-from-left");
       void self.panel.offsetWidth; // restart the slide
@@ -514,7 +515,7 @@ function drawEvent(e) {
       // The name is shortened with "..." when it is long; the arrow stays.
       const line = el("span", `${className} lvd-event-line`);
       const sign = icon(arrow, `lvd-arrow ${arrowClass}`, { strokeWidth: 2.4 });
-      const words = el("span", "lvd-event-name", name || "");
+      const words = nameEl("lvd-event-name", name || "");
       if (e.side === "home") line.append(words, sign);
       else line.append(sign, words);
       return line;
@@ -528,13 +529,16 @@ function drawEvent(e) {
     const note = e.type === "var"
       ? (e.detail ? t(`live_var_${e.detail}`) : t("live_var_check"))
       : e.assist ? t("live_assist", { name: e.assist }) : look.note ? t(look.note) : null;
-    lines = [el("span", "lvd-event-main", e.player || t(look.label))];
+    lines = [e.player ? nameEl("lvd-event-main", e.player) : el("span", "lvd-event-main", t(look.label))];
     if (note) lines.push(el("span", "lvd-event-sub", note));
     label = [t(look.label), e.player, note && note !== t(look.label) ? note : null].filter(Boolean).join(", ");
   }
   text.append(...lines);
-  if (e.type === "substitution") what.append(text);
-  else what.append(mark, text);
+  // A short line from the minute to the event, on the event's side.
+  const link = el("span", "lvd-event-link");
+  link.setAttribute("aria-hidden", "true");
+  if (e.type === "substitution") what.append(link, text);
+  else what.append(link, mark, text);
 
   const minute = el("span", "lvd-event-min");
   minute.append(minuteNode(e, { fixed: true }));
@@ -653,6 +657,23 @@ function minuteNode(e, { fixed = false } = {}) {
   if (parts.added) mark.append(el("sup", "lvd-event-added", parts.added));
   box.append(mark);
   return box;
+}
+
+// A player's name that becomes "A. Pavlović" when the whole name does not
+// fit (fitNames, once the panel is on screen), then ends in "..." if even
+// that is too long.
+function nameEl(className, name) {
+  const node = el("span", className, name);
+  const short = initialName(name);
+  if (short !== name) node.dataset.short = short;
+  node.title = name;
+  return node;
+}
+
+function fitNames(root) {
+  for (const node of root.querySelectorAll("[data-short]")) {
+    if (node.scrollWidth > node.clientWidth + 1) node.textContent = node.dataset.short;
+  }
 }
 
 // "Dayot Upamecano" -> "Upamecano": the name a score line uses.

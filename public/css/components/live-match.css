@@ -515,6 +515,24 @@
   line-height: 1;
 }
 
+/* A short line from the minute to the event on its side. */
+.lvd-event-link {
+  flex: none;
+  width: 0.625rem;
+  height: 1px;
+  background: rgba(235, 235, 245, 0.3);
+}
+
+/* A little room between the minute and the line, so an added "+2" never
+   touches it. */
+.lvd-event--away .lvd-event-link {
+  margin-left: 0.375rem;
+}
+
+.lvd-event--home .lvd-event-link {
+  margin-right: 0.375rem;
+}
+
 /* A substitution line: the name shortens, the arrow keeps its place. */
 .lvd-event-line {
   display: flex;
