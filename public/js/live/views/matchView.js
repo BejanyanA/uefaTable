@@ -41,7 +41,9 @@ const ICONS = {
 // The Info tab's pictures: a clock (kick-off), a stadium, a whistle (referee).
 const INFO_ICONS = {
   kickoff: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-  venue: '<ellipse cx="12" cy="14" rx="9" ry="4.5"/><ellipse cx="12" cy="14" rx="4.5" ry="1.8"/><path d="M3 14V9.5C3 7 7 5 12 5s9 2 9 4.5V14"/><path d="M7.5 6v3.5M16.5 6v3.5"/>',
+  // A stadium seen from above: the stands around a pitch with its halfway
+  // line and centre circle.
+  venue: '<rect x="2" y="4.5" width="20" height="15" rx="7.5"/><rect x="6.5" y="8.5" width="11" height="7" rx="1"/><path d="M12 8.5v7"/><circle cx="12" cy="12" r="1.6"/>',
   referee: '<circle cx="8.5" cy="14" r="5"/><circle cx="8.5" cy="14" r="1.3"/><path d="M11.5 10L20.5 6.5V10.5L13 13"/>',
 };
 
