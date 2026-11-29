@@ -173,13 +173,22 @@ export function localDate(iso, timeZone) {
   return `${get("year")}-${get("month")}-${get("day")}`;
 }
 
-// A long name shortened to an initial: "Aleksandar Pavlović" -> "A. Pavlović",
-// "Virgil van Dijk" -> "V. van Dijk". A name already in that form, or a
-// single name, stays as it is.
+// A long name shortened to an initial: "Aleksandar Pavlović" -> "A. Pavlović".
+// With three words or more the surname cannot be guessed safely (Spanish
+// names carry two: "Daniel Olmo Carvajal" is Dani Olmo), so only the first
+// name is shortened: "D. Olmo Carvajal". A name already in that form, or a
+// single name, stays as it is. Clients prefer the line-ups' own short name
+// ("D. Olmo") when the player is in them.
 export function initialName(name) {
   const parts = String(name || "").trim().split(/\s+/);
   if (parts.length < 2 || /\.$/.test(parts[0])) return parts.join(" ");
-  const particle = parts.findIndex((p, i) => i > 0 && i < parts.length - 1 && /^[a-zà-ÿ]/.test(p));
-  const surname = particle > 0 ? parts.slice(particle) : parts.slice(-1);
-  return `${parts[0][0]}. ${surname.join(" ")}`;
+  return `${parts[0][0]}. ${parts.slice(1).join(" ")}`;
+}
+
+// The family name a score line shows: "D. Olmo" -> "Olmo",
+// "Aleksandar Pavlović" -> "Pavlović", "Daniel Olmo Carvajal" -> "Olmo Carvajal".
+export function familyName(name) {
+  const parts = String(name || "").trim().split(/\s+/);
+  if (parts.length < 2) return parts.join(" ");
+  return parts.slice(1).join(" ");
 }

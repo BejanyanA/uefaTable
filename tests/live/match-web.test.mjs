@@ -120,8 +120,17 @@ test("an event minute in two parts, for small added time", async () => {
 test("long names shorten to an initial", async () => {
   const { initialName } = await import("../../public/js/live/format.js");
   assert.equal(initialName("Aleksandar Pavlović"), "A. Pavlović");
-  assert.equal(initialName("Hákon Arnar Haraldsson"), "H. Haraldsson");
+  // Three words or more: the surname is not guessed (Spanish double names).
+  assert.equal(initialName("Daniel Olmo Carvajal"), "D. Olmo Carvajal");
   assert.equal(initialName("Virgil van Dijk"), "V. van Dijk");
   assert.equal(initialName("B. Özer"), "B. Özer");
   assert.equal(initialName("Rodrygo"), "Rodrygo");
+});
+
+test("the family name a score line shows", async () => {
+  const { familyName } = await import("../../public/js/live/format.js");
+  assert.equal(familyName("D. Olmo"), "Olmo");
+  assert.equal(familyName("Aleksandar Pavlović"), "Pavlović");
+  assert.equal(familyName("Daniel Olmo Carvajal"), "Olmo Carvajal");
+  assert.equal(familyName("Rodrygo"), "Rodrygo");
 });

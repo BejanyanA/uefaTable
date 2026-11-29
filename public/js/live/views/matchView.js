@@ -8,7 +8,7 @@
 import { langMap, currentLang } from "../../modules/LanguageManager.js";
 import * as api from "../api.js";
 import {
-  dateParts, eventMinute, eventMinuteParts, initialName, kickoffDateTime, kickoffTime, localDate, matchStatus,
+  dateParts, eventMinute, eventMinuteParts, familyName, initialName, kickoffDateTime, kickoffTime, localDate, matchStatus,
   scoreText, statShares, statText, updatedAgo,
 } from "../format.js";
 import { createMatchStore } from "../matchStore.js";
@@ -272,6 +272,7 @@ function draw(self, state) {
   }
 
   const data = state.data;
+  lineupNames = namesFrom(data.lineups);
   // Each part is drawn again only when what it shows changed, so a refresh
   // that brings nothing new moves nothing.
   const headKey = JSON.stringify([currentLang, self.tz, data.match, data.halfTime, data.competition?.key]);
@@ -404,7 +405,7 @@ function drawScorers(match) {
     }
     for (const [name, events] of byPlayer) {
       const item = el("li", "lvd-scorer");
-      const label = el("span", "lvd-scorer-name", surname(name));
+      const label = el("span", "lvd-scorer-name", surname(name, events[0].playerId));
       label.title = name;
       // "62', 90+2" with the added time small and red, as in the timeline.
       const times = el("span", "lvd-scorer-min");
@@ -512,25 +513,25 @@ function drawEvent(e) {
   if (e.type === "substitution") {
     // Only the small arrows by the names (no separate icon), on the side of
     // the names that faces the minute (owner, 2026-11-29).
-    const named = (className, arrow, arrowClass, name) => {
+    const named = (className, arrow, arrowClass, name, id) => {
       // The name is shortened with "..." when it is long; the arrow stays.
       const line = el("span", `${className} lvd-event-line`);
       const sign = icon(arrow, `lvd-arrow ${arrowClass}`, { strokeWidth: 2.4 });
-      const words = nameEl("lvd-event-name", name || "");
+      const words = nameEl("lvd-event-name", name || "", id);
       if (e.side === "home") line.append(words, sign);
       else line.append(sign, words);
       return line;
     };
     lines = [
-      named("lvd-event-main", ICONS.up, "is-on", e.player),
-      named("lvd-event-sub", ICONS.down, "is-off", e.playerOff),
+      named("lvd-event-main", ICONS.up, "is-on", e.player, e.playerId),
+      named("lvd-event-sub", ICONS.down, "is-off", e.playerOff, e.playerOffId),
     ];
     label = t("live_ev_sub_aria", { on: e.player || "", off: e.playerOff || "" });
   } else {
     const note = e.type === "var"
       ? (e.detail ? t(`live_var_${e.detail}`) : t("live_var_check"))
       : look.note ? t(look.note) : null;
-    lines = [e.player ? nameEl("lvd-event-main", e.player) : el("span", "lvd-event-main", t(look.label))];
+    lines = [e.player ? nameEl("lvd-event-main", e.player, e.playerId) : el("span", "lvd-event-main", t(look.label))];
     // The passer's name alone under the scorer (no "Assist:" word, owner);
     // screen readers still hear "Assist".
     if (e.assist) lines.push(nameEl("lvd-event-sub", e.assist));
@@ -673,9 +674,9 @@ function minuteNode(e, { fixed = false } = {}) {
 // A player's name that becomes "A. Pavlović" when the whole name does not
 // fit (fitNames, once the panel is on screen), then ends in "..." if even
 // that is too long.
-function nameEl(className, name) {
+function nameEl(className, name, id = null) {
   const node = el("span", className, name);
-  const short = initialName(name);
+  const short = (id && lineupNames.get(id)) || initialName(name);
   if (short !== name) node.dataset.short = short;
   node.title = name;
   return node;
@@ -688,9 +689,22 @@ function fitNames(root) {
 }
 
 // "Dayot Upamecano" -> "Upamecano": the name a score line uses.
-function surname(name) {
-  const parts = String(name || "").trim().split(/\s+/);
-  return parts[parts.length - 1] || "";
+function surname(name, id) {
+  return familyName(lineupNames.get(id) || name);
+}
+
+// The line-ups' own short names ("D. Olmo"), by player id: the safest short
+// form of a player's name. Filled from the answer before anything is drawn.
+let lineupNames = new Map();
+
+function namesFrom(lineups) {
+  const names = new Map();
+  for (const side of [lineups?.home, lineups?.away]) {
+    for (const p of [...(side?.starters || []), ...(side?.substitutes || [])]) {
+      if (p.id && p.name) names.set(p.id, p.name);
+    }
+  }
+  return names;
 }
 
 // "B. Özer" -> "Özer"; a single name stays as it is.
