@@ -315,7 +315,7 @@ function draw(self, state) {
   const shown = {
     info: () => [data.match.kickoff, data.venue, data.referee],
     summary: () => [data.match, data.halfTime, data.table],
-    lineups: () => [data.lineups, data.match.phase, data.missing],
+    lineups: () => [data.lineups, data.match.phase, data.missing, substitutionsOf(data.match)],
     stats: () => [data.statistics, data.match.phase],
   };
   const panelKey = JSON.stringify([currentLang, self.tz, self.tab, shown[self.tab]()]);
@@ -765,8 +765,47 @@ function drawLineups(data) {
     }
     subs.append(column);
   }
-  out.push(el("h2", "lvd-section-title", t("live_substitutes")), subs, ...drawMissing(data));
+  out.push(...drawSubstitutions(match), el("h2", "lvd-section-title", t("live_substitutes")), subs, ...drawMissing(data));
   return out;
+}
+
+function substitutionsOf(match) {
+  return (match.events || []).filter((e) => e.type === "substitution");
+}
+
+// The substitutions made so far, above the substitutes (owner, 2026-11-29):
+// the two teams side by side, each change with its minute, the player who
+// came on and, under them, the one who went off. A long name shortens to
+// "Y. Minteh", then ends in "...".
+function drawSubstitutions(match) {
+  const all = substitutionsOf(match);
+  if (all.length === 0) return [];
+  const card = el("div", "lvd-card lvd-bench lvd-subs");
+  for (const which of ["home", "away"]) {
+    const column = el("div", `lvd-bench-side lvd-bench-side--${which}`);
+    column.setAttribute("aria-label", match[which].team.name);
+    const list = el("ul", "lvd-bench-list");
+    for (const e of all.filter((x) => x.side === which)) {
+      const item = el("li", "lvd-subs-row");
+      const names = el("span", "lvd-subs-names");
+      const on = el("span", "lvd-subs-line lvd-subs-line--on");
+      on.append(icon(ICONS.up, "lvd-subs-icon lvd-mark-on", { strokeWidth: 2.6 }), nameEl("lvd-subs-name", e.player || "", e.playerId));
+      names.append(on);
+      if (e.playerOff) {
+        const off = el("span", "lvd-subs-line lvd-subs-line--off");
+        off.append(icon(ICONS.down, "lvd-subs-icon lvd-mark-off", { strokeWidth: 2.6 }), nameEl("lvd-subs-name", e.playerOff, e.playerOffId));
+        names.append(off);
+      }
+      const minute = el("span", "lvd-subs-min");
+      minute.append(minuteNode(e, { fixed: true }));
+      item.append(minute, names);
+      list.append(item);
+    }
+    if (list.childElementCount === 0) list.append(el("li", "lvd-missing-none", "-"));
+    column.append(list);
+    card.append(column);
+  }
+  return [el("h2", "lvd-section-title", t("live_substitutions")), card];
 }
 
 // Injured, suspended and other players who miss the match, the two teams

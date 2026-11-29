@@ -1227,6 +1227,59 @@
   height: 0.875rem;
 }
 
+/* Substitutions: the minute, then the player who came on over the one who
+   went off. */
+.lvd-subs-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0;
+}
+
+.lvd-subs-min {
+  flex: none;
+  min-width: 1.5rem;
+  color: var(--lv-text-2);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lvd-subs-names {
+  display: grid;
+  min-width: 0;
+  gap: 0.0625rem;
+}
+
+.lvd-subs-line {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.lvd-subs-icon {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.lvd-subs-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lvd-subs-line--on .lvd-subs-name {
+  font-size: 0.875rem;
+}
+
+.lvd-subs-line--off .lvd-subs-name {
+  color: var(--lv-text-2);
+  font-size: 0.75rem;
+}
+
 /* Injuries and suspensions: a sign, then the name over the reason. */
 .lvd-missing-player {
   display: flex;
