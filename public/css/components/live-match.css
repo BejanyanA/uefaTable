@@ -138,9 +138,11 @@
   background: var(--lv-row-bg);
 }
 
+/* A heading above a block starts where the block's content starts (the
+   block's 12px inner space), as iOS lines up a list's header. */
 .lvd-section-title {
   margin: 1.25rem 0 0.5rem;
-  padding: 0 0.25rem;
+  padding: 0 0.75rem;
   color: var(--lv-text-2);
   font-size: 0.8125rem;
   font-weight: 600;
