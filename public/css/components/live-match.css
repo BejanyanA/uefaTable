@@ -889,9 +889,12 @@
 
 /* The numbers' window: the browser keeps the up-and-down page scroll, the
    sideways moves come to sideScroll. */
+.lvd-st-grid {
+  touch-action: pan-y;
+}
+
 .lvd-st-clip {
   overflow: hidden;
-  touch-action: pan-y;
 }
 
 .lvd-st-strip {

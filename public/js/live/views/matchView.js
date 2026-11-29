@@ -227,7 +227,7 @@ function listenForSwipes(self, area) {
     const touch = e.touches.length === 1 ? e.touches[0] : null;
     const edge = touch && (touch.clientX < EDGE_PX || touch.clientX > window.innerWidth - EDGE_PX);
     // The tab row and the Table tab's numbers scroll sideways themselves.
-    start = touch && !edge && !e.target.closest(".lvd-seg, .lvd-st-clip")
+    start = touch && !edge && !e.target.closest(".lvd-seg, .lvd-st-grid")
       ? { x: touch.clientX, y: touch.clientY, at: performance.now() }
       : null;
   }, { passive: true });
@@ -753,7 +753,7 @@ function drawStandingsTable(table, ids) {
   }
 
   card.append(grid, sr);
-  sideScroll(card, [headStrip, bodyStrip], [headClip, bodyClip]);
+  sideScroll(card, grid, [headStrip, bodyStrip], bodyClip);
   return card;
 }
 
@@ -762,12 +762,12 @@ function drawStandingsTable(table, ids) {
 // frame, so they never drift apart, and they stop at both ends (no rubber
 // band). The browser keeps the up-and-down scrolling of the page
 // (touch-action: pan-y), so a swipe moves one way only.
-function sideScroll(card, strips, clips) {
+function sideScroll(card, area, strips, clip) {
   let x = 0;
   let v = 0;
   let frame = 0;
   let drag = null;
-  const max = () => Math.max(0, strips[1].scrollWidth - clips[1].clientWidth);
+  const max = () => Math.max(0, strips[1].scrollWidth - clip.clientWidth);
   const put = (next) => {
     x = Math.min(max(), Math.max(0, next));
     for (const strip of strips) strip.style.transform = `translate3d(${-x}px, 0, 0)`;
@@ -788,38 +788,37 @@ function sideScroll(card, strips, clips) {
     };
     frame = requestAnimationFrame(step);
   };
-  for (const clip of clips) {
-    clip.addEventListener("pointerdown", (e) => {
-      stop();
-      v = 0;
-      drag = { id: e.pointerId, from: e.clientX, start: x, lastX: e.clientX, lastT: e.timeStamp };
-      if (e.pointerType === "mouse") clip.setPointerCapture(e.pointerId);
-    });
-    clip.addEventListener("pointermove", (e) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const dt = e.timeStamp - drag.lastT;
-      if (dt > 0) v = 0.8 * ((drag.lastX - e.clientX) / dt) + 0.2 * v;
-      drag.lastX = e.clientX;
-      drag.lastT = e.timeStamp;
-      put(drag.start + (drag.from - e.clientX));
-    });
-    const end = (e) => {
-      if (!drag || e.pointerId !== drag.id) return;
-      const idle = e.timeStamp - drag.lastT;
-      drag = null;
-      if (e.type === "pointerup" && idle < 80 && Math.abs(v) > 0.05) glide();
-    };
-    clip.addEventListener("pointerup", end);
-    clip.addEventListener("pointercancel", end);
-    // Trackpads and Shift + wheel on computers.
-    clip.addEventListener("wheel", (e) => {
-      const dx = e.deltaX || (e.shiftKey ? e.deltaY : 0);
-      if (!dx || Math.abs(dx) < Math.abs(e.deltaY) * (e.shiftKey ? 0 : 1)) return;
-      e.preventDefault();
-      stop();
-      put(x + dx);
-    }, { passive: false });
-  }
+  // A drag anywhere on the table moves the numbers, the team names included.
+  area.addEventListener("pointerdown", (e) => {
+    stop();
+    v = 0;
+    drag = { id: e.pointerId, from: e.clientX, start: x, lastX: e.clientX, lastT: e.timeStamp };
+    if (e.pointerType === "mouse") area.setPointerCapture(e.pointerId);
+  });
+  area.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dt = e.timeStamp - drag.lastT;
+    if (dt > 0) v = 0.8 * ((drag.lastX - e.clientX) / dt) + 0.2 * v;
+    drag.lastX = e.clientX;
+    drag.lastT = e.timeStamp;
+    put(drag.start + (drag.from - e.clientX));
+  });
+  const end = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const idle = e.timeStamp - drag.lastT;
+    drag = null;
+    if (e.type === "pointerup" && idle < 80 && Math.abs(v) > 0.05) glide();
+  };
+  area.addEventListener("pointerup", end);
+  area.addEventListener("pointercancel", end);
+  // Trackpads and Shift + wheel on computers.
+  area.addEventListener("wheel", (e) => {
+    const dx = e.deltaX || (e.shiftKey ? e.deltaY : 0);
+    if (!dx || Math.abs(dx) < Math.abs(e.deltaY) * (e.shiftKey ? 0 : 1)) return;
+    e.preventDefault();
+    stop();
+    put(x + dx);
+  }, { passive: false });
   // After a resize the end may have moved.
   card.lvdClamp = () => put(x);
 }
