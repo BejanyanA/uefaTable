@@ -882,7 +882,7 @@
   padding-left: 0.375rem;
 }
 
-.lvd-st-headrow {
+.lvd-st-row.lvd-st-headrow {
   height: 2.25rem;
   border-top: 0;
 }
