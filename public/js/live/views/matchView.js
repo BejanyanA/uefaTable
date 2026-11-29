@@ -115,7 +115,12 @@ function createView(container, id, preview, { tab = null, onTab = null } = {}) {
   close.setAttribute("aria-label", t("live_close"));
   close.append(icon('<path d="M6 9.5l6 6 6-6"/>', "lvd-close-icon", { strokeWidth: 2.4 }));
   close.addEventListener("click", () => leaveSheet(root, () => document.getElementById("btnBackFromLive")?.click()));
-  bar.append(close, seg, mini);
+  // The grey track holds the scrolling tab row, so the row's ends can fade
+  // without fading the track (fadeTabEnds).
+  const track = el("div", "lvd-seg-track");
+  track.append(seg);
+  fadeTabEnds(seg);
+  bar.append(close, track, mini);
   const body = el("div", "lvd-body");
   const head = el("section", "lvd-head");
   const note = el("div", "lv-note lvd-note");
@@ -231,12 +236,29 @@ function drawTabs(self) {
   if (open) requestAnimationFrame(() => showTab(self.seg, open));
 }
 
-// Scroll the tab row (only the row, never the page) so `button` is in view.
+// Scroll the tab row (only the row, never the page) so `button` is in view,
+// clear of the faded ends.
+const TAB_EDGE_PX = 28;
+
 function showTab(row, button) {
   const left = button.offsetLeft - row.offsetLeft;
   const right = left + button.offsetWidth;
-  if (left < row.scrollLeft) row.scrollTo({ left: Math.max(0, left - 8), behavior: "smooth" });
-  else if (right > row.scrollLeft + row.clientWidth) row.scrollTo({ left: right - row.clientWidth + 8, behavior: "smooth" });
+  if (left < row.scrollLeft + TAB_EDGE_PX) row.scrollTo({ left: Math.max(0, left - TAB_EDGE_PX), behavior: "smooth" });
+  else if (right > row.scrollLeft + row.clientWidth - TAB_EDGE_PX) row.scrollTo({ left: right - row.clientWidth + TAB_EDGE_PX, behavior: "smooth" });
+}
+
+// When the tabs do not fit, the row's start and end fade out where more
+// tabs are hidden (owner, 2026-11-30): no word looks cut off at the
+// track's edge. is-cut-start / is-cut-end are read by live-match.css.
+function fadeTabEnds(row) {
+  const update = () => {
+    const max = row.scrollWidth - row.clientWidth;
+    row.classList.toggle("is-cut-start", row.scrollLeft > 1);
+    row.classList.toggle("is-cut-end", row.scrollLeft < max - 1);
+  };
+  row.addEventListener("scroll", update, { passive: true });
+  if (typeof ResizeObserver === "function") new ResizeObserver(update).observe(row);
+  new MutationObserver(update).observe(row, { childList: true });
 }
 
 // A swipe left or right on the content changes tab, as in iOS apps. Only a

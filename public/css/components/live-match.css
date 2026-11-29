@@ -242,6 +242,37 @@ body.live-match-open .liveDataPage {
   display: none;
 }
 
+/* The match tabs: the track is drawn by a wrapper, the row inside scrolls
+   and fades out at an end where more tabs are hidden (fadeTabEnds in
+   matchView.js, owner 2026-11-30). */
+.lvd-seg-track {
+  width: 100%;
+  max-width: 30rem;
+  min-width: 0;
+  padding: 2px;
+  border-radius: var(--lv-radius);
+  background: var(--lvd-seg-track);
+}
+
+.lvd-seg-track > .lvd-seg {
+  --lvd-fade-start: 0px;
+  --lvd-fade-end: 0px;
+  max-width: none;
+  padding: 0;
+  border-radius: 10px;
+  background: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--lvd-fade-start), #000 calc(100% - var(--lvd-fade-end)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--lvd-fade-start), #000 calc(100% - var(--lvd-fade-end)), transparent 100%);
+}
+
+.lvd-seg-track > .lvd-seg.is-cut-start {
+  --lvd-fade-start: 1.75rem;
+}
+
+.lvd-seg-track > .lvd-seg.is-cut-end {
+  --lvd-fade-end: 1.75rem;
+}
+
 .lvd .lvd-seg-button {
   /* Grow to fill a row that has room; never shrink below the word. */
   flex: 1 0 auto;
@@ -2044,7 +2075,8 @@ body.live-match-open .liveDataPage {
     font-size: 0.8125rem;
   }
 
-  .lvd-seg {
+  .lvd-seg,
+  .lvd-seg-track {
     max-width: none;
   }
 }

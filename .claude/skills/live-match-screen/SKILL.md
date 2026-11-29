@@ -54,6 +54,12 @@ Also read `ios-mobile-style` (phones look like iOS), `corner-radius` and
 ## 2. Tabs and the address
 
 - Tabs, in order: Info, Summary (shown first), Lineups, Statistics, Table.
+- **When the tabs do not fit** (phones), the row scrolls sideways and fades
+  out at an end where more tabs are hidden (owner, 2026-11-30): no word looks
+  cut off at the track's edge. The grey track is a wrapper
+  (`.lvd-seg-track`); only the row inside has the mask, so the track itself
+  never fades. `fadeTabEnds` sets `is-cut-start` / `is-cut-end`; `showTab`
+  keeps the open tab clear of the fade (`TAB_EDGE_PX`).
 - **The open tab is in the address:** `?tab=info|lineups|statistics|table`,
   none for Summary (`TABS[].address`). It is changed with `replaceState`, so
   switching tabs adds no history entry and Back still closes the match in one
