@@ -56,13 +56,13 @@ const INFO_ICONS = {
 // and side lines; the halfway line crosses it all, and the boxes open onto
 // the edge.
 const PITCH_LINES = `<svg class="is-tall" viewBox="0 0 68 105" preserveAspectRatio="none" aria-hidden="true">
-  <g fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".4">
+  <g fill="none" stroke="rgba(255,255,255,.2)" stroke-width=".4">
     <path d="M0 52.5h68"/><circle cx="34" cy="52.5" r="9.15"/>
     <path d="M13.85 0v16.5h40.3V0M24.85 0v5.5h18.3V0"/>
     <path d="M13.85 105v-16.5h40.3V105M24.85 105v-5.5h18.3V105"/>
   </g>
 </svg><svg class="is-wide" viewBox="0 0 105 68" preserveAspectRatio="none" aria-hidden="true">
-  <g fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".4">
+  <g fill="none" stroke="rgba(255,255,255,.2)" stroke-width=".4">
     <path d="M52.5 0v68"/><circle cx="52.5" cy="34" r="9.15"/>
     <path d="M0 13.85h16.5v40.3H0M0 24.85h5.5v18.3H0"/>
     <path d="M105 13.85h-16.5v40.3H105M105 24.85h-5.5v18.3H105"/>
