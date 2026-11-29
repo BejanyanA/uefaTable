@@ -383,8 +383,8 @@
 .lvd-event {
   display: grid;
   /* A narrow minute column: less room on its left and right. */
-  grid-template-columns: minmax(0, 1fr) 2.75rem minmax(0, 1fr);
-  column-gap: 0.25rem;
+  grid-template-columns: minmax(0, 1fr) 2.375rem minmax(0, 1fr);
+  column-gap: 0.125rem;
   align-items: center;
   min-height: 3rem;
   padding: 0.5rem 0.75rem;
@@ -1034,7 +1034,7 @@
   }
 
   .lvd-event {
-    grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 2.25rem minmax(0, 1fr);
     padding-inline: 0.5rem;
   }
 }

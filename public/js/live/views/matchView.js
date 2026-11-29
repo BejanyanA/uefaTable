@@ -400,16 +400,22 @@ function drawScorers(match) {
     for (const e of goals.filter((g) => g.side === which)) {
       const name = e.player || "";
       if (!byPlayer.has(name)) byPlayer.set(name, []);
-      let minute = eventMinute(e);
-      if (e.type === "penalty_goal") minute += ` (${t("live_pen_short")})`;
-      if (e.type === "own_goal") minute += ` (${t("live_og_short")})`;
-      byPlayer.get(name).push(minute);
+      byPlayer.get(name).push(e);
     }
-    for (const [name, minutes] of byPlayer) {
+    for (const [name, events] of byPlayer) {
       const item = el("li", "lvd-scorer");
       const label = el("span", "lvd-scorer-name", surname(name));
       label.title = name;
-      item.append(ball("lvd-scorer-icon"), label, el("span", "lvd-scorer-min", minutes.join(", ")));
+      // "62', 90+2" with the added time small and red, as in the timeline.
+      const times = el("span", "lvd-scorer-min");
+      events.forEach((e, i) => {
+        if (i > 0) times.append(", ");
+        times.append(minuteNode(e));
+        if (e.type === "penalty_goal") times.append(` (${t("live_pen_short")})`);
+        if (e.type === "own_goal") times.append(` (${t("live_og_short")})`);
+      });
+      times.setAttribute("aria-label", events.map((e) => eventMinute(e)).join(", "));
+      item.append(ball("lvd-scorer-icon"), label, times);
       list.append(item);
     }
     box.append(list);
@@ -525,11 +531,8 @@ function drawEvent(e) {
   if (e.type === "substitution") what.append(text);
   else what.append(mark, text);
 
-  // Added time as a small red "+2" at the top right of the minute's last
-  // digit ("90" then "+2", in the place of the minute mark).
-  const parts = eventMinuteParts(e);
-  const minute = el("span", "lvd-event-min", parts.added ? parts.minute.replace(/'$/, "") : parts.minute);
-  if (parts.added) minute.append(el("sup", "lvd-event-added", parts.added));
+  const minute = el("span", "lvd-event-min");
+  minute.append(minuteNode(e));
   item.setAttribute("aria-label", `${eventMinute(e)} ${label}`);
   // The minute sits in the middle: home events to its left, away to its right.
   const empty = el("div", "lvd-event-what");
@@ -621,6 +624,17 @@ function placed(starters, which) {
     });
   }
   return out;
+}
+
+// When an event happened, with added time as a small red "+2" at the top
+// right of the minute's last digit ("90" then "+2", in the place of the
+// minute mark).
+function minuteNode(e) {
+  const parts = eventMinuteParts(e);
+  if (!parts.added) return document.createTextNode(parts.minute);
+  const box = document.createDocumentFragment();
+  box.append(parts.minute.replace(/'$/, ""), el("sup", "lvd-event-added", parts.added));
+  return box;
 }
 
 // "Dayot Upamecano" -> "Upamecano": the name a score line uses.
