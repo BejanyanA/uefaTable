@@ -13,7 +13,7 @@ import {
 } from "../format.js";
 import { createMatchStore } from "../matchStore.js";
 import { activeTimeZone, TIMEZONE_EVENT } from "../settings.js";
-import { ball, deviceLook, el, icon, logo } from "./dom.js";
+import { ball, deviceLook, el, fadeRowEnds, icon, logo, showInRow } from "./dom.js";
 import { leaveSheet, removeSheet } from "./sheet.js";
 import { drawStandingsBlock } from "./table.js";
 
@@ -116,10 +116,10 @@ function createView(container, id, preview, { tab = null, onTab = null } = {}) {
   close.append(icon('<path d="M6 9.5l6 6 6-6"/>', "lvd-close-icon", { strokeWidth: 2.4 }));
   close.addEventListener("click", () => leaveSheet(root, () => document.getElementById("btnBackFromLive")?.click()));
   // The grey track holds the scrolling tab row, so the row's ends can fade
-  // without fading the track (fadeTabEnds).
+  // without fading the track (fadeRowEnds in dom.js).
   const track = el("div", "lvd-seg-track");
   track.append(seg);
-  fadeTabEnds(seg);
+  fadeRowEnds(seg);
   bar.append(close, track, mini);
   const body = el("div", "lvd-body");
   const head = el("section", "lvd-head");
@@ -233,32 +233,7 @@ function drawTabs(self) {
   self.seg.replaceChildren(...buttons);
   // The row scrolls sideways when the tabs do not fit: the open one in view.
   const open = buttons.find((b) => b.dataset.tab === self.tab);
-  if (open) requestAnimationFrame(() => showTab(self.seg, open));
-}
-
-// Scroll the tab row (only the row, never the page) so `button` is in view,
-// clear of the faded ends.
-const TAB_EDGE_PX = 28;
-
-function showTab(row, button) {
-  const left = button.offsetLeft - row.offsetLeft;
-  const right = left + button.offsetWidth;
-  if (left < row.scrollLeft + TAB_EDGE_PX) row.scrollTo({ left: Math.max(0, left - TAB_EDGE_PX), behavior: "smooth" });
-  else if (right > row.scrollLeft + row.clientWidth - TAB_EDGE_PX) row.scrollTo({ left: right - row.clientWidth + TAB_EDGE_PX, behavior: "smooth" });
-}
-
-// When the tabs do not fit, the row's start and end fade out where more
-// tabs are hidden (owner, 2026-11-30): no word looks cut off at the
-// track's edge. is-cut-start / is-cut-end are read by live-match.css.
-function fadeTabEnds(row) {
-  const update = () => {
-    const max = row.scrollWidth - row.clientWidth;
-    row.classList.toggle("is-cut-start", row.scrollLeft > 1);
-    row.classList.toggle("is-cut-end", row.scrollLeft < max - 1);
-  };
-  row.addEventListener("scroll", update, { passive: true });
-  if (typeof ResizeObserver === "function") new ResizeObserver(update).observe(row);
-  new MutationObserver(update).observe(row, { childList: true });
+  if (open) requestAnimationFrame(() => showInRow(self.seg, open));
 }
 
 // A swipe left or right on the content changes tab, as in iOS apps. Only a
@@ -331,7 +306,7 @@ function pickTab(self, key, slide = null) {
     const selected = button.dataset.tab === key;
     button.setAttribute("aria-selected", String(selected));
     button.tabIndex = selected ? 0 : -1;
-    if (selected) showTab(self.seg, button);
+    if (selected) showInRow(self.seg, button);
   }
   self.drawn.panel = "";
   draw(self, self.store.state);

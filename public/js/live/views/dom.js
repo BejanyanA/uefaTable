@@ -78,3 +78,31 @@ export function deviceLook() {
   if (/iPhone|iPad|iPod|Macintosh|Mac OS X/i.test(ua) || /macOS|iOS/i.test(platform)) return "apple";
   return "other";
 }
+
+// A segmented row that scrolls sideways when its segments do not fit (the
+// match tabs, the Table's All / Home / Away / Form): the row's start and end
+// fade out where more segments are hidden (owner, 2026-11-30), so no word
+// looks cut off at the track's edge. The row sits in a .lvd-seg-track that
+// draws the track; is-cut-start / is-cut-end are read by live-match.css.
+export function fadeRowEnds(row) {
+  const update = () => {
+    const max = row.scrollWidth - row.clientWidth;
+    row.classList.toggle("is-cut-start", row.scrollLeft > 1);
+    row.classList.toggle("is-cut-end", row.scrollLeft < max - 1);
+  };
+  row.addEventListener("scroll", update, { passive: true });
+  if (typeof ResizeObserver === "function") new ResizeObserver(update).observe(row);
+  new MutationObserver(update).observe(row, { childList: true });
+  update();
+}
+
+// Scroll such a row (only the row, never the page) so `button` is in view,
+// clear of the faded ends.
+const ROW_EDGE_PX = 28;
+
+export function showInRow(row, button, behavior = "smooth") {
+  const left = button.offsetLeft - row.offsetLeft;
+  const right = left + button.offsetWidth;
+  if (left < row.scrollLeft + ROW_EDGE_PX) row.scrollTo({ left: Math.max(0, left - ROW_EDGE_PX), behavior });
+  else if (right > row.scrollLeft + row.clientWidth - ROW_EDGE_PX) row.scrollTo({ left: right - row.clientWidth + ROW_EDGE_PX, behavior });
+}

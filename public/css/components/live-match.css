@@ -242,9 +242,9 @@ body.live-match-open .liveDataPage {
   display: none;
 }
 
-/* The match tabs: the track is drawn by a wrapper, the row inside scrolls
-   and fades out at an end where more tabs are hidden (fadeTabEnds in
-   matchView.js, owner 2026-11-30). */
+/* The match tabs and the Table's All / Home / Away / Form: the track is
+   drawn by a wrapper, the row inside scrolls and fades out at an end where
+   more segments are hidden (fadeRowEnds in dom.js, owner 2026-11-30). */
 .lvd-seg-track {
   width: 100%;
   max-width: 30rem;
