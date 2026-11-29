@@ -308,9 +308,9 @@
   margin: 0 0 0.75rem;
   border-radius: var(--lv-radius);
   background: var(--lv-surface);
-  /* Groups far off-screen are not laid out until they are needed. */
-  content-visibility: auto;
-  contain-intrinsic-size: auto 14rem;
+  /* No "content-visibility: auto" here: the site scrolls on the body, and
+     phone browsers then treat groups on screen as skipped, so taps on their
+     matches fell through to the group (2026-11-29). */
 }
 
 .lv .lv-group-head {
@@ -763,13 +763,14 @@
     gap: 0.25rem;
   }
 
+  /* Small (owner, 2026-11-29): 26px tall, the tap area stays 44px. */
   .lv .lv-filter {
     position: relative;
     min-width: 0;
-    height: 2rem;
-    padding: 0 0.875rem;
+    height: 1.625rem;
+    padding: 0 0.625rem;
     border-width: 1px;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     /* The word sits in the exact middle, whatever the font's own spacing. */
     line-height: 1;
@@ -794,7 +795,7 @@
   .lv .lv-filter::before {
     content: "";
     position: absolute;
-    inset: -0.375rem -0.25rem;
+    inset: -0.5625rem -0.25rem;
   }
 
   .lv-days {

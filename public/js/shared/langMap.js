@@ -441,7 +441,7 @@ export const langMap = {
 
     // Live Data
     live_empty_games: "Խաղեր գոյություն չունեն",
-    live_direct_games: "Ուղիղ",
+    live_direct_games: "Live",
     live_all_games: "Բոլորը",
     live_home_games: "Տանը",
     live_away_games: "Դրսում",
@@ -457,7 +457,7 @@ export const langMap = {
     live_prev_day: "Նախորդ օրը",
     live_next_day: "Հաջորդ օրը",
     live_pick_date: "Ընտրել ամսաթիվը",
-    live_filter_live: "Ուղիղ",
+    live_filter_live: "Live",
     live_no_matches: "Այս օրը խաղեր չկան",
     live_no_live_matches: "Այս պահին ուղիղ խաղեր չկան",
     live_error: "Չհաջողվեց բեռնել խաղերը",
@@ -477,7 +477,7 @@ export const langMap = {
     live_close: "Փակել",
     live_settings: "Կարգավորումներ",
     live_red_cards: "Կարմիր քարտեր՝ {n}",
-    live_st_live: "Ուղիղ",
+    live_st_live: "Live",
     live_st_half_time: "Ընդմ.",
     live_st_break: "Դադար",
     live_st_penalties: "11մ",
@@ -733,7 +733,7 @@ export const langMap = {
 
     // Live Data
     live_empty_games: "Aucun jeu disponible",
-    live_direct_games: "En direct",
+    live_direct_games: "Live",
     live_all_games: "Tous",
     live_home_games: "Accueil",
     live_away_games: "Extérieur",
@@ -749,7 +749,7 @@ export const langMap = {
     live_prev_day: "Jour précédent",
     live_next_day: "Jour suivant",
     live_pick_date: "Choisir une date",
-    live_filter_live: "Direct",
+    live_filter_live: "Live",
     live_no_matches: "Aucun match ce jour-là",
     live_no_live_matches: "Aucun match en direct pour le moment",
     live_error: "Impossible de charger les matchs",
@@ -769,7 +769,7 @@ export const langMap = {
     live_close: "Fermer",
     live_settings: "Réglages",
     live_red_cards: "Cartons rouges : {n}",
-    live_st_live: "Direct",
+    live_st_live: "Live",
     live_st_half_time: "MT",
     live_st_break: "Pause",
     live_st_penalties: "T.a.b.",
