@@ -901,8 +901,10 @@
 
 .lvd-st-rank {
   flex: none;
-  min-width: 1.125rem;
+  /* As wide as two digits; one digit sits in the middle (owner, 2026-11-29). */
+  min-width: 2ch;
   color: var(--lv-text-2);
+  text-align: center;
 }
 
 .lvd-st-team-inner .lvd-table-crest {
