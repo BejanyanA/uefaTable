@@ -900,6 +900,7 @@ body.live-match-open .liveDataPage {
 }
 
 .lvd-table th.lvd-table-pts {
+  color: var(--lv-text);
   font-weight: 600;
 }
 
@@ -1049,6 +1050,7 @@ body.live-match-open .liveDataPage {
 }
 
 .lvd-st-headrow .c-points {
+  color: var(--lv-text);
   font-weight: 600;
 }
 
