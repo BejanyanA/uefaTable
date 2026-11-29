@@ -259,7 +259,7 @@ and after. This stage also laid the groundwork every later stage reuses.
 - [x] Standings table and league picker views: a list of our competitions
       (Champions League, La Liga, Ligue 1, Premier League first), each opens
       its table in a sheet; All / Home / Away / Form like the match Table tab
-- [x] The visitor can reorder the list (Edit, drag or arrow keys, Reset
+- [x] The visitor can reorder the list (Sort, drag or arrow keys, Reset
       order); the order is kept on that device (`lv-standings-order`)
 - [x] Places marked per league with a coloured line and a legend
       (Champions League, Europa League, Conference League, their

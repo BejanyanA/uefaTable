@@ -165,7 +165,7 @@ number included, with its longer form.
   League, La Liga, Ligue 1, Premier League, then Serie A, Bundesliga,
   Eredivisie, Europa League, World Cup, EURO, Confederations Cup, Nations
   League (`FIRST`). A competition added to the API later goes to the end.
-- **The visitor's own order:** Edit / Done in the list header, a handle on
+- **The visitor's own order:** Sort / Save in the list header (owner, 2026-11-30: not Edit / Done), a handle on
   each row (pointer drag, `touch-action: none` on the handle only; arrow keys
   for the keyboard), "Reset order" under the list while editing. Saved in
   `localStorage` `lv-standings-order` on that device only (no account sync
@@ -191,7 +191,7 @@ number included, with its longer form.
 ## 7. Pitfalls already met
 
 - Every button and link in `.lv` has `touch-action: manipulation`. Without
-  it two quick taps (Edit then Done, a tab then another) zoom the page in
+  it two quick taps (Sort then Save, a tab then another) zoom the page in
   Safari.
 
 - A label clipped with `overflow: hidden` for its dots needs a line height

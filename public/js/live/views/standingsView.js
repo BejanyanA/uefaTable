@@ -145,7 +145,7 @@ function drawList(self) {
   } else if (self.status === "error") {
     out.push(message(t("live_error"), t("live_retry"), () => self.reload()));
   } else {
-    const edit = el("button", "lvs-edit", t(self.editing ? "live_done" : "live_edit"));
+    const edit = el("button", "lvs-edit", t(self.editing ? "live_save" : "live_edit"));
     edit.type = "button";
     edit.classList.toggle("is-done", self.editing);
     edit.addEventListener("click", () => {
