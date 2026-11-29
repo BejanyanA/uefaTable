@@ -64,21 +64,32 @@ let dayViewModule = null;
 let matchViewModule = null;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MATCH_RE = /^[A-Za-z0-9_-]{1,40}$/;
+const TAB_RE = /^[a-z]{1,20}$/;
+
+// The open match's tab follows in the address, in place (no new history
+// entry): Back still closes the match in one step.
+function showMatchTabInAddress(tab) {
+   if (!openMatch || backPending) return;
+   const path = `/${currentLang}/${liveAddress({ date: openMatch.date, match: openMatch.id, tab })}`;
+   if (path !== location.pathname + location.search) history.replaceState(history.state, "", path);
+}
 
 // The match open on top of the day view, from the address (?match=).
 let openMatch = null; // { id, date, fromList, preview }
 // Where the day's list was scrolled to when a match was opened from it.
 let listScrollY = 0;
 
-function liveAddress({ date = null, match = null } = {}) {
+function liveAddress({ date = null, match = null, tab = null } = {}) {
    const params = new URLSearchParams();
    if (date) params.set("date", date);
    if (match) params.set("match", match);
+   // The match's open tab (?tab=table): a refresh opens it again.
+   if (match && tab) params.set("tab", tab);
    const query = params.toString();
    return query ? `live?${query}` : "live";
 }
 
-async function showDayView(date, matchId = null) {
+async function showDayView(date, matchId = null, matchTab = null) {
    const container = document.getElementById("leaguesWidgetContainer");
    if (!container) return;
    dayViewModule = dayViewModule || await import("../live/views/dayView.js");
@@ -103,7 +114,7 @@ async function showDayView(date, matchId = null) {
          else open();
       },
    });
-   await showMatchView(container, MATCH_RE.test(matchId || "") ? matchId : null, day);
+   await showMatchView(container, MATCH_RE.test(matchId || "") ? matchId : null, day, matchTab);
    preloadMatchView();
 }
 
@@ -116,7 +127,7 @@ function preloadMatchView() {
    else setTimeout(load, 1500);
 }
 
-async function showMatchView(container, matchId, date) {
+async function showMatchView(container, matchId, date, matchTab = null) {
    if (!matchId) {
       if (matchViewModule && matchViewModule.isMatchOpen()) {
          if (openMatch && openMatch.fromList) showListAgain();
@@ -131,7 +142,12 @@ async function showMatchView(container, matchId, date) {
    if (!openMatch || openMatch.id !== matchId) openMatch = { id: matchId, date, fromList: false };
    matchViewModule = matchViewModule || await import("../live/views/matchView.js");
    if (currentTab !== "allGames" || !openMatch || openMatch.id !== matchId) return;
-   matchViewModule.showMatch(container, { id: matchId, preview: openMatch.preview || null });
+   matchViewModule.showMatch(container, {
+      id: matchId,
+      preview: openMatch.preview || null,
+      tab: TAB_RE.test(matchTab || "") ? matchTab : null,
+      onTab: showMatchTabInAddress,
+   });
    scrollToY(0);
 }
 
@@ -261,7 +277,7 @@ function disableHeaderTabs() {
    if (headerTabs) headerTabs.setEnabled(false);
 }
 
-export async function openLiveData(tab = "allGames", { date = null, match = null } = {}) {
+export async function openLiveData(tab = "allGames", { date = null, match = null, matchTab = null } = {}) {
    setLiveDataVisible(true);
    // The styles lay the page out a little differently for our own day view.
    const livePage = document.getElementById("liveDataPage");
@@ -276,7 +292,7 @@ export async function openLiveData(tab = "allGames", { date = null, match = null
       document.querySelectorAll(".liveTabBtn").forEach((btn) => {
          btn.classList.toggle("active", btn.dataset.tab === tab);
       });
-      await showDayView(date, match);
+      await showDayView(date, match, matchTab);
       return;
    }
 

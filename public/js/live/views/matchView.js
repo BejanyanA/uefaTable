@@ -21,12 +21,15 @@ const t = (key, vars) => {
 };
 
 // Info first, but a match opens on Summary (owner, 2026-11-29).
+// `address`: the tab's word in the page address (?tab=), so a refresh or a
+// shared link opens the same tab (owner, 2026-11-30). Summary, the first
+// one shown, has none.
 const TABS = [
-  { key: "info", label: "live_info_tab" },
-  { key: "summary", label: "live_summary" },
-  { key: "lineups", label: "live_lineups" },
-  { key: "stats", label: "live_statistics" },
-  { key: "table", label: "live_table_tab" },
+  { key: "info", label: "live_info_tab", address: "info" },
+  { key: "summary", label: "live_summary", address: null },
+  { key: "lineups", label: "live_lineups", address: "lineups" },
+  { key: "stats", label: "live_statistics", address: "statistics" },
+  { key: "table", label: "live_table_tab", address: "table" },
 ];
 // The whole table is asked for again after this long (the API's own pace).
 const STANDINGS_REFRESH_MS = 30 * 60 * 1000;
@@ -75,10 +78,13 @@ let view = null;
 // hidden, with its scroll and state).
 // `preview` ({ match, competition }, optional) is what the list already
 // knows: the score card shows it at once while the details load.
-export function showMatch(container, { id, preview = null }) {
+// `tab`: the tab's word from the page address, or null for Summary.
+// `onTab(word | null)` is called when the visitor picks another tab, so the
+// address can follow.
+export function showMatch(container, { id, preview = null, tab = null, onTab = null }) {
   if (view && view.id === id && container.contains(view.root)) return;
   hideMatch();
-  view = createView(container, id, preview);
+  view = createView(container, id, preview, { tab, onTab });
 }
 
 export function hideMatch() {
@@ -91,7 +97,7 @@ export function isMatchOpen() {
   return Boolean(view);
 }
 
-function createView(container, id, preview) {
+function createView(container, id, preview, { tab = null, onTab = null } = {}) {
   const root = el("div", "lv lvd");
   root.setAttribute("aria-label", t("live_match_details"));
   const bar = el("div", "lvd-bar");
@@ -124,7 +130,8 @@ function createView(container, id, preview) {
 
   const self = {
     id, root, bar, seg, mini, head, note, panel, announcer, preview,
-    tab: "summary",
+    tab: TABS.find((x) => x.address && x.address === tab)?.key || "summary",
+    onTab,
     tz: activeTimeZone(),
     drawn: { head: "", panel: "", mini: "" },
     lastScore: null,
@@ -326,6 +333,7 @@ function pickTab(self, key, slide = null) {
   }
   self.slide = slide;
   self.tab = key;
+  self.onTab?.(TABS.find((x) => x.key === key)?.address || null);
   // Every tab starts at its top, not where the last one was left.
   document.body.scrollTo({ top: 0, behavior: "instant" });
   window.scrollTo({ top: 0, behavior: "instant" });

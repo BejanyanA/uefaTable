@@ -569,7 +569,11 @@ const routes = {
         id: "liveDataPage",
         onEnter: ({ query } = {}) => {
             sessionStorage.setItem("actionForLive", "openLive");
-            openLiveData("allGames", { date: query ? query.get("date") : null, match: query ? query.get("match") : null });
+            openLiveData("allGames", {
+                date: query ? query.get("date") : null,
+                match: query ? query.get("match") : null,
+                matchTab: query ? query.get("tab") : null,
+            });
         },
         onLeave: () => {
             sessionStorage.removeItem("actionForLive");
