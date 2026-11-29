@@ -65,6 +65,8 @@ body.live-match-open .liveDataPage {
   place-items: center;
   width: 36px;
   height: 36px;
+  /* Clear of the tabs beside it (owner, 2026-11-30). */
+  margin-right: 0.5rem;
   padding: 0;
   border: 0;
   border-radius: 50%;
