@@ -13,24 +13,6 @@ let leagueLogosMap = null;
 let leagueLogosCache = null;
 let leagueLogosPromise = null;
 
-const leagueLogos = {
-   140: "assets/league_logos/laliga.png",
-   39: "assets/league_logos/premierLeague.png",
-   61: "assets/league_logos/frenchLigue1.png",
-   135: "assets/league_logos/serieA.png",
-   78: "assets/league_logos/bundesliga.png",
-   88: "assets/league_logos/eredivisie.png",
-
-   2: "assets/league_logos/championsLeague.png",
-   3: "assets/league_logos/europaLeague.png",
-
-   1: "assets/league_logos/worldCup.png",
-   4: "assets/league_logos/euro.png",
-   5: "assets/league_logos/nationsLeague.png",
-
-   21: "assets/league_logos/confederationsCup.png",
-};
-
 export async function loadLeagueLogos() {
    // ✅ return cached results
    if (leagueLogosCache) return leagueLogosCache;
@@ -409,59 +391,6 @@ export function closeLiveData() {
    resetLiveWidgets(); // so next open -> widget recreated -> request sent again
 }
 
-async function injectLeagueLogos() {
-   document.querySelectorAll(".standingsLeagueBtn").forEach((btn) => {
-      const leagueId = btn.dataset.leagueId;
-      const logoUrl = leagueLogos[leagueId];
-
-      if (!logoUrl) return;
-      if (btn.querySelector("img.leagueLogo")) return;
-
-      const img = document.createElement("img");
-      img.className = "leagueLogo";
-      img.src = logoUrl;
-      img.alt = "";
-
-      btn.prepend(img);
-   });
-}
-
-async function updateStandingsTitle(leagueName, leagueId) {
-   const title = document.getElementById("standingsTitle");
-   if (!title) return;
-
-   let titleText = document.getElementById("standingsTitleText");
-   if (!titleText) {
-      titleText = document.createElement("span");
-      titleText.id = "standingsTitleText";
-      title.appendChild(titleText);
-   }
-
-   let titleLogo = document.getElementById("standingsTitleLogo");
-   if (!titleLogo) {
-      titleLogo = document.createElement("img");
-      titleLogo.id = "standingsTitleLogo";
-      titleLogo.className = "standingsTitleLogo";
-      titleLogo.alt = "";
-      title.prepend(titleLogo);
-   }
-
-   titleText.textContent = leagueName;
-
-   const logos = await loadLeagueLogos();
-
-   // use ID instead of text
-   const logoUrl = leagueLogos[leagueId];
-
-   if (logoUrl) {
-      titleLogo.src = logoUrl;
-      titleLogo.alt = leagueName;
-      titleLogo.style.display = "block";
-   } else {
-      titleLogo.style.display = "none";
-   }
-}
-
 async function updateMatchesTitle(title, logoName) {
    const text = document.getElementById("matchesTitleText");
    const logo = document.getElementById("matchesTitleLogo");
@@ -549,92 +478,6 @@ function renderTab(tab) {
       return;
    }
 
-   if (tab === "standings") {
-      container.innerHTML = `
-    <div class="standingsLayout">
-
-      <!-- LEFT: leagues list -->
-      <div class="standingsLeft" id="standingsLeaguesList">
-
-        <button class="standingsLeagueBtn active" type="button" data-league-id="2">
-          <span class="leagueName">Champions League</span>
-        </button>
-
-        <button class="standingsLeagueBtn" type="button" data-league-id="39">
-          <span class="leagueName">Premier League</span>
-        </button>
-
-        <button class="standingsLeagueBtn" type="button" data-league-id="61">
-          <span class="leagueName">Ligue 1</span>
-        </button>
-
-        <button class="standingsLeagueBtn" type="button" data-league-id="135">
-          <span class="leagueName">Serie A</span>
-        </button>
-
-        <button class="standingsLeagueBtn" type="button" data-league-id="78">
-          <span class="leagueName">Bundesliga</span>
-        </button>
-
-        <button class="standingsLeagueBtn" type="button" data-league-id="88">
-          <span class="leagueName">Eredivisie</span>
-        </button>
-
-        <button class="standingsLeagueBtn" type="button" data-league-id="140">
-          <span class="leagueName">La Liga</span>
-        </button>
-
-        <button class="standingsLeagueBtn" type="button" data-league-id="3">
-          <span class="leagueName">Europa League</span>
-        </button>
-
-        <button class="standingsLeagueBtn" type="button" data-league-id="1">
-          <span class="leagueName">FIFA World Cup</span>
-        </button>
-
-        <button class="standingsLeagueBtn" type="button" data-league-id="4">
-          <span class="leagueName">EURO</span>
-        </button>
-
-        <button class="standingsLeagueBtn" type="button" data-league-id="21">
-          <span class="leagueName">Confederations Cup</span>
-        </button>
-
-        <button class="standingsLeagueBtn" type="button" data-league-id="5">
-          <span class="leagueName">Nations League</span>
-        </button>
-
-
-
-      </div>
-
-      <!-- RIGHT: standings data -->
-      <div class="standingsRight" id="standingsDataPane">
-
-
-
-
-        <div id="standingsWidgetHost"></div>
-      </div>
-
-    </div>
-  `;
-
-      // <div class="standingsRight" id="standingsDataPane">
-      //   <div class="standingsTitle" id="standingsTitle">
-      //    <img id="standingsTitleLogo" class="standingsTitleLogo" alt="">
-      //    <span id="standingsTitleText">Champions League</span>
-      //   </div>
-
-      //     <div id="standingsWidgetHost"></div>
-      // </div>
-
-      initStandingsPickerOnce();     // bind click once
-      loadStandingsWidgetOnce();     // load default selected league
-      injectLeagueLogos();
-      return;
-   }
-
    if (tab === "matches") {
       container.innerHTML = `
     <div class="matchesLayout">
@@ -705,134 +548,6 @@ function getCurrentSeasonYear() {
 }
 
 
-
-
-//// Standings
-function renderStandingsWidget(leagueId, leagueName) {
-   const host = document.getElementById("standingsWidgetHost");
-   const title = document.getElementById("standingsTitle");
-   if (!host) return;
-
-   const currentYearLeagues = ["1", "4", "5", "6"];
-
-   const season = currentYearLeagues.includes(String(leagueId))
-      ? new Date().getFullYear()
-      : getCurrentSeasonYear();
-   if (title) title.textContent = leagueName;
-
-   // Re-create widget element (most custom elements refresh better this way)
-   host.innerHTML = `
-      <api-sports-widget
-      data-type="standings"
-      data-key="${API_KEY}"
-      data-league="${leagueId}"
-      data-season="${season}"
-      data-refresh="15"
-      ></api-sports-widget>
-      
-<!-- Configuration -->
-      <api-sports-widget data-type="config"
-      data-key="${API_KEY}"
-      data-sport="football"
-      data-lang="en"
-      data-theme="dark"
-      data-show-logos="true"
-      data-favorite="false"
-      ></api-sports-widget>
-  `;
-   watchWidgetHost(host, 5000, "standings");
-   updateStandingsTitle(leagueName, leagueId);
-
-   // Remove "Goals For : Against"
-   removeColumnsByHeaders(host, [
-      'th[data-title="Goals For : Against"]',
-      'th[data-title="Last 5 games"]',
-      'th[data-title="Form"]',
-      'th[data-title="FORM"]',
-   ]);
-}
-
-let standingsPickerBound = false;
-
-function initStandingsPickerOnce() {
-   if (standingsPickerBound) return;
-   standingsPickerBound = true;
-
-   document.addEventListener("click", (e) => {
-      const btn = e.target.closest(".standingsLeagueBtn");
-      if (!btn) return;
-
-      // ✅ Prevent clicking the already active league
-      if (btn.classList.contains("active")) {
-         return;
-      }
-
-      // Remove active from others
-      document.querySelectorAll(".standingsLeagueBtn").forEach((b) => {
-         b.classList.remove("active");
-      });
-
-      btn.classList.add("active");
-
-      const leagueId = btn.dataset.leagueId;
-      const leagueName = btn.textContent.trim();
-
-      renderStandingsWidget(leagueId, leagueName);
-   });
-}
-
-function loadStandingsWidgetOnce() {
-   const first = document.querySelector(".standingsLeagueBtn.active") ||
-      document.querySelector(".standingsLeagueBtn");
-   if (!first) return;
-
-   renderStandingsWidget(first.dataset.leagueId, (first.textContent || "").trim());
-}
-
-function removeColumnsByHeaders(scopeRoot, headerSelectors) {
-   if (!scopeRoot) return;
-
-   const apply = () => {
-      const tables = scopeRoot.querySelectorAll("table");
-      if (!tables.length) return false;
-
-      let removedAny = false;
-
-      tables.forEach((table) => {
-         const headers = Array.from(table.querySelectorAll("th"))
-            .filter((th) => headerSelectors.some((sel) => th.matches(sel)));
-
-         if (!headers.length) return;
-
-         const indexes = [...new Set(
-            headers.map((th) => Array.from(th.parentElement.children).indexOf(th))
-         )].sort((a, b) => b - a);
-
-         indexes.forEach((idx) => {
-            table.querySelectorAll("tr").forEach((tr) => {
-               const cell = tr.children[idx];
-               if (cell) cell.remove();
-            });
-         });
-
-         removedAny = true;
-      });
-
-      return removedAny;
-   };
-
-   if (apply()) return;
-
-   const obs = new MutationObserver(() => {
-      if (apply()) obs.disconnect();
-   });
-
-   obs.observe(scopeRoot, { childList: true, subtree: true });
-
-   setTimeout(apply, 300);
-   setTimeout(apply, 800);
-   setTimeout(apply, 1500);
-}
 
 
 //// Matches
@@ -1222,7 +937,7 @@ function translateWidgetTexts() {
       });
 }
 
-function watchWidgetHost(host, timeoutMs = 5000, type = "standings") {
+function watchWidgetHost(host, timeoutMs = 5000, type = "matches") {
    if (!host) return;
 
    // Hide the widget (including the matches toolbar tabs) until we know whether
@@ -1311,7 +1026,7 @@ function watchWidgetHost(host, timeoutMs = 5000, type = "standings") {
    evaluate();
 }
 
-function renderWidgetError(host, type = "standings") {
+function renderWidgetError(host, type = "matches") {
    const t = langMap[currentLang] || {};
    const message = t.live_subscription_expired || "Data is currently unavailable";
 

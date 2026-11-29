@@ -195,46 +195,6 @@ date-picker button.next-day {
   transform: scale(0.97);
 }
 
-.standingsLayout {
-  display: grid;
-  grid-template-columns: 240px 1fr;
-  gap: 14px;
-  margin-top: 12px;
-  min-height: 520px;
-}
-
-.standingsLeft {
-  background: #0f0f0f;
-  border-radius: 12px;
-  padding: 10px;
-  overflow: auto;
-}
-
-.standingsLeagueBtn {
-  width: 100%;
-  text-align: left;
-  border: none;
-  background: transparent;
-  padding: 10px 10px;
-  border-radius: 10px;
-  cursor: pointer;
-  color: #fff;
-  font-size: 14px;
-}
-
-.standingsRight {
-  background: #0f0f0f;
-  border-radius: 12px;
-  padding: 12px;
-  overflow: hidden;
-}
-
-.standingsHint {
-  margin-top: 10px;
-  font-size: 12px;
-  opacity: 0.75;
-}
-
 api-sports-widget th[data-title="Goals For : Against"] {
   display: none !important;
 }
@@ -256,20 +216,11 @@ api-sports-widget [data-action="scheduled"] {
   display: none !important;
 } */
 
-api-sports-widget[data-type="standings"] .navtab-header {
-  display: none !important;
-}
-
 /* api-sports-widget .header {
   display: none !important;
 } */
 
 api-sports-widget[data-type="game"] [data-action="players"] {
-  display: none !important;
-}
-
-api-sports-widget[data-type="standings"] td:nth-child(7),
-api-sports-widget[data-type="standings"] th:nth-child(7) {
   display: none !important;
 }
 
@@ -284,47 +235,6 @@ api-sports-widget .calendar-popup {
 api-sports-widget .modal-widget-close {
   transform: scale(1);
   color: #ff4d4d !important;
-}
-
-.standingsLeagueBtn.active {
-  cursor: default;
-  pointer-events: none;
-  opacity: 0.85;
-  background: linear-gradient(50deg, #2d7cff, #1b56d6);
-  color: #ffffff;
-  box-shadow: 0 6px 16px rgba(45, 124, 255, 0.35);
-}
-
-.standingsLeagueBtn {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.leagueLogo {
-  width: 20px;
-  height: 20px;
-  object-fit: contain;
-  flex-shrink: 0;
-}
-
-.standingsTitle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  font-size: 18px;
-  font-weight: 600;
-  margin-bottom: 12px;
-  text-align: center;
-  color: #fff;
-}
-
-.standingsTitleLogo {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-  flex-shrink: 0;
 }
 
 api-sports-widget .table-widget th:first-of-type {
@@ -572,59 +482,6 @@ api-sports-widget .standings-table tbody tr:nth-child(2) td:first-child::after {
 
 
 @media (max-width: 768px) {
-  .standingsLayout {
-    grid-template-columns: 1fr;
-    gap: 10px;
-    min-height: unset;
-  }
-
-  /* LEFT becomes a horizontal scroll row */
-  .standingsLeft {
-    display: flex;
-    gap: 8px;
-    padding: 10px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    white-space: nowrap;
-
-    /* smoother scrolling */
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    /* Firefox */
-  }
-
-  .standingsLeft::-webkit-scrollbar {
-    display: none;
-    /* Chrome/Safari */
-  }
-
-  /* Buttons become "chips" */
-  .standingsLeagueBtn {
-    width: auto;
-    flex: 0 0 auto;
-    text-align: center;
-    padding: 9px 12px;
-    border-radius: 999px;
-    font-size: 13px;
-    line-height: 1;
-    background: rgba(255, 255, 255, 0.06);
-  }
-
-  /* RIGHT panel below */
-  .standingsRight {
-    padding: 10px;
-  }
-
-  .standingsTitle {
-    font-size: 14px;
-    margin-bottom: 8px;
-  }
-
-  /* Optional: hide the hint on mobile to save space */
-  .standingsHint {
-    display: none;
-  }
-
   .liveWidgetCard {
     margin: 0px 10px 10px;
     padding: 5px;
@@ -710,23 +567,11 @@ api-sports-widget .standings-table tbody tr:nth-child(2) td:first-child::after {
     font-size: 14px;
   }
 
-  .standingsTitleLogo {
-    width: 22px;
-    height: 22px;
-  }
-
   .matchesTitleLogo {
     width: 22px;
     height: 22px;
   }
 
-
-  .standingsRight {
-    background: #0f0f0f;
-    border-radius: 12px;
-    padding: 12px 0px 0px;
-    overflow: hidden;
-  }
 
   .matchesRight {
     background: #0f0f0f;
@@ -752,19 +597,6 @@ api-sports-widget .standings-table tbody tr:nth-child(2) td:first-child::after {
     padding-top: 100px;
   }
 
-  .standingsLeagueBtn {
-    padding: 8px 10px;
-    font-size: 12px;
-  }
-
-  .standingsTitle {
-    font-size: 14px;
-  }
-
-  .standingsLeagueBtn.active {
-    pointer-events: none;
-  }
-
   .liveWidgetCard {
     margin: 20px 8px 10px;
     padding: 5px;
@@ -781,16 +613,6 @@ api-sports-widget .standings-table tbody tr:nth-child(2) td:first-child::after {
     margin-top: 30px;
   }
 
-  .leagueLogo {
-    width: 18px;
-    height: 18px;
-  }
-
-  .standingsTitleLogo {
-    width: 20px;
-    height: 20px;
-  }
-
   .matchesTitleLogo {
     width: 20px;
     height: 20px;
@@ -799,13 +621,6 @@ api-sports-widget .standings-table tbody tr:nth-child(2) td:first-child::after {
   .matchLogo {
     width: 18px;
     height: 18px;
-  }
-
-  .standingsRight {
-    background: #0f0f0f;
-    border-radius: 12px;
-    padding: 12px 0px 0px;
-    overflow: hidden;
   }
 
   .matchesRight {
