@@ -10,7 +10,7 @@ import {
   LIVE_REFRESH_SECONDS, dayRefreshSeconds, forList, groupByCompetition,
   matchesInWindow, mayBeInPlay, overlay, stillRunningFromBefore,
 } from "./arrange.js";
-import { FEATURED } from "./competitions.js";
+import { FEATURED, featuredIndex } from "./competitions.js";
 import { addDays, daysBetween, localDateOf, localDayWindow, utcDateOf, utcDatesOf } from "./day.js";
 import { detailsAnswer, detailsFreshFor, detailsRefreshSeconds } from "./details.js";
 import { isInPlay, isOver } from "./model.js";
@@ -115,7 +115,11 @@ async function stored(env, ctx, { key, freshFor, fetcher, wait, now, mayRefresh 
       try {
         const value = await fetcher(have);
         const at = Date.now();
-        await cache.write(env, key, value, at);
+        // Answer as soon as the value is here; storing it finishes in the
+        // background (the claim is held until then).
+        const writing = cache.write(env, key, value, at);
+        if (ctx?.waitUntil) ctx.waitUntil(writing.catch((err) => console.error(`live: could not store ${key}: ${err?.message || err}`)));
+        else await writing;
         return { value, fetchedAt: at, stale: false };
       } catch (err) {
         console.error(`live: could not refresh ${key}: ${err?.message || err}`);
@@ -137,8 +141,8 @@ async function stored(env, ctx, { key, freshFor, fetcher, wait, now, mayRefresh 
 
   // Someone else is refreshing this key right now.
   if (have) return { ...have, stale: tooOld };
-  for (let i = 0; i < 4; i++) {
-    await new Promise((r) => setTimeout(r, 700));
+  for (let i = 0; i < 10; i++) {
+    await new Promise((r) => setTimeout(r, 300));
     const again = await cache.read(env, key);
     if (again) return { ...again, stale: false };
   }
@@ -232,6 +236,7 @@ async function loadLive(env, ctx, now, quota) {
       }
       const ended = [...(previous?.value.ended || []), ...justEnded]
         .filter((e) => at - e.endedAt < ENDED_KEEP_MS && !liveIds.has(e.match.id));
+      if (share < SLOW_AT) ctx?.waitUntil?.(warmDetails(env, ctx, matches).catch(() => {}));
       return { matches, competitions, ended };
     },
   });
@@ -367,6 +372,44 @@ export async function getLive(env, ctx, { now }) {
   };
 }
 
+async function fetchDetails(env, id) {
+  const { found, quota: left } = await getProvider(env).getMatchDetails(env, { id });
+  await recordQuota(env, left, Date.now());
+  return { found };
+}
+
+// The live list, started early when the match was in it at its last look, so
+// it is fetched alongside the details instead of after them.
+function matchMayBeLive(id, now, env, ctx, quota) {
+  return cache.read(env, KEY_LIVE).then((have) => {
+    if (!have || !have.value.matches.some((m) => m.id === id)) return null;
+    return loadLive(env, ctx, now, quota);
+  }).catch(() => null);
+}
+
+// Matches of the competitions we feature get their details fetched once
+// while they are in play, before anyone opens them, so the first visitor to
+// open one does not wait for the provider. A few per live refresh; each match
+// only once (later refreshes happen when someone opens it).
+const WARM_PER_REFRESH = 3;
+
+async function warmDetails(env, ctx, matches) {
+  const featured = matches.filter((m) => featuredIndex(m.competition) >= 0 && isInPlay(m));
+  if (featured.length === 0) return;
+  const keys = featured.map((m) => matchKey(m.id));
+  const known = await cache.existing(env, keys);
+  const todo = featured.filter((m) => !known.has(matchKey(m.id))).slice(0, WARM_PER_REFRESH);
+  for (const m of todo) {
+    await stored(env, ctx, {
+      key: matchKey(m.id),
+      freshFor: () => 0,
+      wait: false,
+      now: Date.now(),
+      fetcher: () => fetchDetails(env, m.id),
+    }).catch(() => {});
+  }
+}
+
 // One match with all its events, line-ups and statistics. Fetched only when
 // someone opens that match, and stored for everyone (times in details.js).
 export async function getMatch(env, ctx, { id, now }) {
@@ -378,17 +421,18 @@ export async function getMatch(env, ctx, { id, now }) {
   const share = usedShare(quota);
   const slow = share >= SLOW_AT ? 2 : 1;
 
+  // While it may be in play, the live list is fetched alongside: score,
+  // minute and events are newer there.
+  const liveFirst = matchMayBeLive(id, now, env, ctx, quota);
   const copy = await stored(env, ctx, {
     key,
     freshFor: (have) => detailsFreshFor(have?.found?.match || null, now) * (have?.found ? slow : 1),
-    wait: true,
+    // A copy we have is answered at once, even if old: clients ask again
+    // soon, and the refresh carries on in the background.
+    wait: false,
     now,
     mayRefresh: share < STOP_AT,
-    fetcher: async () => {
-      const { found, quota: left } = await getProvider(env).getMatchDetails(env, { id });
-      await recordQuota(env, left, Date.now());
-      return { found };
-    },
+    fetcher: () => fetchDetails(env, id),
   });
   const found = copy.value.found;
   if (!found) throw new LiveError("not_found", 404);
@@ -399,7 +443,7 @@ export async function getMatch(env, ctx, { id, now }) {
   let fresher = null;
   if (mayBeInPlay(found.match, now)) {
     try {
-      const live = await loadLive(env, ctx, now, quota);
+      const live = await (liveFirst || loadLive(env, ctx, now, quota));
       fresher = live.value.matches.find((m) => m.id === id) || live.value.ended.find((e) => e.match.id === id)?.match || null;
       if (fresher) parts.push(live);
     } catch {

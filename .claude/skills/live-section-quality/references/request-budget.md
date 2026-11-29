@@ -39,7 +39,8 @@ The All tab shows every match of the day.
 | Fixtures and results of a league | one league, whole season | 60 min | 552 (23 leagues) |
 | Standings | one league | 30 min | 576 (12 leagues) |
 | Match details (events, line-ups, statistics) | one match, only when someone opens it | in play 2 min (score and events come from the live list meanwhile); 90 min before kick-off 5 min; further ahead 60 min; over 24 h | 1,200 (20 different matches followed through 2 hours each); a finished or future match costs about one call |
-| **Total** | | | **about 5,200, a little over two thirds of the daily limit** |
+| Match details fetched ahead | one match of a featured competition, once, while it is in play (3 per live refresh at most) | then as above, only when someone opens it | about 80 (a full day of featured matches) |
+| **Total** | | | **about 5,300, a little over two thirds of the daily limit** |
 
 Per minute this is at most about 16 calls against a limit of 300.
 
@@ -48,7 +49,13 @@ only a match id that appeared in one of our lists can be opened (anything
 else is refused without a call), one stored copy serves every visitor, and
 while a match is on only its line-ups and statistics need the provider (every
 2 minutes); score, minute and events come from the live list. The guard below
-doubles the 2 minutes past 70% and stops new calls past 90%.
+doubles the 2 minutes past 70% and stops new calls past 90%; fetching ahead
+stops past 70%.
+
+A copy of a match's details that exists is always answered at once, even when
+it is old; the refresh runs in the background and clients ask again soon.
+Measured 2026-11-29: a featured match fetched ahead opens in about 0.4 s, any
+other match about 0.6 to 1.4 s the first time and 0.2 s after that.
 
 If football were in play around the clock, live scores alone would reach 5,760
 a day and the total about 7,350. That is why the guard below exists.
@@ -92,7 +99,7 @@ from another network all pass.
 
 What the code does about it (keep these when changing it):
 
-- a refused call is asked again a few times within about 2.5 seconds
+- a refused call is asked again four times within about 2 seconds
   (`providers/api-sports/client.js`);
 - a visitor is never kept waiting for that: they are answered from the stored
   copy within about a second, and the refresh carries on in the background;

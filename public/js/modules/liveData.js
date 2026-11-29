@@ -98,6 +98,16 @@ async function showDayView(date, matchId = null) {
       },
    });
    await showMatchView(container, MATCH_RE.test(matchId || "") ? matchId : null, day);
+   preloadMatchView();
+}
+
+// The match screen's code, loaded while the list is idle, so opening a match
+// does not wait for it.
+function preloadMatchView() {
+   if (matchViewModule) return;
+   const load = () => { import("../live/views/matchView.js").then((m) => { matchViewModule = matchViewModule || m; }).catch(() => {}); };
+   if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 3000 });
+   else setTimeout(load, 1500);
 }
 
 async function showMatchView(container, matchId, date) {

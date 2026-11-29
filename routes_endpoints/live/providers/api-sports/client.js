@@ -24,7 +24,9 @@ function readQuota(headers) {
 // own limit (measured on 2026-11-25: about four in ten, while the same calls
 // from another network all passed). A refused call asked again a moment later
 // usually passes, so those are retried a few times before giving up.
-const RETRY_WAITS_MS = [300, 700, 1500];
+// Short waits, several times: a refusal comes back fast, and the next try
+// usually passes (measured 2026-11-29).
+const RETRY_WAITS_MS = [150, 300, 600, 1000];
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -37,7 +39,7 @@ export async function request(env, path, params = {}) {
     } catch (err) {
       const retry = err instanceof ProviderError && err.code === "rate_limited" && attempt < RETRY_WAITS_MS.length;
       if (!retry) throw err;
-      await pause(RETRY_WAITS_MS[attempt] + Math.floor(Math.random() * 200));
+      await pause(RETRY_WAITS_MS[attempt] + Math.floor(Math.random() * 100));
     }
   }
 }

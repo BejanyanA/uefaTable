@@ -58,9 +58,9 @@ test("an unknown match is final; a failure is tried again with growing pauses", 
   failing.start();
   await flush();
   assert.equal(failing.state.status, "error");
-  assert.deepEqual(retry.waits(), [3000]);
+  assert.deepEqual(retry.waits(), [2000]);
   await retry.fire();
-  assert.deepEqual(retry.waits(), [10000]);
+  assert.deepEqual(retry.waits(), [6000]);
   failing.stop();
 });
 

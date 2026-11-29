@@ -33,6 +33,15 @@ export async function listsMatch(env, id) {
   return Boolean(row);
 }
 
+// Which of these keys have a stored copy.
+export async function existing(env, keys) {
+  if (keys.length === 0) return new Set();
+  const { results } = await env.core_data
+    .prepare(`SELECT key FROM live_cache WHERE body <> '' AND key IN (${keys.map(() => "?").join(",")})`)
+    .bind(...keys).all();
+  return new Set((results || []).map((r) => r.key));
+}
+
 // True if this request may refresh the key now.
 export async function claim(env, key, now) {
   const until = now + CLAIM_MS;

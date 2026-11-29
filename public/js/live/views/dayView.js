@@ -488,6 +488,9 @@ function drawRow(self, match, competition) {
   const link = el("a", "lv-match-link");
   link.href = self.matchLink ? self.matchLink(match.id, date) : "#";
   link.setAttribute("aria-label", `${match.home.team.name} - ${match.away.team.name}`);
+  // A finger or a mouse button going down on a row: the match is about to be
+  // opened, so its details start loading now.
+  link.addEventListener("pointerdown", () => api.prefetchMatch(match.id), { passive: true });
   link.addEventListener("click", (e) => {
     // New tab or window: leave it to the browser.
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

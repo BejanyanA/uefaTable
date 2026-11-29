@@ -38,6 +38,24 @@ export function fetchLive() {
 }
 
 // One match with all its events, line-ups and statistics.
+//
+// A request started a moment ago for the same match (prefetchMatch, when a
+// finger touches its row) is reused instead of asking twice.
+const REUSE_MS = 4000;
+const recent = new Map(); // id -> { at, promise }
+
 export function fetchMatch(id) {
+  const hit = recent.get(id);
+  if (hit && Date.now() - hit.at < REUSE_MS) {
+    recent.delete(id);
+    return hit.promise;
+  }
   return get(`/live/v1/matches/${encodeURIComponent(id)}`);
+}
+
+// Start fetching a match the visitor is about to open.
+export function prefetchMatch(id) {
+  const hit = recent.get(id);
+  if (hit && Date.now() - hit.at < REUSE_MS) return;
+  recent.set(id, { at: Date.now(), promise: get(`/live/v1/matches/${encodeURIComponent(id)}`) });
 }

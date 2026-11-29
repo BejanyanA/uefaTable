@@ -6,9 +6,9 @@
 // (meta.refreshAfterSeconds; null when the match is over) and the store
 // obeys it. While the screen is hidden nothing is requested.
 
-// The first retry matches the server, which lets anyone try again 3 s after a
-// failed fetch.
-const RETRY_SECONDS = [3, 10, 30, 60];
+// The server tries the provider several times itself; a failure that still
+// gets through is asked about again soon.
+const RETRY_SECONDS = [2, 6, 20, 60];
 // An answer marked as old means the server is fetching a newer one right
 // now: ask again shortly, a couple of times.
 const STALE_RECHECK_SECONDS = 4;
