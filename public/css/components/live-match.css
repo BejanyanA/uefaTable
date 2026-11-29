@@ -856,13 +856,13 @@
   box-shadow: 0 0 0 1.5px var(--lv-row-bg);
 }
 
-/* The sign on a missing player's photo: low at the bottom right, with no
+/* The sign on a missing player's photo: at the top right, with no
    circle or shadow behind it, only a black line around it, like the cards
    on the pitch (owner, 2026-11-29). */
 .lvd-face-sign {
   position: absolute;
+  top: -0.25rem;
   right: -0.25rem;
-  bottom: -0.25rem;
   display: grid;
   place-items: center;
   width: 0.9375rem;
