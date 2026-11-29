@@ -28,8 +28,12 @@
   }
 }
 
-/* And goes down again when closed with the chevron. */
+/* And goes down again when closed with the chevron, over the day's list,
+   which is already back underneath and takes taps (matchView.js leave()). */
 .lvd.is-leaving {
+  z-index: 21;
+  background: var(--lv-page);
+  pointer-events: none;
   animation: lvd-out 0.26s cubic-bezier(0.4, 0, 0.8, 0.4) forwards;
 }
 
@@ -200,7 +204,7 @@ body.live-match-open .liveDataPage {
 
 /* The frosted band behind the top of the screen (live-data.css) reaches
    down to the bottom of the score bar while it shows. */
-.liveDataPage[data-live-tab="allGames"]:has(.lvd.has-mini)::before {
+.liveDataPage[data-live-tab="allGames"]:has(.lvd.has-mini:not(.is-leaving))::before {
   height: calc(var(--lv-sticky-top) + 3.5rem + 2.75rem - 0.5rem);
 }
 

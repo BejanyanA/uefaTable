@@ -179,13 +179,23 @@ function createView(container, id, preview) {
     window.removeEventListener("resize", onResize);
     container.classList.remove("lv-has-match");
     document.body.classList.remove("live-match-open");
-    root.remove();
+    // Going down with the chevron: the list is already back underneath, and
+    // the sheet goes once it has slid away.
+    if (!root.classList.contains("is-leaving")) {
+      root.remove();
+      return;
+    }
+    const drop = () => root.remove();
+    root.addEventListener("animationend", (e) => { if (e.target === root) drop(); });
+    setTimeout(drop, 400);
   };
   return self;
 }
 
-// The sheet goes down, then the match closes (the Live Back button does the
-// closing: back to the list, or to the match's day).
+// The chevron: the match closes at once (the Live Back button does the
+// closing: back to the list, or to the match's day), so the day's list is
+// back underneath and takes taps straight away, while the sheet slides down
+// over it like an iOS sheet. A row tapped while it slides opens its match.
 function leave(root) {
   if (root.classList.contains("is-leaving")) return;
   const back = () => document.getElementById("btnBackFromLive")?.click();
@@ -193,15 +203,29 @@ function leave(root) {
     back();
     return;
   }
+  // Out of the page, pinned to the screen as it looks now: as tall as the
+  // screen and scrolled inside to where the visitor was, so the tab row stays
+  // pinned and the list can come back under it at its own position.
+  const rect = root.getBoundingClientRect();
+  const top = Math.max(0, rect.top);
+  Object.assign(root.style, {
+    position: "fixed",
+    top: `${top}px`,
+    left: `${rect.left}px`,
+    width: `${rect.width}px`,
+    height: `${Math.max(0, window.innerHeight - top)}px`,
+    margin: "0",
+    boxSizing: "border-box",
+    overflow: "hidden",
+  });
+  // A transformed parent would place a fixed element against itself.
+  const now = root.getBoundingClientRect();
+  if (Math.abs(now.top - top) > 0.5) root.style.top = `${2 * top - now.top}px`;
+  if (Math.abs(now.left - rect.left) > 0.5) root.style.left = `${2 * rect.left - now.left}px`;
+  root.scrollTop = Math.max(0, -rect.top);
+  root.querySelector("#lvd-panel")?.removeAttribute("id");
   root.classList.add("is-leaving");
-  let done = false;
-  const finish = () => {
-    if (done) return;
-    done = true;
-    back();
-  };
-  root.addEventListener("animationend", finish, { once: true });
-  setTimeout(finish, 400);
+  back();
 }
 
 // ---------------------------------------------------------------- tabs

@@ -92,9 +92,15 @@ async function showDayView(date, matchId = null) {
       // So does an opened match; Back closes it again.
       matchLink: (id, onDate) => `/${currentLang}/${liveAddress({ date: onDate, match: id })}`,
       onOpenMatch: (id, onDate, preview) => {
-         listScrollY = currentScrollY();
-         openMatch = { id, date: onDate, fromList: true, preview };
-         navigateTo(liveAddress({ date: onDate, match: id }));
+         const open = () => {
+            listScrollY = currentScrollY();
+            openMatch = { id, date: onDate, fromList: true, preview };
+            navigateTo(liveAddress({ date: onDate, match: id }));
+         };
+         // A row tapped while the address is still going back from the last
+         // match: pushed now, that Back would undo it, so it waits for it.
+         if (backPending) backPending.then = open;
+         else open();
       },
    });
    await showMatchView(container, MATCH_RE.test(matchId || "") ? matchId : null, day);
@@ -112,14 +118,13 @@ function preloadMatchView() {
 
 async function showMatchView(container, matchId, date) {
    if (!matchId) {
-      const wasOpen = Boolean(matchViewModule && matchViewModule.isMatchOpen());
-      if (matchViewModule) matchViewModule.hideMatch();
-      // Back on the day's list where it was left.
-      if (wasOpen && openMatch && openMatch.fromList) {
-         const y = listScrollY;
-         requestAnimationFrame(() => scrollToY(y));
+      if (matchViewModule && matchViewModule.isMatchOpen()) {
+         if (openMatch && openMatch.fromList) showListAgain();
+         else matchViewModule.hideMatch();
       }
       openMatch = null;
+      // The Back from closeMatch() has landed: a row tapped meanwhile opens now.
+      finishBack();
       return;
    }
    // Opened straight from an address (a shared link, a reload).
@@ -130,11 +135,36 @@ async function showMatchView(container, matchId, date) {
    scrollToY(0);
 }
 
+// Back on the day's list, where it was left.
+function showListAgain() {
+   const y = listScrollY;
+   matchViewModule.hideMatch();
+   scrollToY(y);
+   requestAnimationFrame(() => scrollToY(y));
+}
+
+// Set while closeMatch() waits for the browser's Back (popstate) to land;
+// `then` is a match tapped in the meantime, opened once it has.
+let backPending = null;
+function finishBack() {
+   if (!backPending) return;
+   const { then, timer } = backPending;
+   backPending = null;
+   clearTimeout(timer);
+   if (then && currentTab === "allGames" && liveIsOpen) then();
+}
+
 // Back from a match: to the list it was opened from, or to its day.
 function closeMatch() {
-   if (!openMatch) return;
-   if (openMatch.fromList) history.back();
-   else navigateTo(liveAddress({ date: openMatch.date }), { replace: true });
+   if (!openMatch || backPending) return;
+   if (openMatch.fromList) {
+      // The list shows at once; the address follows with Back, a moment later.
+      if (matchViewModule && matchViewModule.isMatchOpen()) showListAgain();
+      backPending = { then: null, timer: setTimeout(finishBack, 1000) };
+      history.back();
+   } else {
+      navigateTo(liveAddress({ date: openMatch.date }), { replace: true });
+   }
 }
 
 // While a match is open, the Live Back buttons (the page's own and the
@@ -156,6 +186,9 @@ document.addEventListener("keydown", (e) => {
 function hideDayView() {
    if (matchViewModule) matchViewModule.hideMatch();
    openMatch = null;
+   // Leaving the list: a row tapped just before stays closed.
+   if (backPending) backPending.then = null;
+   finishBack();
    if (dayViewModule) dayViewModule.hideDay();
 }
 
