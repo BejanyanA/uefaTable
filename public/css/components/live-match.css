@@ -43,19 +43,29 @@
   background: transparent;
 }
 
+/* The tabs keep their size; when they do not fit (four tabs, long words)
+   the row scrolls sideways, without a scrollbar. */
 .lvd-seg {
   display: flex;
   gap: 2px;
   width: 100%;
-  max-width: 26rem;
+  max-width: 30rem;
   padding: 2px;
   border-radius: var(--lv-radius);
   background: var(--lvd-seg-track);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lvd-seg::-webkit-scrollbar {
+  display: none;
 }
 
 .lvd .lvd-seg-button {
-  flex: 1 1 auto;
-  min-width: 0;
+  /* Grow to fill a row that has room; never shrink below the word. */
+  flex: 1 0 auto;
   height: 36px;
   padding: 0 0.75rem;
   /* Inside the 12px track with 2px around it. */
@@ -64,8 +74,6 @@
   font-size: 0.875rem;
   font-weight: 500;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   transition: background 0.2s ease-out;
 }
 
@@ -80,12 +88,40 @@
   }
 }
 
+/* A new tab's content slides in from the side it came from (a tap or a
+   swipe), short and light, as iOS pages do. */
+.lvd-panel.is-from-right {
+  animation: lvd-from-right 0.22s ease-out;
+}
+
+.lvd-panel.is-from-left {
+  animation: lvd-from-left 0.22s ease-out;
+}
+
+@keyframes lvd-from-right {
+  from {
+    opacity: 0.4;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes lvd-from-left {
+  from {
+    opacity: 0.4;
+    transform: translateX(-24px);
+  }
+}
+
 /* ---------------------------------------------------------------- body */
 
 .lvd-body {
   max-width: 52rem;
   margin: 0 auto;
   padding: 0.25rem 0 2rem;
+  /* At least the screen's height below the tabs, so a swipe to change tab
+     works anywhere, even under a short tab such as Info. */
+  min-height: calc(100vh - var(--lv-sticky-top, 0px) - var(--lv-bar-h));
+  min-height: calc(100dvh - var(--lv-sticky-top, 0px) - var(--lv-bar-h));
   container-type: inline-size;
   container-name: lvd;
 }
@@ -987,7 +1023,9 @@
 @media (prefers-reduced-motion: reduce) {
   .lvd,
   .lvd-score.is-flash,
-  .lvd-skel-head {
+  .lvd-skel-head,
+  .lvd-panel.is-from-right,
+  .lvd-panel.is-from-left {
     animation: none;
   }
 

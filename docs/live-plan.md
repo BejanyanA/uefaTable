@@ -129,6 +129,10 @@ live, so nothing is missing for visitors in between.
   card is first; line-ups are drawn on a pitch (standing up on phones, lying
   down on wide screens) with substitutes and coaches under it; statistics
   have a bar for each team, the side ahead brighter.
+- **Match screen tabs** (2026-11-29): Info, Summary, Line-ups, Statistics, in
+  that order; a match opens on Summary. Info holds kick-off, stadium and
+  referee. The tab row keeps each tab's size and scrolls sideways when they
+  do not fit; a swipe left or right on the content changes tab.
 - The viewer's day is worked out on the server from their date and time zone;
   data is fetched once per calendar date for everyone.
 - The server sends ready-to-show data; clients only draw.

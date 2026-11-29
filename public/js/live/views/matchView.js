@@ -20,7 +20,9 @@ const t = (key, vars) => {
   return vars ? text.replace(/\{(\w+)\}/g, (_, name) => (name in vars ? vars[name] : "")) : text;
 };
 
+// Info first, but a match opens on Summary (owner, 2026-11-29).
 const TABS = [
+  { key: "info", label: "live_info_tab" },
   { key: "summary", label: "live_summary" },
   { key: "lineups", label: "live_lineups" },
   { key: "stats", label: "live_statistics" },
@@ -109,6 +111,7 @@ function createView(container, id, preview) {
   };
 
   drawTabs(self);
+  listenForSwipes(self, body);
   self.store = createMatchStore({ api, id, onChange: (state) => draw(self, state) });
   self.store.start();
 
@@ -162,15 +165,66 @@ function drawTabs(self) {
     self.seg.querySelector(`[data-tab="${next}"]`)?.focus();
   };
   self.seg.replaceChildren(...buttons);
+  // The row scrolls sideways when the tabs do not fit: the open one in view.
+  const open = buttons.find((b) => b.dataset.tab === self.tab);
+  if (open) requestAnimationFrame(() => showTab(self.seg, open));
 }
 
-function pickTab(self, key) {
+// Scroll the tab row (only the row, never the page) so `button` is in view.
+function showTab(row, button) {
+  const left = button.offsetLeft - row.offsetLeft;
+  const right = left + button.offsetWidth;
+  if (left < row.scrollLeft) row.scrollTo({ left: Math.max(0, left - 8), behavior: "smooth" });
+  else if (right > row.scrollLeft + row.clientWidth) row.scrollTo({ left: right - row.clientWidth + 8, behavior: "smooth" });
+}
+
+// A swipe left or right on the content changes tab, as in iOS apps. Only a
+// clear sideways move counts, so scrolling up and down is never taken for
+// one; the tab row scrolls on its own, and swipes from the screen's edges are
+// left to the browser (back and forward).
+const SWIPE_MIN_PX = 60;
+const SWIPE_MAX_MS = 700;
+const EDGE_PX = 24;
+
+function listenForSwipes(self, area) {
+  let start = null;
+  area.addEventListener("touchstart", (e) => {
+    const touch = e.touches.length === 1 ? e.touches[0] : null;
+    const edge = touch && (touch.clientX < EDGE_PX || touch.clientX > window.innerWidth - EDGE_PX);
+    start = touch && !edge && !e.target.closest(".lvd-seg")
+      ? { x: touch.clientX, y: touch.clientY, at: performance.now() }
+      : null;
+  }, { passive: true });
+  area.addEventListener("touchend", (e) => {
+    if (!start) return;
+    const touch = e.changedTouches[0];
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    const quick = performance.now() - start.at < SWIPE_MAX_MS;
+    start = null;
+    if (!quick || Math.abs(dx) < SWIPE_MIN_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const index = TABS.findIndex((tab) => tab.key === self.tab);
+    const next = TABS[index + (dx < 0 ? 1 : -1)];
+    if (next) pickTab(self, next.key, dx < 0 ? "from-right" : "from-left");
+  }, { passive: true });
+  area.addEventListener("touchcancel", () => { start = null; }, { passive: true });
+}
+
+function pickTab(self, key, slide = null) {
   if (self.tab === key) return;
+  // The new tab's content slides in from the side it came from.
+  if (!slide) {
+    const from = TABS.findIndex((tab) => tab.key === self.tab);
+    const to = TABS.findIndex((tab) => tab.key === key);
+    slide = to > from ? "from-right" : "from-left";
+  }
+  self.slide = slide;
   self.tab = key;
   for (const button of self.seg.children) {
     const selected = button.dataset.tab === key;
     button.setAttribute("aria-selected", String(selected));
     button.tabIndex = selected ? 0 : -1;
+    if (selected) showTab(self.seg, button);
   }
   self.drawn.panel = "";
   draw(self, self.store.state);
@@ -223,11 +277,29 @@ function draw(self, state) {
     self.drawn.head = headKey;
     self.head.replaceChildren(...drawHead(self, data));
   }
-  const panelKey = JSON.stringify([currentLang, self.tz, self.tab, self.tab === "summary" ? [data.match, data.venue, data.referee] : self.tab === "lineups" ? [data.lineups, data.match.phase] : [data.statistics, data.match.phase]]);
+  const shown = {
+    info: () => [data.match.kickoff, data.venue, data.referee],
+    summary: () => [data.match, data.halfTime],
+    lineups: () => [data.lineups, data.match.phase],
+    stats: () => [data.statistics, data.match.phase],
+  };
+  const panelKey = JSON.stringify([currentLang, self.tz, self.tab, shown[self.tab]()]);
   if (panelKey !== self.drawn.panel) {
     self.drawn.panel = panelKey;
-    const panel = self.tab === "summary" ? drawSummary(self, data) : self.tab === "lineups" ? drawLineups(data) : drawStats(data);
+    const draws = {
+      info: () => drawInfo(self, data),
+      summary: () => drawSummary(self, data),
+      lineups: () => drawLineups(data),
+      stats: () => drawStats(data),
+    };
+    const panel = draws[self.tab]();
     self.panel.replaceChildren(...panel);
+    if (self.slide) {
+      self.panel.classList.remove("is-from-right", "is-from-left");
+      void self.panel.offsetWidth; // restart the slide
+      self.panel.classList.add(`is-${self.slide}`);
+      self.slide = null;
+    }
   }
 
   // A goal: highlight the score once and say it, politely.
@@ -383,8 +455,13 @@ function drawSummary(self, data) {
     }
     out.push(list);
   }
+  return out;
+}
 
-  // Match info, as iOS lists it: a label and its value on each row.
+// ---- Info: when and where, as iOS lists it: a label and its value per row
+
+function drawInfo(self, data) {
+  const { match } = data;
   const info = el("dl", "lvd-card lvd-info");
   const row = (label, value) => {
     if (!value) return;
@@ -395,8 +472,7 @@ function drawSummary(self, data) {
   row(t("live_kickoff"), kickoffDateTime(match.kickoff, currentLang, self.tz));
   if (data.venue) row(t("live_venue"), [data.venue.name, data.venue.city].filter(Boolean).join(", "));
   row(t("live_referee"), data.referee);
-  out.push(el("h2", "lvd-section-title", t("live_info")), info);
-  return out;
+  return [info];
 }
 
 function divider(text) {
