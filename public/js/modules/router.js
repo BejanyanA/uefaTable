@@ -583,9 +583,9 @@ const routes = {
 
     "live-standings": {
         id: "liveDataPage",
-        onEnter: () => {
+        onEnter: ({ query } = {}) => {
             sessionStorage.setItem("actionForLive", "openLive");
-            openLiveData("standings");
+            openLiveData("standings", { league: query ? query.get("league") : null });
         },
         onLeave: () => {
             sessionStorage.removeItem("actionForLive");

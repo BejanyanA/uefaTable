@@ -423,7 +423,9 @@ function loadStandings(env, ctx, competition, season, now, quota) {
   const fresh = (featuredIndex(competition) >= 0 ? STANDINGS_FRESH.featured : STANDINGS_FRESH.other) * slow;
   return stored(env, ctx, {
     key: `standings:${competition}:${season}`,
-    freshFor: () => fresh,
+    // A copy stored before rows carried their zone (2026-11-30), or read with
+    // an older reading of the provider's words, is fetched again once.
+    freshFor: (have) => (have?.standings && have.standings.zonesVersion !== 3 ? 0 : fresh),
     wait: false,
     now,
     mayRefresh: share < STOP_AT,
@@ -486,11 +488,38 @@ export function currentSeason(now) {
   return at.getUTCMonth() >= 6 ? at.getUTCFullYear() : at.getUTCFullYear() - 1;
 }
 
+// The season a competition is in now, as the provider counts it: a
+// tournament (EURO, World Cup) keeps its last edition until the next starts,
+// and leagues turn over when the provider says so. Asked once a day per
+// featured competition; the summer rule when it cannot be had.
+const SEASON_FRESH = 24 * 60 * MINUTE;
+
+async function seasonNow(env, ctx, key, now, quota) {
+  if (featuredIndex(key) < 0) return currentSeason(now);
+  try {
+    const copy = await stored(env, ctx, {
+      key: `season:${key}`,
+      freshFor: () => SEASON_FRESH,
+      wait: false,
+      now,
+      mayRefresh: usedShare(quota) < STOP_AT,
+      fetcher: async () => {
+        const { season, quota: left } = await getProvider(env).getCurrentSeason(env, { competition: key });
+        await recordQuota(env, left, Date.now());
+        return { season };
+      },
+    });
+    return Number.isInteger(copy.value?.season) ? copy.value.season : currentSeason(now);
+  } catch {
+    return currentSeason(now);
+  }
+}
+
 export async function getCompetitionStandings(env, ctx, { key, season, now }) {
-  const year = Number.isInteger(season) ? season : currentSeason(now);
   const featured = featuredIndex(key) >= 0;
-  if (!featured && !(await cache.read(env, `standings:${key}:${year}`))) throw new LiveError("not_found", 404);
   const quota = await readQuota(env, now);
+  const year = Number.isInteger(season) ? season : await seasonNow(env, ctx, key, now, quota);
+  if (!featured && !(await cache.read(env, `standings:${key}:${year}`))) throw new LiveError("not_found", 404);
   const copy = await loadStandings(env, ctx, key, year, now, quota);
   const standings = copy.value.standings;
   if (!standings || standings.tables.length === 0) throw new LiveError("not_found", 404);
@@ -499,6 +528,9 @@ export async function getCompetitionStandings(env, ctx, { key, season, now }) {
       competition: featuredCompetition(key),
       season: Number.isInteger(standings.season) ? standings.season : year,
       tables: standings.tables,
+      // The zones the rows use, in order: { key, label } (label: the
+      // provider's own words, for zones a client has no text for).
+      zones: Array.isArray(standings.zones) ? standings.zones : [],
     },
     meta: meta({ fetchedAt: copy.fetchedAt, stale: copy.stale, refreshAfterSeconds: STANDINGS_REFRESH_SECONDS }),
   };

@@ -33,7 +33,8 @@ body.live-open::before {
 
 /* With the day view, the band reaches down to the bottom of the day row
    (3.5rem tall, see live-day.css). */
-.liveDataPage[data-live-tab="allGames"]::before {
+.liveDataPage[data-live-tab="allGames"]::before,
+.liveDataPage[data-live-tab="standings"]:has(.lvd)::before {
   height: calc(var(--lv-sticky-top) + 3.5rem);
 }
 
@@ -944,11 +945,13 @@ api-sports-widget .standings-table tbody tr:nth-child(2) td:first-child::after {
    start, with the Back button on the same line at its left. The list keeps
    clear of the button. */
 @media (min-width: 769px) {
-  .liveDataPage[data-live-tab="allGames"] {
+  .liveDataPage[data-live-tab="allGames"],
+  .liveDataPage[data-live-tab="standings"] {
     padding-top: var(--live-top);
   }
 
-  .liveDataPage[data-live-tab="allGames"] .liveHeader {
+  .liveDataPage[data-live-tab="allGames"] .liveHeader,
+  .liveDataPage[data-live-tab="standings"] .liveHeader {
     margin-top: 0;
   }
 
@@ -959,12 +962,14 @@ api-sports-widget .standings-table tbody tr:nth-child(2) td:first-child::after {
     margin-bottom: 0;
   }
 
-  .liveDataPage[data-live-tab="allGames"] .liveWidgetCard {
+  .liveDataPage[data-live-tab="allGames"] .liveWidgetCard,
+  .liveDataPage[data-live-tab="standings"] .liveWidgetCard {
     margin-top: 0;
     padding-top: 0;
   }
 
-  .liveDataPage[data-live-tab="allGames"] .lv {
+  .liveDataPage[data-live-tab="allGames"] .lv,
+  .liveDataPage[data-live-tab="standings"] .lv {
     max-width: min(68rem, calc(100% - 220px));
   }
 }
@@ -998,8 +1003,10 @@ api-sports-widget .standings-table tbody tr:nth-child(2) td:first-child::after {
     padding-top: 0;
   }
 
-  /* The day view's top row sits against the tab bar from the start. */
-  .liveDataPage[data-live-tab="allGames"] {
+  /* The day view's top row sits against the tab bar from the start; so does
+     the Standings list. */
+  .liveDataPage[data-live-tab="allGames"],
+  .liveDataPage[data-live-tab="standings"] {
     padding-top: calc(var(--live-top) + var(--live-tabs-h));
   }
 

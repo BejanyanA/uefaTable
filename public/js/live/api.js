@@ -53,6 +53,12 @@ export function fetchMatch(id) {
   return get(`/live/v1/matches/${encodeURIComponent(id)}`);
 }
 
+// The competitions the site features, in the site's order, with their
+// names, logos and whether they have a table.
+export function fetchCompetitions() {
+  return get("/live/v1/competitions");
+}
+
 // A competition's whole table for one season (season may be null: current).
 export function fetchStandings(key, season) {
   return get(`/live/v1/competitions/${encodeURIComponent(key)}/standings`, { season });

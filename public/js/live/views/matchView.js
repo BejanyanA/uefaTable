@@ -14,6 +14,8 @@ import {
 import { createMatchStore } from "../matchStore.js";
 import { activeTimeZone, TIMEZONE_EVENT } from "../settings.js";
 import { ball, deviceLook, el, icon, logo } from "./dom.js";
+import { leaveSheet, removeSheet } from "./sheet.js";
+import { drawStandingsBlock } from "./table.js";
 
 const t = (key, vars) => {
   const text = (langMap[currentLang] && langMap[currentLang][key]) || langMap.en[key] || key;
@@ -112,7 +114,7 @@ function createView(container, id, preview, { tab = null, onTab = null } = {}) {
   close.type = "button";
   close.setAttribute("aria-label", t("live_close"));
   close.append(icon('<path d="M6 9.5l6 6 6-6"/>', "lvd-close-icon", { strokeWidth: 2.4 }));
-  close.addEventListener("click", () => leave(root));
+  close.addEventListener("click", () => leaveSheet(root, () => document.getElementById("btnBackFromLive")?.click()));
   bar.append(close, seg, mini);
   const body = el("div", "lvd-body");
   const head = el("section", "lvd-head");
@@ -192,64 +194,11 @@ function createView(container, id, preview, { tab = null, onTab = null } = {}) {
     document.body.classList.remove("live-match-open");
     // Going down with the chevron: the list is already back underneath, and
     // the sheet goes once it has slid away.
-    if (!root.classList.contains("is-leaving")) {
-      root.remove();
-      return;
-    }
-    const drop = () => root.remove();
-    root.addEventListener("animationend", (e) => { if (e.target === root) drop(); });
-    setTimeout(drop, 400);
+    removeSheet(root);
   };
   return self;
 }
 
-// The chevron: the match closes at once (the Live Back button does the
-// closing: back to the list, or to the match's day), so the day's list is
-// back underneath and takes taps straight away, while the sheet slides down
-// over it like an iOS sheet. A row tapped while it slides opens its match.
-function leave(root) {
-  if (root.classList.contains("is-leaving")) return;
-  const back = () => document.getElementById("btnBackFromLive")?.click();
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    back();
-    return;
-  }
-  // Out of the page, pinned to the screen exactly as it looks now: as tall
-  // as what shows of it and scrolled inside to where the visitor was, with
-  // the tab row frozen where it was pinned. The list then comes back under
-  // it at its own position.
-  const bar = root.querySelector(".lvd-bar");
-  const body = root.querySelector(".lvd-body");
-  const rect = root.getBoundingClientRect();
-  const barTop = bar.getBoundingClientRect().top;
-  const bodyTop = body.getBoundingClientRect().top;
-  const top = Math.max(0, rect.top);
-  // Pinned rows inside (the Table tab's header) keep today's offset when the
-  // Live bar comes back over the list.
-  const stickyTop = getComputedStyle(root).getPropertyValue("--lv-sticky-top").trim();
-  if (stickyTop) root.style.setProperty("--lv-sticky-top", stickyTop);
-  Object.assign(root.style, {
-    position: "fixed",
-    top: `${top}px`,
-    left: `${rect.left}px`,
-    width: `${rect.width}px`,
-    height: `${Math.max(0, Math.min(window.innerHeight, rect.bottom) - top)}px`,
-    margin: "0",
-    boxSizing: "border-box",
-    overflow: "hidden",
-  });
-  // A transformed parent would place a fixed element against itself.
-  const now = root.getBoundingClientRect();
-  if (Math.abs(now.top - top) > 0.5) root.style.top = `${2 * top - now.top}px`;
-  if (Math.abs(now.left - rect.left) > 0.5) root.style.left = `${2 * rect.left - now.left}px`;
-  bar.style.position = "relative";
-  bar.style.top = "0px";
-  root.scrollTop = Math.max(0, body.getBoundingClientRect().top - bodyTop);
-  bar.style.transform = `translateY(${barTop - bar.getBoundingClientRect().top}px)`;
-  root.querySelector("#lvd-panel")?.removeAttribute("id");
-  root.classList.add("is-leaving");
-  back();
-}
 
 // ---------------------------------------------------------------- tabs
 
@@ -755,256 +704,20 @@ function drawStandings(self, data) {
     })];
   }
   const ids = new Set([data.match.home.team.id, data.match.away.team.id]);
-  const has = (table) => table.rows.some((r) => ids.has(r.team.id));
-  const tables = [...s.data.tables].sort((a, b) => Number(has(b)) - Number(has(a)));
-  // Only the views the data allows (an older copy has no home and away).
-  const rows = tables.flatMap((table) => table.rows);
-  const can = {
-    all: true,
-    home: rows.some((r) => r.home),
-    away: rows.some((r) => r.away),
-    form: rows.some((r) => Array.isArray(r.form) && r.form.length > 0),
-  };
-  if (!can[self.tableView]) self.tableView = "all";
-  const views = TABLE_VIEWS.filter((v) => can[v.key]);
-  const out = [];
-  if (views.length > 1) out.push(drawTableViews(self, views));
-  const columns = self.tableView === "form" ? FORM_COLUMNS : STANDING_COLUMNS;
-  for (const table of tables) {
-    if (table.name) out.push(el("h2", "lvd-section-title", table.name));
-    out.push(drawStandingsTable(tableView(table, self.tableView), ids, columns));
-  }
-  return out;
-}
-
-// All, Home, Away and Form above the table (owner, 2026-11-30).
-const TABLE_VIEWS = [
-  { key: "all", label: "live_table_all" },
-  { key: "home", label: "live_table_home" },
-  { key: "away", label: "live_table_away" },
-  { key: "form", label: "live_col_form" },
-];
-
-function drawTableViews(self, views) {
-  const bar = el("div", "lvd-seg lvd-views");
-  bar.setAttribute("role", "group");
-  bar.setAttribute("aria-label", t("live_table_tab"));
-  for (const view of views) {
-    const button = el("button", "lvd-seg-button", t(view.label));
-    button.type = "button";
-    button.setAttribute("aria-pressed", String(view.key === self.tableView));
-    button.addEventListener("click", () => {
-      if (self.tableView === view.key) return;
-      self.tableView = view.key;
+  const { nodes, view } = drawStandingsBlock({
+    data: s.data,
+    highlight: ids,
+    // In a group stage the match's group comes first.
+    highlightFirst: true,
+    view: self.tableView,
+    onView: (next) => {
+      self.tableView = next;
       draw(self, self.store.state);
       self.panel.querySelector('.lvd-views [aria-pressed="true"]')?.focus({ preventScroll: true });
-    });
-    bar.append(button);
-  }
-  return bar;
-}
-
-// One table as a view shows it. Home and away tables count their own points
-// (3 a win, 1 a draw) and are ordered by points, goal difference, goals
-// scored; the form table by the points of the last five games. Ties keep the
-// order of the full table.
-function tableView(table, view) {
-  if (view === "all") return table;
-  let rows;
-  if (view === "form") {
-    rows = table.rows.map((r) => {
-      const form = (r.form || []).slice(-5);
-      const won = form.filter((x) => x === "W").length;
-      const drawn = form.filter((x) => x === "D").length;
-      return { rank: r.rank, team: r.team, form, won, points: won * 3 + drawn };
-    });
-    rows.sort((a, b) => b.points - a.points || b.won - a.won || a.rank - b.rank);
-  } else {
-    rows = table.rows.map((r) => {
-      const g = r[view] || {};
-      const n = (v) => (Number.isFinite(v) ? v : 0);
-      const won = n(g.won);
-      const drawn = n(g.drawn);
-      const goalsFor = n(g.goalsFor);
-      const goalsAgainst = n(g.goalsAgainst);
-      return {
-        rank: r.rank, team: r.team, played: n(g.played), won, drawn, lost: n(g.lost),
-        goalsFor, goalsAgainst, goalDifference: goalsFor - goalsAgainst, points: won * 3 + drawn,
-      };
-    });
-    rows.sort((a, b) => b.points - a.points || b.goalDifference - a.goalDifference
-      || b.goalsFor - a.goalsFor || a.rank - b.rank);
-  }
-  return { ...table, rows: rows.map((r, i) => ({ ...r, rank: i + 1 })) };
-}
-
-// The form table: the last five results only (owner, 2026-11-30); it is
-// still ordered by the points they bring.
-const FORM_COLUMNS = [
-  { key: "form", label: "live_col_form", long: "live_col_form_long" },
-];
-
-// P, GD and PTS first, in view next to the names; the rest are reached by
-// scrolling (owner, 2026-11-29). No form here: it has a view of its own
-// (owner, 2026-11-30).
-const STANDING_COLUMNS = [
-  { key: "played", label: "live_col_played", long: "live_col_played_long" },
-  { key: "goalDifference", label: "live_col_gd", long: "live_col_gd_long" },
-  { key: "points", label: "live_col_pts", long: "live_col_pts_long" },
-  { key: "won", label: "live_col_won", long: "live_col_won_long" },
-  { key: "drawn", label: "live_col_drawn", long: "live_col_drawn_long" },
-  { key: "lost", label: "live_col_lost", long: "live_col_lost_long" },
-  { key: "goalsFor", label: "live_col_gf", long: "live_col_gf_long" },
-  { key: "goalsAgainst", label: "live_col_ga", long: "live_col_ga_long" },
-];
-
-function drawStandingsTable(table, ids, columns) {
-  const valueText = (r, key) => {
-    const value = r[key];
-    return key === "goalDifference" && value > 0 ? `+${value}` : String(value ?? "");
-  };
-
-  // What is drawn: the team column on the left; the numbers on the right in
-  // one strip that moves sideways as a whole, its header strip with it
-  // (owner, 2026-11-29). The page itself scrolls up and down as usual, and
-  // the header row stays pinned under the tabs.
-  const card = el("div", "lvd-card lvd-st-card");
-  const grid = el("div", "lvd-st-grid");
-  grid.setAttribute("aria-hidden", "true");
-
-  // "#" over the places and "Team" over the names (owner, 2026-11-30): the
-  // same layout as a row, with an empty space where the crest is.
-  const headLeft = el("div", "lvd-st-hl lvd-st-th");
-  const headInner = el("span", "lvd-st-team-inner");
-  const crestSpace = el("span", "lvd-st-crest-space");
-  headInner.append(el("span", "lvd-st-rank", t("live_col_rank")), crestSpace, el("span", null, t("live_col_team")));
-  headLeft.append(headInner);
-  const headClip = el("div", "lvd-st-clip lvd-st-hc");
-  const headStrip = el("div", "lvd-st-strip");
-  const headRow = el("div", "lvd-st-row lvd-st-headrow");
-  for (const c of columns) {
-    const cell = el("span", `lvd-st-c c-${c.key} lvd-st-th`, t(c.label));
-    cell.title = t(c.long);
-    headRow.append(cell);
-  }
-  headStrip.append(headRow);
-  headClip.append(headStrip);
-
-  const bodyLeft = el("div", "lvd-st-bl");
-  const bodyClip = el("div", "lvd-st-clip");
-  const bodyStrip = el("div", "lvd-st-strip");
-  for (const r of table.rows) {
-    const mine = ids.has(r.team.id) ? " is-match" : "";
-    const left = el("div", `lvd-st-row lvd-st-team-row${mine}`);
-    const inner = el("span", "lvd-st-team-inner");
-    inner.append(el("span", "lvd-st-rank", String(r.rank)), logo(r.team.logo, 20, "lvd-table-crest"), el("span", "lvd-st-name", r.team.name));
-    left.append(inner);
-    bodyLeft.append(left);
-
-    const right = el("div", `lvd-st-row${mine}`);
-    for (const c of columns) {
-      if (c.key === "form") {
-        const marks = el("span", `lvd-st-c c-form lvd-st-form-marks`);
-        // The latest five, oldest first, as the provider gives them.
-        for (const result of (r.form || []).slice(-5)) {
-          const mark = el("span", `lvd-st-result is-${result.toLowerCase()}`, t(`live_form_${result}`));
-          mark.title = t(`live_form_${result}_long`);
-          marks.append(mark);
-        }
-        right.append(marks);
-      } else {
-        right.append(el("span", `lvd-st-c c-${c.key}`, valueText(r, c.key)));
-      }
-    }
-    bodyStrip.append(right);
-  }
-  bodyClip.append(bodyStrip);
-  grid.append(headLeft, headClip, bodyLeft, bodyClip);
-
-  // What is read out: the same table as a real table, unseen.
-  const sr = el("table", "lv-sr");
-  const srHead = el("tr");
-  srHead.append(el("th", null, `${t("live_col_rank_long")}, ${t("live_col_team")}`));
-  for (const c of columns) srHead.append(el("th", null, t(c.long)));
-  sr.append(srHead);
-  for (const r of table.rows) {
-    const row = el("tr");
-    row.append(el("td", null, `${r.rank} ${r.team.name}`));
-    for (const c of columns) {
-      row.append(el("td", null, c.key === "form" ? (r.form || []).map((x) => t(`live_form_${x}_long`)).join(", ") : valueText(r, c.key)));
-    }
-    sr.append(row);
-  }
-
-  card.append(grid, sr);
-  sideScroll(card, grid, [headStrip, bodyStrip], bodyClip);
-  return card;
-}
-
-// Sideways scrolling of the numbers, done here rather than by the browser:
-// the header strip and the rows get the very same position in the same
-// frame, so they never drift apart, and they stop at both ends (no rubber
-// band). The browser keeps the up-and-down scrolling of the page
-// (touch-action: pan-y), so a swipe moves one way only.
-function sideScroll(card, area, strips, clip) {
-  let x = 0;
-  let v = 0;
-  let frame = 0;
-  let drag = null;
-  const max = () => Math.max(0, strips[1].scrollWidth - clip.clientWidth);
-  const put = (next) => {
-    x = Math.min(max(), Math.max(0, next));
-    for (const strip of strips) strip.style.transform = `translate3d(${-x}px, 0, 0)`;
-  };
-  const stop = () => {
-    if (frame) cancelAnimationFrame(frame);
-    frame = 0;
-  };
-  // A flick carries on and slows down, as native scrolling does.
-  const glide = () => {
-    let last = performance.now();
-    const step = (now) => {
-      const dt = Math.min(now - last, 32);
-      last = now;
-      v *= Math.pow(0.95, dt / 16);
-      put(x + v * dt);
-      frame = Math.abs(v) > 0.02 && x > 0 && x < max() ? requestAnimationFrame(step) : 0;
-    };
-    frame = requestAnimationFrame(step);
-  };
-  // A drag anywhere on the table moves the numbers, the team names included.
-  area.addEventListener("pointerdown", (e) => {
-    stop();
-    v = 0;
-    drag = { id: e.pointerId, from: e.clientX, start: x, lastX: e.clientX, lastT: e.timeStamp };
-    if (e.pointerType === "mouse") area.setPointerCapture(e.pointerId);
+    },
   });
-  area.addEventListener("pointermove", (e) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const dt = e.timeStamp - drag.lastT;
-    if (dt > 0) v = 0.8 * ((drag.lastX - e.clientX) / dt) + 0.2 * v;
-    drag.lastX = e.clientX;
-    drag.lastT = e.timeStamp;
-    put(drag.start + (drag.from - e.clientX));
-  });
-  const end = (e) => {
-    if (!drag || e.pointerId !== drag.id) return;
-    const idle = e.timeStamp - drag.lastT;
-    drag = null;
-    if (e.type === "pointerup" && idle < 80 && Math.abs(v) > 0.05) glide();
-  };
-  area.addEventListener("pointerup", end);
-  area.addEventListener("pointercancel", end);
-  // Trackpads and Shift + wheel on computers.
-  area.addEventListener("wheel", (e) => {
-    const dx = e.deltaX || (e.shiftKey ? e.deltaY : 0);
-    if (!dx || Math.abs(dx) < Math.abs(e.deltaY) * (e.shiftKey ? 0 : 1)) return;
-    e.preventDefault();
-    stop();
-    put(x + dx);
-  }, { passive: false });
-  // After a resize the end may have moved.
-  card.lvdClamp = () => put(x);
+  self.tableView = view;
+  return nodes;
 }
 
 // ---- Info: when and where, as iOS lists it: a label and its value per row

@@ -1,0 +1,212 @@
+/* The Live Standings tab (public/js/live/views/standingsView.js): the
+ * competitions as an iOS grouped list in the visitor's order, an Edit mode
+ * to drag them into another order, and each one's table in a sheet (the
+ * sheet and the table are styled in live-match.css). Corners: the site's
+ * one radius (corner-radius skill). */
+
+.lvs {
+  max-width: 40rem;
+  padding-top: 0.25rem;
+}
+
+/* The section's name and Edit / Done, as an iOS list header. */
+.lvs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+}
+
+.lvs-title {
+  margin: 0;
+  color: var(--lv-text-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.lv .lvs-edit {
+  min-width: 44px;
+  min-height: 44px;
+  margin-right: -0.5rem;
+  padding: 0 0.5rem;
+  color: #0a84ff;
+  font-size: 1.0625rem;
+}
+
+.lv .lvs-edit.is-done {
+  font-weight: 600;
+}
+
+.lvs-list {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  border-radius: var(--lv-radius);
+  background: var(--lv-row-bg);
+  overflow: hidden;
+}
+
+.lvs-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: var(--lv-row-bg);
+}
+
+/* iOS separators start after the logo. */
+.lvs-row + .lvs-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 3.75rem;
+  height: 0.5px;
+  background: var(--lv-line);
+}
+
+.lvs-link,
+.lvs-static {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 3.5rem;
+  padding: 0.5rem 1rem;
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lvs-link:active {
+  background: var(--lvd-row-2, #2c2c2e);
+}
+
+@media (hover: hover) {
+  .lvs-link:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
+}
+
+.lvs-logo {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.lvs-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lvs-name {
+  overflow: hidden;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lvs-country {
+  color: var(--lv-text-2);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}
+
+.lvs-chevron {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: rgba(235, 235, 245, 0.3);
+}
+
+/* Edit mode: the handle a finger drags. */
+.lv .lvs-handle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: 0.375rem;
+  color: rgba(235, 235, 245, 0.6);
+  cursor: grab;
+  touch-action: none;
+}
+
+.lvs-handle-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.lvs-list.is-sorting .lvs-row {
+  transition: transform 0.15s ease-out;
+}
+
+.lvs-list.is-sorting .lvs-row.is-dragging {
+  z-index: 2;
+  background: #2c2c2e;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  transition: none;
+}
+
+.lv .lvs-reset {
+  display: block;
+  min-height: 44px;
+  margin: 0 auto 1.5rem;
+  padding: 0 1rem;
+  color: #0a84ff;
+  font-size: 1.0625rem;
+}
+
+/* The sheet's title: the competition and its season, in the middle of the
+   row (as much room on the right as the chevron takes on the left). */
+.lvs-sheet-title {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding-right: 36px;
+}
+
+.lvs-sheet-logo {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.lvs-sheet-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lvs-sheet-name {
+  overflow: hidden;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lvs-sheet-season {
+  color: var(--lv-text-2);
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lvs-list.is-sorting .lvs-row {
+    transition: none;
+  }
+}

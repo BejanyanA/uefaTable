@@ -213,7 +213,7 @@ export function makeRecord(record) {
 export function makeStanding({
   rank, team, played = 0, won = 0, drawn = 0, lost = 0,
   goalsFor = 0, goalsAgainst = 0, goalDifference = null, points = 0, form = null,
-  home = null, away = null,
+  home = null, away = null, zone = null,
 }) {
   const n = (v) => (Number.isFinite(v) ? v : 0);
   return {
@@ -230,8 +230,34 @@ export function makeStanding({
     form: Array.isArray(form) && form.length > 0 ? form : null,
     home: makeRecord(home),
     away: makeRecord(away),
+    // Where this place leads (STANDING_ZONE), or null for no line.
+    zone: Object.values(STANDING_ZONE).includes(zone) ? zone : null,
   };
 }
+
+// What a place in a table leads to, for the coloured line by the rank and the
+// legend under the table. Our values, whatever words the provider uses.
+export const STANDING_ZONE = Object.freeze({
+  CHAMPIONS_LEAGUE: "champions_league",
+  CHAMPIONS_LEAGUE_QUALIFYING: "champions_league_qualifying",
+  EUROPA_LEAGUE: "europa_league",
+  EUROPA_LEAGUE_QUALIFYING: "europa_league_qualifying",
+  CONFERENCE_LEAGUE: "conference_league",
+  CONFERENCE_LEAGUE_QUALIFYING: "conference_league_qualifying",
+  ROUND_OF_16: "round_of_16",
+  ROUND_OF_32: "round_of_32",
+  QUARTER_FINALS: "quarter_finals",
+  SEMI_FINALS: "semi_finals",
+  NEXT_ROUND: "next_round",
+  THIRD_PLACED: "third_placed",
+  KNOCKOUT_PLAYOFFS: "knockout_playoffs",
+  PLAYOFFS: "playoffs",
+  PROMOTION: "promotion",
+  PROMOTION_PLAYOFF: "promotion_playoff",
+  RELEGATION: "relegation",
+  RELEGATION_PLAYOFF: "relegation_playoff",
+  OTHER: "other",
+});
 
 // Why a player misses a match: our values, whatever words the provider uses.
 export const MISSING_REASON = Object.freeze({

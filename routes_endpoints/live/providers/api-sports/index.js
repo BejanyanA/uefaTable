@@ -5,7 +5,7 @@
 // allowance: { matches, competitions, quota }.
 
 import { ProviderError, request } from "./client.js";
-import { fixtureRef, mapFixtures, mapMatchDetails, mapMissing, mapStandings } from "./map.js";
+import { currentSeasonOf, fixtureRef, mapFixtures, mapMatchDetails, mapMissing, mapStandings } from "./map.js";
 import { competitionRef } from "./competitions.js";
 
 export { ProviderError };
@@ -54,6 +54,15 @@ export async function getStandings(env, { competition, season }) {
   const { items, quota } = await request(env, "/standings", { league: ref, season });
   const standings = mapStandings(items);
   return { standings: standings.tables.length > 0 ? standings : null, quota };
+}
+
+// The season a competition is in now, as the provider counts it (a
+// tournament keeps its last edition until the next starts): a year, or null.
+export async function getCurrentSeason(env, { competition }) {
+  const ref = competitionRef(competition);
+  if (!ref) return { season: null, quota: null };
+  const { items, quota } = await request(env, "/leagues", { id: ref });
+  return { season: currentSeasonOf(items), quota };
 }
 
 // The players who miss one match (injured, suspended, ...), each with its

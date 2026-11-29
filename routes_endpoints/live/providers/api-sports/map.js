@@ -4,7 +4,7 @@
 
 import { featuredCompetition } from "../../competitions.js";
 import {
-  DECIDED_BY, EVENT, MISSING_REASON, PERIOD, PHASE, POSITION, STAT_FORMAT, STATS, VAR_DECISION,
+  DECIDED_BY, EVENT, MISSING_REASON, PERIOD, PHASE, POSITION, STANDING_ZONE, STAT_FORMAT, STATS, VAR_DECISION,
   makeCompetition, makeEvent, makeLineup, makeLineupPlayer, makeMatch, makeMissingPlayer, makeSide, makeStanding, makeTeam,
 } from "../../model.js";
 import { competitionKey } from "./competitions.js";
@@ -251,29 +251,129 @@ function mapRecord(x) {
   };
 }
 
+// Their words for what a place leads to ("Promotion - Champions League
+// (League phase: )", "Relegation - LaLiga2", "Bundesliga (Relegation)") ->
+// our zone. `leagueName` is the table's own competition: in the Champions
+// League's own table "Champions League (Round of 16)" is a stage of it, not
+// a place in it.
+const STAGES = [
+  [/round of 16|1\/8/, STANDING_ZONE.ROUND_OF_16],
+  [/round of 32|1\/16/, STANDING_ZONE.ROUND_OF_32],
+  [/quarter|1\/4/, STANDING_ZONE.QUARTER_FINALS],
+  [/semi/, STANDING_ZONE.SEMI_FINALS],
+];
+const CUPS = [
+  [/champions league/, STANDING_ZONE.CHAMPIONS_LEAGUE, STANDING_ZONE.CHAMPIONS_LEAGUE_QUALIFYING],
+  [/europa league/, STANDING_ZONE.EUROPA_LEAGUE, STANDING_ZONE.EUROPA_LEAGUE_QUALIFYING],
+  [/conference league/, STANDING_ZONE.CONFERENCE_LEAGUE, STANDING_ZONE.CONFERENCE_LEAGUE_QUALIFYING],
+];
+
+// Raised when the reading of their words changes, so stored tables are read
+// again (service.js compares it).
+export const ZONES_VERSION = 3;
+
+function stageOf(text) {
+  // "Play Offs: 1/16-finals" in a league phase is the knockout play-off
+  // round (places 9 to 24), not a round of 32.
+  if (/1\/16/.test(text) && /play.?offs?/.test(text)) return STANDING_ZONE.KNOCKOUT_PLAYOFFS;
+  const found = STAGES.find(([re]) => re.test(text));
+  if (found) return found[1];
+  return /play.?offs?/.test(text) ? STANDING_ZONE.KNOCKOUT_PLAYOFFS : STANDING_ZONE.NEXT_ROUND;
+}
+
+export function standingZone(description, leagueName = "") {
+  const text = String(description || "").toLowerCase().trim();
+  if (!text) return null;
+  const own = String(leagueName || "").toLowerCase();
+  if (/relegation/.test(text)) {
+    return /^relegation/.test(text) && !/play.?off|round/.test(text)
+      ? STANDING_ZONE.RELEGATION : STANDING_ZONE.RELEGATION_PLAYOFF;
+  }
+  for (const [re, zone, qualifying] of CUPS) {
+    if (!re.test(text)) continue;
+    // A stage of this very competition.
+    if (re.test(own)) return stageOf(text);
+    return /qualif|play.?off/.test(text) ? qualifying : zone;
+  }
+  // A knockout stage ("Promotion - Euro (Play Offs: 1/8-finals)", "Round of
+  // 32", "Play Offs: Quarter-finals") before plain promotion.
+  if (/round of|next round|1\/8|1\/16|quarter|semi|knock.?out|final/.test(text)) return stageOf(text);
+  if (/third.?placed|3rd.?placed/.test(text)) return STANDING_ZONE.THIRD_PLACED;
+  if (/promotion/.test(text)) return /play.?off/.test(text) ? STANDING_ZONE.PROMOTION_PLAYOFF : STANDING_ZONE.PROMOTION;
+  if (/play.?off/.test(text)) return STANDING_ZONE.PLAYOFFS;
+  return STANDING_ZONE.OTHER;
+}
+
+// Their text as a label, without the empty ": )" they leave in it.
+function zoneLabel(description) {
+  return String(description || "").replace(/:\s*\)/g, ")").replace(/\(\s*\)/g, "").replace(/\s+/g, " ").trim();
+}
+
+// Some of their words name no competition ("Qualifying", "Play-offs"): such
+// a place leads to the qualifying of the competition just above it in the
+// table (Ligue 1's 4th under its Champions League places, Serie A's 6th under
+// its Europa League place, which goes to the Conference League).
+const VAGUE = new Set([STANDING_ZONE.OTHER, STANDING_ZONE.PLAYOFFS]);
+const QUALIFYING_BELOW = {
+  [STANDING_ZONE.CHAMPIONS_LEAGUE]: STANDING_ZONE.CHAMPIONS_LEAGUE_QUALIFYING,
+  [STANDING_ZONE.EUROPA_LEAGUE]: STANDING_ZONE.CONFERENCE_LEAGUE_QUALIFYING,
+  [STANDING_ZONE.EUROPA_LEAGUE_QUALIFYING]: STANDING_ZONE.CONFERENCE_LEAGUE_QUALIFYING,
+  [STANDING_ZONE.CONFERENCE_LEAGUE]: STANDING_ZONE.CONFERENCE_LEAGUE_QUALIFYING,
+};
+
+function tableZones(group, leagueName) {
+  let above = null;
+  return group.map((r) => {
+    let zone = standingZone(r.description, leagueName);
+    const text = String(r.description || "").toLowerCase();
+    if (VAGUE.has(zone) && /qualif|play.?off/.test(text) && QUALIFYING_BELOW[above]) zone = QUALIFYING_BELOW[above];
+    if (zone && zone !== above && !VAGUE.has(zone)) above = zone;
+    return zone;
+  });
+}
+
 export function mapStandings(items) {
   const league = Array.isArray(items) && items[0] ? items[0].league : null;
-  if (!league || !Array.isArray(league.standings)) return { season: null, tables: [] };
+  if (!league || !Array.isArray(league.standings)) return { season: null, tables: [], zones: [] };
   const groups = league.standings.filter(Array.isArray);
-  const tables = groups.map((group) => ({
-    name: groups.length > 1 ? (group[0]?.group || null) : null,
-    rows: group.map((r) => makeStanding({
-      rank: r.rank,
-      team: makeTeam({ id: `t_${r.team?.id}`, name: r.team?.name, logo: r.team?.logo }),
-      played: r.all?.played,
-      won: r.all?.win,
-      drawn: r.all?.draw,
-      lost: r.all?.lose,
-      goalsFor: r.all?.goals?.for,
-      goalsAgainst: r.all?.goals?.against,
-      goalDifference: r.goalsDiff,
-      points: r.points,
-      form: typeof r.form === "string" ? r.form.split("").filter((c) => "WDL".includes(c)) : null,
-      home: mapRecord(r.home),
-      away: mapRecord(r.away),
-    })),
-  }));
-  return { season: Number.isInteger(league.season) ? league.season : null, tables };
+  // The zones used, in the order they first appear, for the legend.
+  const zones = [];
+  const tables = groups.map((group) => {
+    const groupZones = tableZones(group, league.name);
+    return {
+      name: groups.length > 1 ? (group[0]?.group || null) : null,
+      rows: group.map((r, i) => {
+        const zone = groupZones[i];
+        if (zone && !zones.some((z) => z.key === zone)) zones.push({ key: zone, label: zoneLabel(r.description) });
+        return makeStanding({
+          rank: r.rank,
+          team: makeTeam({ id: `t_${r.team?.id}`, name: r.team?.name, logo: r.team?.logo }),
+          played: r.all?.played,
+          won: r.all?.win,
+          drawn: r.all?.draw,
+          lost: r.all?.lose,
+          goalsFor: r.all?.goals?.for,
+          goalsAgainst: r.all?.goals?.against,
+          goalDifference: r.goalsDiff,
+          points: r.points,
+          form: typeof r.form === "string" ? r.form.split("").filter((c) => "WDL".includes(c)) : null,
+          home: mapRecord(r.home),
+          away: mapRecord(r.away),
+          zone,
+        });
+      }),
+    };
+  });
+  return { season: Number.isInteger(league.season) ? league.season : null, tables, zones, zonesVersion: ZONES_VERSION };
+}
+
+// Their league details -> the season they call current, or null.
+export function currentSeasonOf(items) {
+  const seasons = Array.isArray(items) && items[0] && Array.isArray(items[0].seasons) ? items[0].seasons : [];
+  const current = seasons.find((x) => x && x.current) || null;
+  if (current && Number.isInteger(current.year)) return current.year;
+  const years = seasons.map((x) => x && x.year).filter(Number.isInteger);
+  return years.length > 0 ? Math.max(...years) : null;
 }
 
 function mapCompetition(league) {

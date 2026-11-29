@@ -169,6 +169,54 @@ test("standings: our shape, and the two teams' rows for a match", async () => {
   assert.equal(tableFor(null, match), null);
 });
 
+test("standings zones: each place's line in our words, per competition", async () => {
+  const { mapStandings, standingZone, currentSeasonOf } = await import("../../routes_endpoints/live/providers/api-sports/map.js");
+  const items = JSON.parse(readFileSync(new URL("../../routes_endpoints/live/providers/api-sports/samples/standings.json", import.meta.url), "utf8"));
+  const laLiga = mapStandings(items);
+  const zones = laLiga.tables[0].rows.map((r) => r.zone);
+  assert.deepEqual(zones.slice(0, 7), ["champions_league", "champions_league", "champions_league", "champions_league", "europa_league", "conference_league_qualifying", null]);
+  assert.deepEqual(zones.slice(-3), ["relegation", "relegation", "relegation"]);
+  assert.deepEqual(laLiga.zones.map((z) => z.key), ["champions_league", "europa_league", "conference_league_qualifying", "relegation"]);
+  assert.equal(laLiga.zones[0].label, "Promotion - Champions League (League phase)", "their words, without the empty ': )'");
+
+  // A stage of the table's own competition, not a place in it.
+  assert.equal(standingZone("Promotion - Champions League (Round of 16: )", "UEFA Champions League"), "round_of_16");
+  assert.equal(standingZone("Promotion - Champions League (Play Offs: )", "UEFA Champions League"), "knockout_playoffs");
+  assert.equal(standingZone("Promotion - Europa League (Round of 16: )", "UEFA Europa League"), "round_of_16");
+  assert.equal(standingZone("Promotion - Europa League (Play Offs: 1/8-finals)", "UEFA Europa League"), "round_of_16");
+  assert.equal(standingZone("Promotion - Europa League (Play Offs: 1/16-finals)", "UEFA Europa League"), "knockout_playoffs");
+  assert.equal(standingZone("Promotion - Euro (Play Offs: 1/8-finals)", "Euro Championship"), "round_of_16");
+  assert.equal(standingZone("Ranking of third-placed teams", "Euro Championship"), "third_placed");
+  assert.equal(standingZone("Play Offs: Quarter-finals", "UEFA Nations League"), "quarter_finals");
+  assert.equal(standingZone("Promotion Play-offs", "UEFA Nations League"), "promotion_playoff");
+  // The same words in a league's table lead to that competition.
+  assert.equal(standingZone("Promotion - Champions League (League phase: )", "Premier League"), "champions_league");
+  assert.equal(standingZone("Promotion - Champions League (Qualification: )", "Eredivisie"), "champions_league_qualifying");
+  assert.equal(standingZone("Promotion - Europa League (Qualification: )", "Ligue 1"), "europa_league_qualifying");
+  // Relegation, straight or through a play-off.
+  assert.equal(standingZone("Relegation - 2. Bundesliga", "Bundesliga"), "relegation");
+  assert.equal(standingZone("Bundesliga (Relegation)", "Bundesliga"), "relegation_playoff");
+  assert.equal(standingZone("Ligue 1 (Relegation)", "Ligue 1"), "relegation_playoff");
+  // Tournaments and the Nations League.
+  assert.equal(standingZone("Round of 32", "World Cup"), "round_of_32");
+  assert.equal(standingZone("Next Round", "World Cup"), "next_round");
+  assert.equal(standingZone("Promotion - Nations League A", "UEFA Nations League"), "promotion");
+  assert.equal(standingZone(null, "La Liga"), null);
+  assert.equal(standingZone("Something new", "La Liga"), "other");
+
+  // Vague words take the competition just above them.
+  const league = (name, descriptions) => mapStandings([{ league: { name, season: 2026, standings: [descriptions.map((description, i) => ({
+    rank: i + 1, team: { id: i + 1, name: `T${i + 1}` }, description, all: {} }))] } }]).tables[0].rows.map((r) => r.zone);
+  assert.deepEqual(league("Ligue 1", ["Champions League league stage", "Champions League league stage", "Champions League league stage", "Qualifying", "Europa League league stage", "Play-offs", null]),
+    ["champions_league", "champions_league", "champions_league", "champions_league_qualifying", "europa_league", "conference_league_qualifying", null]);
+  assert.deepEqual(league("Bundesliga", ["Champions League league stage", "Europa League league stage", "Qualifying", null, "Relegation Playoffs", "Relegation"]),
+    ["champions_league", "europa_league", "conference_league_qualifying", null, "relegation_playoff", "relegation"]);
+
+  assert.equal(currentSeasonOf([{ seasons: [{ year: 2020 }, { year: 2024, current: true }] }]), 2024);
+  assert.equal(currentSeasonOf([{ seasons: [{ year: 2021 }, { year: 2017 }] }]), 2021);
+  assert.equal(currentSeasonOf([]), null);
+});
+
 test("missing players: their reasons in our words, split by team", async () => {
   const { mapMissing, missingReason } = await import("../../routes_endpoints/live/providers/api-sports/map.js");
   const { missingFor, missingFreshFor, MISSING_FRESH } = await import("../../routes_endpoints/live/details.js");
