@@ -226,6 +226,11 @@ test("standings zones: each place's line in our words, per competition", async (
   assert.deepEqual(league("Bundesliga", ["Champions League league stage", "Europa League league stage", "Qualifying", null, "Relegation Playoffs", "Relegation"]),
     ["champions_league", "europa_league", "conference_league_qualifying", null, "relegation_playoff", "relegation"]);
 
+  // All groups in one list, each row naming its group: one table per group.
+  const mixed = mapStandings([{ league: { name: "Nacional B", season: 2026, standings: [["Group A", "Group A", "Group B", "Group B"].map((group, i) => ({
+    rank: (i % 2) + 1, team: { id: i + 1, name: `T${i + 1}` }, group, description: null, all: {} }))] } }]);
+  assert.deepEqual(mixed.tables.map((t) => [t.name, t.rows.map((r) => r.rank)]), [["Group A", [1, 2]], ["Group B", [1, 2]]]);
+
   // The legend names another confederation's cup, also for a vague place under it.
   const brazil = mapStandings([{ league: { name: "Serie A", season: 2026, standings: [["Promotion - Copa Libertadores (Group Stage)", "Qualifying", "Promotion - Copa Sudamericana (Group Stage)", null].map((description, i) => ({
     rank: i + 1, team: { id: i + 1, name: `T${i + 1}` }, description, all: {} }))] } }]);

@@ -290,7 +290,7 @@ export function zoneCupName(description) {
 
 // Raised when the reading of their words changes, so stored tables are read
 // again (service.js compares it).
-export const ZONES_VERSION = 4;
+export const ZONES_VERSION = 5;
 
 function stageOf(text) {
   // "Play Offs: 1/16-finals" in a league phase is the knockout play-off
@@ -365,10 +365,18 @@ function tableZones(group, leagueName) {
   });
 }
 
+function splitByGroup(rows) {
+  const names = [...new Set(rows.map((r) => r?.group || ""))];
+  if (names.length <= 1) return [rows];
+  return names.map((name) => rows.filter((r) => (r?.group || "") === name));
+}
+
 export function mapStandings(items) {
   const league = Array.isArray(items) && items[0] ? items[0].league : null;
   if (!league || !Array.isArray(league.standings)) return { season: null, tables: [], zones: [] };
-  const groups = league.standings.filter(Array.isArray);
+  // Usually one list per group; some competitions (Bolivia's Nacional B)
+  // send all groups in one list, each row naming its group: split those.
+  const groups = league.standings.filter(Array.isArray).flatMap(splitByGroup);
   // The zones used, in the order they first appear, for the legend.
   const zones = [];
   const tables = groups.map((group) => {
