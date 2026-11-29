@@ -32,7 +32,6 @@ const FLASH_MS = 2200;
 // Fixed drawings (no outside data).
 const ICONS = {
   card: '<rect x="7" y="4" width="10" height="16" rx="2" fill="currentColor" stroke="none"/>',
-  sub: '<path d="M8 19V5M4.5 8.5L8 5l3.5 3.5" class="is-on"/><path d="M16 5v14M12.5 15.5L16 19l3.5-3.5" class="is-off"/>',
   var: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8.5 21h7M12 17v4"/>',
   up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
   down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
@@ -424,7 +423,7 @@ const EVENT_LOOK = {
   missed_penalty: { icon: "missed", label: "live_ev_missed_penalty", note: "live_ev_missed_penalty" },
   yellow_card: { icon: "card", label: "live_ev_yellow", className: "is-yellow" },
   red_card: { icon: "card", label: "live_ev_red", className: "is-red" },
-  substitution: { icon: "sub", label: "live_ev_sub" },
+  substitution: { icon: null, label: "live_ev_sub" },
   var: { icon: "var", label: "live_var_check" },
 };
 
@@ -489,17 +488,27 @@ function drawEvent(e) {
   const iconClass = `lvd-event-icon ${look.className || ""}`.trim();
   const mark = look.icon === "ball" || look.icon === "missed"
     ? ball(iconClass, { missed: look.icon === "missed" })
-    : icon(ICONS[look.icon], iconClass, { strokeWidth: 1.8 });
+    : look.icon ? icon(ICONS[look.icon], iconClass, { strokeWidth: 1.8 }) : null;
   const text = el("div", "lvd-event-text");
 
   let lines;
   let label;
   if (e.type === "substitution") {
-    const on = el("span", "lvd-event-main");
-    on.append(icon(ICONS.up, "lvd-arrow is-on", { strokeWidth: 2.4 }), document.createTextNode(e.player || ""));
-    const off = el("span", "lvd-event-sub");
-    off.append(icon(ICONS.down, "lvd-arrow is-off", { strokeWidth: 2.4 }), document.createTextNode(e.playerOff || ""));
-    lines = [on, off];
+    // Only the small arrows by the names (no separate icon), on the side of
+    // the names that faces the minute (owner, 2026-11-29).
+    const named = (className, arrow, arrowClass, name) => {
+      // The name is shortened with "..." when it is long; the arrow stays.
+      const line = el("span", `${className} lvd-event-line`);
+      const sign = icon(arrow, `lvd-arrow ${arrowClass}`, { strokeWidth: 2.4 });
+      const words = el("span", "lvd-event-name", name || "");
+      if (e.side === "home") line.append(words, sign);
+      else line.append(sign, words);
+      return line;
+    };
+    lines = [
+      named("lvd-event-main", ICONS.up, "is-on", e.player),
+      named("lvd-event-sub", ICONS.down, "is-off", e.playerOff),
+    ];
     label = t("live_ev_sub_aria", { on: e.player || "", off: e.playerOff || "" });
   } else {
     const note = e.type === "var"
@@ -510,7 +519,8 @@ function drawEvent(e) {
     label = [t(look.label), e.player, note && note !== t(look.label) ? note : null].filter(Boolean).join(", ");
   }
   text.append(...lines);
-  what.append(mark, text);
+  if (e.type === "substitution") what.append(text);
+  else what.append(mark, text);
 
   const minute = el("span", "lvd-event-min", eventMinute(e));
   item.setAttribute("aria-label", `${eventMinute(e)} ${label}`);

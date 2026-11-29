@@ -382,7 +382,9 @@
 /* Home events left of the minute, away events right of it. */
 .lvd-event {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 3.25rem minmax(0, 1fr);
+  /* A narrow minute column: less room on its left and right. */
+  grid-template-columns: minmax(0, 1fr) 2.75rem minmax(0, 1fr);
+  column-gap: 0.25rem;
   align-items: center;
   min-height: 3rem;
   padding: 0.5rem 0.75rem;
@@ -405,7 +407,7 @@
 .lvd-event-what {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: 0.5rem;
   min-width: 0;
 }
 
@@ -433,14 +435,6 @@
   color: var(--lv-live);
 }
 
-.lvd-event-icon .is-on {
-  stroke: var(--lvd-green);
-}
-
-.lvd-event-icon .is-off {
-  stroke: var(--lv-live);
-}
-
 .lvd-event-text {
   display: grid;
   min-width: 0;
@@ -457,22 +451,50 @@
   white-space: nowrap;
 }
 
+/* Player names a size smaller (owner, 2026-11-29). */
 .lvd-event-main {
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
 .lvd-event-sub {
   color: var(--lv-text-2);
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
 }
 
 .lvd-arrow {
   display: inline-block;
-  width: 0.75rem;
-  height: 0.75rem;
+  width: 0.6875rem;
+  height: 0.6875rem;
   margin-right: 0.25rem;
   vertical-align: -0.0625rem;
+}
+
+/* A substitution line: the name shortens, the arrow keeps its place. */
+.lvd-event-line {
+  display: flex;
+  align-items: center;
+}
+
+.lvd-event--home .lvd-event-line {
+  justify-content: flex-end;
+}
+
+.lvd-event-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lvd-event-line .lvd-arrow {
+  flex: none;
+}
+
+/* Home side: the arrow after the name, next to the minute. */
+.lvd-event--home .lvd-arrow {
+  margin-right: 0;
+  margin-left: 0.25rem;
 }
 
 .lvd-arrow.is-on {
@@ -1001,7 +1023,7 @@
   }
 
   .lvd-event {
-    grid-template-columns: minmax(0, 1fr) 2.75rem minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 2.5rem minmax(0, 1fr);
     padding-inline: 0.5rem;
   }
 }
