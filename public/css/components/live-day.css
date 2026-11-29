@@ -213,6 +213,12 @@
   font-size: 0.6875rem;
 }
 
+/* Yesterday and tomorrow: a little lighter than the days further away
+   (owner, 2026-11-30). */
+.lv .lv-day.is-near {
+  color: rgba(255, 255, 255, 0.82);
+}
+
 .lv .lv-day[aria-current="date"] {
   color: var(--lv-text);
 }

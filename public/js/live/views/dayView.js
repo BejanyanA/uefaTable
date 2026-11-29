@@ -245,10 +245,9 @@ function visibleGroups(data, filter) {
 
 function drawDayBar(self, state, bar) {
   const data = state.data;
-  // While the Live button is pressed (only ever on today), today's button
-  // reads "Live" without a date.
-  const liveMode = Boolean(data) && self.filter === "live" && data.date === data.today;
-  const key = data ? `${data.date}|${data.today}|${data.range.from}|${data.range.to}|${currentLang}|${liveMode}` : `none|${currentLang}`;
+  // Today's button reads "Today" and its date also while the Live button is
+  // pressed (owner, 2026-11-30); it no longer turns into "Live".
+  const key = data ? `${data.date}|${data.today}|${data.range.from}|${data.range.to}|${currentLang}` : `none|${currentLang}`;
   if (bar.dataset.key === key) return;
   bar.dataset.key = key;
   if (!data) { bar.replaceChildren(); return; }
@@ -276,9 +275,13 @@ function drawDayBar(self, state, bar) {
   // Only today is named; the others show their weekday.
   const strip = el("div", "lv-days");
   let current = null;
-  for (const day of daysInRange(data.range)) {
+  const days = daysInRange(data.range);
+  const todayIndex = days.indexOf(data.today);
+  days.forEach((day, index) => {
     const parts = dateParts(day, currentLang);
     const isToday = day === data.today;
+    // Yesterday and tomorrow a little lighter than the days further away.
+    const near = todayIndex >= 0 && Math.abs(index - todayIndex) === 1;
     const button = el("button", "lv-day");
     button.type = "button";
     // One stop for the whole strip when moving with Tab; the arrow keys move
@@ -286,17 +289,12 @@ function drawDayBar(self, state, bar) {
     button.tabIndex = day === data.date ? 0 : -1;
     if (day === data.date) { button.setAttribute("aria-current", "date"); current = button; }
     if (isToday) button.classList.add("is-today");
-    if (isToday && liveMode) {
-      button.classList.add("is-live-mode");
-      button.setAttribute("aria-label", t("live_filter_live"));
-      button.append(el("span", "lv-day-name", t("live_filter_live")));
-    } else {
-      button.setAttribute("aria-label", isToday ? `${t("live_today")}, ${parts.full}` : parts.full);
-      button.append(el("span", "lv-day-name", isToday ? t("live_today") : parts.weekday), el("span", "lv-day-date", parts.dayMonth));
-    }
+    if (near) button.classList.add("is-near");
+    button.setAttribute("aria-label", isToday ? `${t("live_today")}, ${parts.full}` : parts.full);
+    button.append(el("span", "lv-day-name", isToday ? t("live_today") : parts.weekday), el("span", "lv-day-date", parts.dayMonth));
     button.addEventListener("click", () => day !== data.date && pick(day));
     strip.append(button);
-  }
+  });
 
   // Jump further than the strip shows, with the device's own date picker.
   const jump = el("label", "lv-day-jump");
