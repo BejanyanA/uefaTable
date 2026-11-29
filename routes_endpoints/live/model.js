@@ -191,3 +191,24 @@ export function makeCompetition({ key, name, kind = null, country = null, logo =
     hasStandings: Boolean(hasStandings),
   };
 }
+
+// One row of a standings table, in display order (`rank` is the place shown).
+export function makeStanding({
+  rank, team, played = 0, won = 0, drawn = 0, lost = 0,
+  goalsFor = 0, goalsAgainst = 0, goalDifference = null, points = 0, form = null,
+}) {
+  const n = (v) => (Number.isFinite(v) ? v : 0);
+  return {
+    rank: n(rank),
+    team,
+    played: n(played),
+    won: n(won),
+    drawn: n(drawn),
+    lost: n(lost),
+    goalsFor: n(goalsFor),
+    goalsAgainst: n(goalsAgainst),
+    goalDifference: Number.isFinite(goalDifference) ? goalDifference : n(goalsFor) - n(goalsAgainst),
+    points: n(points),
+    form: Array.isArray(form) && form.length > 0 ? form : null,
+  };
+}

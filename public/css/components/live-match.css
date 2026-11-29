@@ -625,6 +625,90 @@
   color: var(--lv-text);
 }
 
+/* The two teams' places in the table, under the events. */
+.lvd-table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lvd-table th {
+  padding: 0.5rem 0.25rem 0.375rem;
+  color: var(--lv-text-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.lvd-table td {
+  padding: 0.625rem 0.25rem;
+  text-align: center;
+}
+
+.lvd-table tbody tr + tr td,
+.lvd-table tbody tr:first-child td {
+  border-top: 0.5px solid var(--lv-line);
+}
+
+/* The first and last columns keep the card's 12px inner space. */
+.lvd-table .lvd-table-rank {
+  width: 2.25rem;
+  padding-left: 0.75rem;
+  color: var(--lv-text-2);
+  text-align: left;
+}
+
+.lvd-table .lvd-table-team {
+  text-align: left;
+}
+
+.lvd-table-team-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.lvd-table-crest {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.lvd-table-crest.is-missing {
+  visibility: hidden;
+}
+
+.lvd-table-name {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The team column takes what is left; a long name ends in "...". */
+.lvd-table td.lvd-table-team {
+  max-width: 0;
+  width: 100%;
+}
+
+.lvd-table .lvd-table-num {
+  width: 2.5rem;
+}
+
+.lvd-table .lvd-table-pts {
+  padding-right: 0.75rem;
+  font-weight: 700;
+}
+
+.lvd-table th.lvd-table-pts {
+  font-weight: 600;
+}
+
 /* ---------------------------------------------------------------- line-ups */
 
 .lvd-lineup {

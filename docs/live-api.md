@@ -300,7 +300,14 @@ Only matches that appeared in a list can be opened; any other id answers
       { "key": "possession", "format": "percent", "home": 35, "away": 65 },
       { "key": "expected_goals", "format": "decimal", "home": 2.15, "away": 1.19 },
       { "key": "shots", "format": "count", "home": 15, "away": 12 }
-    ]
+    ],
+    "table": {
+      "name": null,
+      "rows": [
+        { "rank": 1, "team": { "id": "t_529", "name": "Barcelona", "logo": "https://..." }, "played": 13, "goalDifference": 36, "points": 36 },
+        { "rank": 13, "team": { "id": "t_544", "name": "Deportivo La Coruna", "logo": "https://..." }, "played": 13, "goalDifference": -1, "points": 15 }
+      ]
+    }
   },
   "meta": { "updatedAt": "2026-11-25T23:03:14Z", "refreshAfterSeconds": null, "stale": false }
 }
@@ -337,6 +344,11 @@ Only matches that appeared in a list can be opened; any other id answers
   `shots_inside_box`, `shots_outside_box`, `corners`, `offsides`, `fouls`,
   `free_kicks`, `saves`, `passes`, `passes_accurate`, `pass_accuracy`,
   `yellow_cards`, `red_cards`. A client skips a key it does not know.
+- `table` (optional, may be `null`): the two teams' rows of their
+  competition's table, in table order (`rank` is the place shown). `name` is
+  the group's name in a group stage, `null` for a single table. `null` when
+  the competition has no table, or when it is not known yet (the next answer
+  may have it).
 - `meta.refreshAfterSeconds`: 15 while the match is on or about to start,
   120 in the hour and a half before kick-off (line-ups), 1800 further ahead,
   `null` once it is over.
@@ -390,6 +402,8 @@ by the year it starts in (`2026` for 2026/27).
 
 ## Change log
 
+- 2026-11-29: match details gained `table`, the two teams' rows of their
+  competition's table.
 - 2026-11-26: `GET /live/v1/matches/{id}` (match details) built on dev.
   Events gained the optional fields `playerId`, `assist`, `playerOff` and
   `playerOffId` (details only; lists keep their six fields).

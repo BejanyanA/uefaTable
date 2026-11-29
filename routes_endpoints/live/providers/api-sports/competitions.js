@@ -39,3 +39,11 @@ export function competitionKey(leagueId) {
 export function isFeaturedRef(leagueId) {
   return KEY_BY_REF.has(leagueId);
 }
+
+// Their league id for one of our competition keys ("la-liga", "c_136"), or
+// null for a key that is not one of theirs.
+export function competitionRef(key) {
+  if (Object.prototype.hasOwnProperty.call(REFS, key)) return REFS[key];
+  const m = /^c_(\d+)$/.exec(String(key));
+  return m ? Number(m[1]) : null;
+}

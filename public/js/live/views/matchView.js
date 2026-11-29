@@ -294,7 +294,7 @@ function draw(self, state) {
   }
   const shown = {
     info: () => [data.match.kickoff, data.venue, data.referee],
-    summary: () => [data.match, data.halfTime],
+    summary: () => [data.match, data.halfTime, data.table],
     lineups: () => [data.lineups, data.match.phase],
     stats: () => [data.statistics, data.match.phase],
   };
@@ -479,7 +479,56 @@ function drawSummary(self, data) {
     }
     out.push(list);
   }
+  const table = drawTable(data);
+  if (table) out.push(...table);
   return out;
+}
+
+// The two teams' places in their competition's table, under the events:
+// place, crest, name, played, goal difference, points.
+function drawTable(data) {
+  const { table, competition } = data;
+  if (!table || !table.rows || table.rows.length === 0) return null;
+  const name = [competition?.name, table.name].filter(Boolean).join(" - ");
+  const title = el("h2", "lvd-section-title lvd-table-title", t("live_table_title", { name }));
+
+  const grid = el("table", "lvd-card lvd-table");
+  const head = el("thead");
+  const headRow = el("tr");
+  const th = (text, long, className) => {
+    const cell = el("th", className, text);
+    cell.scope = "col";
+    if (long) { cell.title = long; cell.setAttribute("aria-label", long); }
+    return cell;
+  };
+  headRow.append(
+    th("#", null, "lvd-table-rank"),
+    th("", null, "lvd-table-team"),
+    th(t("live_col_played"), t("live_col_played_long"), "lvd-table-num"),
+    th(t("live_col_gd"), t("live_col_gd_long"), "lvd-table-num"),
+    th(t("live_col_pts"), t("live_col_pts_long"), "lvd-table-num lvd-table-pts"),
+  );
+  head.append(headRow);
+
+  const body = el("tbody");
+  for (const r of table.rows) {
+    const row = el("tr");
+    const team = el("td", "lvd-table-team");
+    const inner = el("span", "lvd-table-team-inner");
+    inner.append(logo(r.team.logo, 20, "lvd-table-crest"), el("span", "lvd-table-name", r.team.name));
+    team.append(inner);
+    const gd = r.goalDifference > 0 ? `+${r.goalDifference}` : String(r.goalDifference);
+    row.append(
+      el("td", "lvd-table-rank", String(r.rank)),
+      team,
+      el("td", "lvd-table-num", String(r.played)),
+      el("td", "lvd-table-num", gd),
+      el("td", "lvd-table-num lvd-table-pts", String(r.points)),
+    );
+    body.append(row);
+  }
+  grid.append(head, body);
+  return [title, grid];
 }
 
 // ---- Info: when and where, as iOS lists it: a label and its value per row

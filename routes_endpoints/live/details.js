@@ -86,10 +86,29 @@ function inOrder(events) {
     .map(({ e }) => e);
 }
 
+// The two teams' rows of their competition's table: { name, rows } with the
+// rows in table order, or null when neither team is in it. `name` is the
+// group's name in a group stage, null for a single table.
+export function tableFor(standings, match) {
+  if (!standings || !Array.isArray(standings.tables)) return null;
+  const ids = new Set([match.home.team.id, match.away.team.id]);
+  for (const table of standings.tables) {
+    const rows = table.rows.filter((r) => ids.has(r.team.id));
+    if (rows.length === 0) continue;
+    return {
+      name: table.name || null,
+      rows: rows
+        .sort((a, b) => a.rank - b.rank)
+        .map((r) => ({ rank: r.rank, team: r.team, played: r.played, goalDifference: r.goalDifference, points: r.points })),
+    };
+  }
+  return null;
+}
+
 // The answer of GET /live/v1/matches/{id}. `fresher` is the same match from
 // the live list when it is newer than the stored details (score, minute and
-// events every 15 s).
-export function detailsAnswer({ match, competition, details }, fresher = null) {
+// events every 15 s). `standings` is the competition's table, when known.
+export function detailsAnswer({ match, competition, details }, fresher = null, standings = null) {
   const current = fresher ? { ...match, ...fresher, competition: match.competition } : match;
   const events = inOrder(fresher && Array.isArray(fresher.events) ? fresher.events : match.events);
   const lineups = details.lineups
@@ -107,5 +126,6 @@ export function detailsAnswer({ match, competition, details }, fresher = null) {
       : details.halfTime,
     lineups,
     statistics: details.statistics,
+    table: tableFor(standings, current),
   };
 }

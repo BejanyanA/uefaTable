@@ -136,3 +136,26 @@ test("no half-time score during the first half", () => {
   const second = { ...stored.match, phase: PHASE.LIVE, period: "second_half", minute: 60 };
   assert.deepEqual(detailsAnswer(stored, second).halfTime, { home: 0, away: 1 });
 });
+
+test("standings: our shape, and the two teams' rows for a match", async () => {
+  const { mapStandings } = await import("../../routes_endpoints/live/providers/api-sports/map.js");
+  const { tableFor } = await import("../../routes_endpoints/live/details.js");
+  const items = JSON.parse(readFileSync(new URL("../../routes_endpoints/live/providers/api-sports/samples/standings.json", import.meta.url), "utf8"));
+  const standings = mapStandings(items);
+  assert.equal(standings.season, 2026);
+  assert.equal(standings.tables.length, 1);
+  assert.equal(standings.tables[0].name, null, "a single league table has no name");
+  const top = standings.tables[0].rows[0];
+  assert.equal(top.rank, 1);
+  assert.equal(top.team.id, "t_529");
+  assert.equal(typeof top.goalDifference, "number");
+  assert.deepEqual(top.form.every((c) => "WDL".includes(c)), true);
+
+  const second = standings.tables[0].rows[5];
+  const match = { home: { team: { id: second.team.id } }, away: { team: { id: top.team.id } } };
+  const table = tableFor(standings, match);
+  assert.deepEqual(table.rows.map((r) => r.rank), [1, 6], "in table order");
+  assert.deepEqual(Object.keys(table.rows[0]), ["rank", "team", "played", "goalDifference", "points"]);
+  assert.equal(tableFor(standings, { home: { team: { id: "t_x" } }, away: { team: { id: "t_y" } } }), null);
+  assert.equal(tableFor(null, match), null);
+});

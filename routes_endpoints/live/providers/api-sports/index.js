@@ -5,7 +5,8 @@
 // allowance: { matches, competitions, quota }.
 
 import { ProviderError, request } from "./client.js";
-import { fixtureRef, mapFixtures, mapMatchDetails } from "./map.js";
+import { fixtureRef, mapFixtures, mapMatchDetails, mapStandings } from "./map.js";
+import { competitionRef } from "./competitions.js";
 
 export { ProviderError };
 
@@ -43,4 +44,14 @@ export async function getMatchDetails(env, { id }) {
   if (!ref) return { found: null, quota: null };
   const { items, quota } = await request(env, "/fixtures", { id: ref });
   return { found: items.length > 0 ? mapMatchDetails(items[0]) : null, quota };
+}
+
+// The standings of one competition and season: { season, tables }, or null
+// when the competition has none or is not one we can name.
+export async function getStandings(env, { competition, season }) {
+  const ref = competitionRef(competition);
+  if (!ref || !Number.isInteger(season)) return { standings: null, quota: null };
+  const { items, quota } = await request(env, "/standings", { league: ref, season });
+  const standings = mapStandings(items);
+  return { standings: standings.tables.length > 0 ? standings : null, quota };
 }

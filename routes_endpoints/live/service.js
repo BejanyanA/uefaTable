@@ -410,6 +410,43 @@ async function warmDetails(env, ctx, matches) {
   }
 }
 
+// Standings: one stored copy per competition and season, shared by every
+// match of it. Ours change after each round; 30 minutes is plenty.
+const STANDINGS_FRESH = { featured: 30 * MINUTE, other: 60 * MINUTE };
+// A match answer waits this long at most for a table nobody fetched yet;
+// the fetch carries on and the next answer has it.
+const STANDINGS_WAIT_MS = 1500;
+
+function loadStandings(env, ctx, competition, season, now, quota) {
+  const share = usedShare(quota);
+  const slow = share >= SLOW_AT ? 2 : 1;
+  const fresh = (featuredIndex(competition) >= 0 ? STANDINGS_FRESH.featured : STANDINGS_FRESH.other) * slow;
+  return stored(env, ctx, {
+    key: `standings:${competition}:${season}`,
+    freshFor: () => fresh,
+    wait: false,
+    now,
+    mayRefresh: share < STOP_AT,
+    fetcher: async () => {
+      const { standings, quota: left } = await getProvider(env).getStandings(env, { competition, season });
+      await recordQuota(env, left, Date.now());
+      return { standings };
+    },
+  });
+}
+
+// The table of a match's competition, if it has one and it can be had in
+// time; null otherwise (the match answer never fails for want of it).
+async function standingsFor(env, ctx, found, now, quota) {
+  const { details, match } = found;
+  if (!details.hasTable || !Number.isInteger(details.season)) return null;
+  const loading = loadStandings(env, ctx, match.competition, details.season, now, quota)
+    .then((copy) => copy.value.standings)
+    .catch(() => null);
+  ctx?.waitUntil?.(loading);
+  return Promise.race([loading, new Promise((r) => setTimeout(() => r(null), STANDINGS_WAIT_MS))]);
+}
+
 // One match with all its events, line-ups and statistics. Fetched only when
 // someone opens that match, and stored for everyone (times in details.js).
 export async function getMatch(env, ctx, { id, now }) {
@@ -426,7 +463,11 @@ export async function getMatch(env, ctx, { id, now }) {
   const liveFirst = matchMayBeLive(id, now, env, ctx, quota);
   const copy = await stored(env, ctx, {
     key,
-    freshFor: (have) => detailsFreshFor(have?.found?.match || null, now) * (have?.found ? slow : 1),
+    // A copy stored before details carried the season (2026-11-29) is
+    // fetched again once, so its match can show the table.
+    freshFor: (have) => (have?.found && have.found.details.season === undefined
+      ? 0
+      : detailsFreshFor(have?.found?.match || null, now) * (have?.found ? slow : 1)),
     // A copy we have is answered at once, even if old: clients ask again
     // soon, and the refresh carries on in the background.
     wait: false,
@@ -451,7 +492,8 @@ export async function getMatch(env, ctx, { id, now }) {
     }
   }
 
-  const answer = detailsAnswer(found, fresher);
+  const standings = await standingsFor(env, ctx, found, now, quota);
+  const answer = detailsAnswer(found, fresher, standings);
   const oldParts = parts.filter((p) => p.stale);
   return {
     data: answer,

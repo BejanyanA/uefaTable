@@ -5,7 +5,7 @@
 import { featuredCompetition } from "../../competitions.js";
 import {
   DECIDED_BY, EVENT, PERIOD, PHASE, POSITION, STAT_FORMAT, STATS, VAR_DECISION,
-  makeCompetition, makeEvent, makeLineup, makeLineupPlayer, makeMatch, makeSide, makeTeam,
+  makeCompetition, makeEvent, makeLineup, makeLineupPlayer, makeMatch, makeSide, makeStanding, makeTeam,
 } from "../../model.js";
 import { competitionKey } from "./competitions.js";
 
@@ -207,6 +207,10 @@ export function mapMatchDetails(item) {
   else match.events = [];
 
   const half = score?.halftime;
+  // The season the match belongs to and whether its competition has a
+  // table: what the table under the events needs.
+  const season = Number.isInteger(item.league?.season) ? item.league.season : null;
+  const hasTable = Boolean(item.league?.standings);
   const venue = fixture.venue?.name ? { name: fixture.venue.name, city: fixture.venue.city || null } : null;
   return {
     match,
@@ -217,8 +221,35 @@ export function mapMatchDetails(item) {
       halfTime: Number.isInteger(half?.home) && Number.isInteger(half?.away) ? { home: half.home, away: half.away } : null,
       lineups: homeLineup || awayLineup ? { home: homeLineup, away: awayLineup } : null,
       statistics: mapStatistics(statistics, homeId),
+      season,
+      hasTable,
     },
   };
+}
+
+// Their standings answer -> { season, tables: [{ name, rows }] }. One table
+// for a league; one per group for a group stage, named after the group.
+export function mapStandings(items) {
+  const league = Array.isArray(items) && items[0] ? items[0].league : null;
+  if (!league || !Array.isArray(league.standings)) return { season: null, tables: [] };
+  const groups = league.standings.filter(Array.isArray);
+  const tables = groups.map((group) => ({
+    name: groups.length > 1 ? (group[0]?.group || null) : null,
+    rows: group.map((r) => makeStanding({
+      rank: r.rank,
+      team: makeTeam({ id: `t_${r.team?.id}`, name: r.team?.name, logo: r.team?.logo }),
+      played: r.all?.played,
+      won: r.all?.win,
+      drawn: r.all?.draw,
+      lost: r.all?.lose,
+      goalsFor: r.all?.goals?.for,
+      goalsAgainst: r.all?.goals?.against,
+      goalDifference: r.goalsDiff,
+      points: r.points,
+      form: typeof r.form === "string" ? r.form.split("").filter((c) => "WDL".includes(c)) : null,
+    })),
+  }));
+  return { season: Number.isInteger(league.season) ? league.season : null, tables };
 }
 
 function mapCompetition(league) {

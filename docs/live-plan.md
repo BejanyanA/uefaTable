@@ -131,7 +131,9 @@ live, so nothing is missing for visitors in between.
   have a bar for each team, the side ahead brighter.
 - **Match screen tabs** (2026-11-29): Info, Summary, Line-ups, Statistics, in
   that order; a match opens on Summary. The teams and the score show on
-  Summary only. Info holds kick-off, stadium and referee. Statistics look
+  Summary only, with "<Competition> table" under the events: the two
+  teams' place, crest, P, GD and PTS. Info holds kick-off, stadium and
+  referee. Statistics look
   like iOS on Apple devices and like Android (Material 3) on Android. The tab row keeps each tab's size and scrolls sideways when they
   do not fit; a swipe left or right on the content changes tab.
 - The viewer's day is worked out on the server from their date and time zone;
@@ -250,6 +252,8 @@ and after. This stage also laid the groundwork every later stage reuses.
 
 ## Stage 2: Standings tab
 
+- [x] Standings read from the provider into our shape and stored per
+      competition and season (used by the table under a match's events)
 - [ ] `GET /live/v1/competitions/{key}/standings`, shape as in
       `docs/live-api.md`
 - [ ] Standings table and league picker views
