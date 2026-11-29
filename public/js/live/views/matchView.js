@@ -93,7 +93,9 @@ function createView(container, id, preview) {
   const bar = el("div", "lvd-bar");
   const seg = el("div", "lvd-seg");
   seg.setAttribute("role", "tablist");
-  bar.append(seg);
+  // The small score bar under the tabs (drawMini).
+  const mini = el("div", "lvd-mini");
+  bar.append(seg, mini);
   const body = el("div", "lvd-body");
   const head = el("section", "lvd-head");
   const note = el("div", "lv-note lvd-note");
@@ -108,10 +110,10 @@ function createView(container, id, preview) {
   container.classList.add("lv-has-match");
 
   const self = {
-    id, root, seg, head, note, panel, announcer, preview,
+    id, root, bar, seg, mini, head, note, panel, announcer, preview,
     tab: "summary",
     tz: activeTimeZone(),
-    drawn: { head: "", panel: "" },
+    drawn: { head: "", panel: "", mini: "" },
     lastScore: null,
     store: null,
     destroy() {},
@@ -128,10 +130,20 @@ function createView(container, id, preview) {
 
   const redraw = () => {
     self.tz = activeTimeZone();
-    self.drawn = { head: "", panel: "" };
+    self.drawn = { head: "", panel: "", mini: "" };
     drawTabs(self);
     draw(self, self.store.state);
   };
+  // On Summary the small score bar shows once the big score has scrolled
+  // under the tabs; checked once per frame while the page scrolls.
+  let queued = false;
+  const onScroll = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; showMini(self); });
+  };
+  document.addEventListener("scroll", onScroll, { passive: true, capture: true });
+  window.addEventListener("resize", onScroll);
   const onVisibility = () => self.store.setVisible(document.visibilityState === "visible");
   const clock = setInterval(() => drawNote(self, self.store.state), 30000);
   document.addEventListener("visibilitychange", onVisibility);
@@ -144,6 +156,8 @@ function createView(container, id, preview) {
     document.removeEventListener("visibilitychange", onVisibility);
     document.removeEventListener("app:language-changed", redraw);
     document.removeEventListener(TIMEZONE_EVENT, redraw);
+    document.removeEventListener("scroll", onScroll, { capture: true });
+    window.removeEventListener("resize", onScroll);
     container.classList.remove("lv-has-match");
     root.remove();
   };
@@ -244,6 +258,7 @@ function pickTab(self, key, slide = null) {
   }
   self.drawn.panel = "";
   draw(self, self.store.state);
+  showMini(self);
 }
 
 // ---------------------------------------------------------------- drawing
@@ -262,6 +277,7 @@ function draw(self, state) {
       self.drawn.head = headKey;
       self.head.replaceChildren(...(preview ? drawHead(self, preview) : [skeletonHead()]));
     }
+    drawMini(self, preview ? preview.match : null);
     if (self.drawn.panel !== "skeleton") {
       self.drawn.panel = "skeleton";
       self.panel.replaceChildren(skeletonRows());
@@ -269,7 +285,8 @@ function draw(self, state) {
     return;
   }
   if (state.status === "missing") {
-    self.drawn = { head: "", panel: "" };
+    self.drawn = { head: "", panel: "", mini: "" };
+    drawMini(self, null);
     self.head.replaceChildren();
     self.panel.replaceChildren(message(t("live_match_missing")));
     return;
@@ -294,6 +311,7 @@ function draw(self, state) {
     self.drawn.head = headKey;
     self.head.replaceChildren(...drawHead(self, data));
   }
+  drawMini(self, data.match);
   const shown = {
     info: () => [data.match.kickoff, data.venue, data.referee],
     summary: () => [data.match, data.halfTime, data.table],
@@ -332,6 +350,62 @@ function draw(self, state) {
     self.announcer.textContent = `${data.match.home.team.name} ${scoreText(data.match.home)} - ${scoreText(data.match.away)} ${data.match.away.team.name}`;
   }
   self.lastScore = score;
+  showMini(self);
+}
+
+// ---- the small score bar under the tabs (owner, 2026-11-29)
+//
+// Teams, score and the time in one short row, fixed under the tabs: always
+// on Lineups and Statistics (they have no score of their own), and on
+// Summary once the big score has scrolled under the tabs.
+
+function drawMini(self, match) {
+  const key = match
+    ? JSON.stringify([currentLang, self.tz, match.home, match.away, match.phase, match.period, match.minute, match.addedTime, match.kickoff, match.decidedBy])
+    : "";
+  if (key === self.drawn.mini) return;
+  self.drawn.mini = key;
+  if (!match) {
+    self.mini.replaceChildren();
+    showMini(self);
+    return;
+  }
+  const status = matchStatus(match);
+  const side = (which) => {
+    const box = el("div", `lvd-mini-side lvd-mini-side--${which}`);
+    box.append(logo(match[which].team.logo, 20, "lvd-mini-crest"), el("span", "lvd-mini-name", match[which].team.name));
+    return box;
+  };
+  const center = el("div", "lvd-mini-center");
+  const started = Number.isInteger(match.home.score) && Number.isInteger(match.away.score);
+  const score = el("span", "lvd-mini-score", started
+    ? `${scoreText(match.home)} - ${scoreText(match.away)}`
+    : kickoffTime(match.kickoff, currentLang, self.tz));
+  const state = el("span", "lvd-mini-state");
+  if (status.kickoff) {
+    state.textContent = dateParts(localDate(match.kickoff, self.tz), currentLang).dayMonth;
+  } else if (status.added) {
+    state.append(document.createTextNode(status.minute), el("span", "lvd-added", status.added));
+  } else {
+    // The short words where there are some ("Susp."), as in the day's list.
+    const shortKey = status.key ? `${status.key}_short` : null;
+    state.textContent = status.text || (shortKey && t(shortKey) !== shortKey ? t(shortKey) : t(status.key));
+  }
+  state.classList.toggle("is-live", status.live);
+  center.append(score, state);
+  self.mini.replaceChildren(side("home"), center, side("away"));
+  showMini(self);
+}
+
+function showMini(self) {
+  let on = false;
+  if (self.mini.childElementCount > 0) {
+    if (self.tab === "lineups" || self.tab === "stats") on = true;
+    else if (self.tab === "summary" && self.head.childElementCount > 0) {
+      on = self.head.getBoundingClientRect().bottom <= self.bar.getBoundingClientRect().bottom;
+    }
+  }
+  self.root.classList.toggle("has-mini", on);
 }
 
 function drawNote(self, state) {
