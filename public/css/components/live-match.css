@@ -730,11 +730,19 @@
   gap: 1px;
 }
 
-/* The signs stand on the pitch as they are, with nothing behind them
-   (owner, 2026-11-29); the ball keeps its shadow (below). */
+/* The signs on the pitch sit on a small black circle (owner, 2026-11-29:
+   round on purpose); the ball has no circle, only its shadow (below). */
 .lvd-player-marks .lvd-mark {
   width: 0.875rem;
   height: 0.875rem;
+  padding: 1px;
+  border-radius: 50%;
+  background: #000;
+}
+
+.lvd-player-marks svg.lv-ball.lvd-mark {
+  padding: 0;
+  background: none;
 }
 
 .lvd-mark-goal {
@@ -1116,8 +1124,7 @@
   color: #ff453a;
 }
 
-/* On the pitch the ball keeps its soft shadow; the other signs have
-   nothing behind them (owner, 2026-11-29). */
+/* On the pitch the ball keeps its soft shadow instead of a circle. */
 .lvd-player-marks svg.lv-ball {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
   /* The site's radius; on a 14px ball it makes the shadow round. */
