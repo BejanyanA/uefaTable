@@ -732,8 +732,11 @@ api-sports-widget .standings-table tbody tr:nth-child(2) td:first-child::after {
   height: 18px;
 }
 
+/* The selected tab: the same grey as every other selected segment in Live
+   (the match tabs, All / Home / Away / Form: --lvd-seg-on in
+   live-match.css), owner 2026-11-30. */
 .liveHeaderTab.active {
-  background: linear-gradient(135deg, #2d7cff, #1b56d6);
+  background: #636366;
   color: #fff;
 }
 
