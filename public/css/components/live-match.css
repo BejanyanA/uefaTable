@@ -1039,12 +1039,17 @@ body.live-match-open .liveDataPage {
   font-weight: 600;
 }
 
+/* The Form view: five marks, then their points, narrow enough to sit next
+   to the longest names on a phone. */
 .c-form {
   display: flex;
   justify-content: center;
   gap: 0.1875rem;
-  width: 7.75rem;
-  padding-right: 0.5rem;
+  width: 6.75rem;
+}
+
+.c-form + .c-points {
+  width: 2.25rem;
 }
 
 .lvd-st-team-inner {
