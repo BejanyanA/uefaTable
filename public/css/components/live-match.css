@@ -910,15 +910,11 @@
   color: #fff;
 }
 
+/* A photo has no ring around it (owner, 2026-11-29). */
 .lvd-player-disc.has-photo {
   width: 2.25rem;
   height: 2.25rem;
-  border: 2px solid #f2f2f7;
   border-radius: 50%;
-}
-
-.lvd-player--away .lvd-player-disc.has-photo {
-  border-color: #1c1c1e;
 }
 
 .lvd-player--home .lvd-player-disc.has-photo .lvd-face-num {
@@ -946,12 +942,12 @@
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
 }
 
-/* Goals, a card, coming off: small signs at the disc's top right. */
-/* The signs sit centred on top of the number (owner, 2026-11-29), so they
-   never leave the pitch at its edges. */
+/* Goals, a card, coming off: small signs centred above the disc, so they
+   never leave the pitch at its sides, and clear of the photo, never over
+   it (owner, 2026-11-29). */
 .lvd-player-marks {
   position: absolute;
-  top: -0.4375rem;
+  bottom: calc(100% + 2px);
   left: 50%;
   display: flex;
   align-items: center;
