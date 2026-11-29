@@ -751,7 +751,7 @@ function drawLineups(data) {
       const text = el("span", "lvd-bench-text");
       text.append(el("span", "lvd-bench-name", p.name));
       const meta = [Number.isInteger(p.number) ? String(p.number) : "", p.position ? t(`live_pos_${p.position}`) : ""]
-        .filter(Boolean).join(" · ");
+        .filter(Boolean).join(" ");
       if (meta) text.append(el("span", "lvd-bench-meta", meta));
       item.append(photo, text);
       list.append(item);
