@@ -1042,10 +1042,8 @@ function drawStats(data) {
     const later = match.phase === "scheduled" || match.phase === "unknown";
     return [message(t(later ? "live_stats_later" : "live_no_stats"))];
   }
+  // No crests on top: the score bar above shows the teams (owner, 2026-11-29).
   const card = el("div", "lvd-card lvd-stats");
-  const head = el("div", "lvd-stats-head");
-  head.append(logo(match.home.team.logo, 22, "lvd-stats-crest"), logo(match.away.team.logo, 22, "lvd-stats-crest"));
-  card.append(head);
 
   for (const stat of statistics) {
     const label = t(`live_stat_${stat.key}`);
