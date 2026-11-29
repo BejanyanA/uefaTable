@@ -1060,3 +1060,17 @@
   /* The site's radius; on a 14px ball it makes the shadow round. */
   border-radius: var(--lv-radius);
 }
+
+/* On Summary the ball is as small as on the pitch (owner, 2026-11-29): a
+   bright white ball at full icon size stood out too much. It keeps the
+   icon's 20px place, so the events stay lined up. */
+.lvd .lvd-event-icon.lv-ball {
+  width: 0.875rem;
+  height: 0.875rem;
+  margin: 0 0.1875rem;
+}
+
+.lvd .lvd-scorer-icon.lv-ball {
+  width: 0.8125rem;
+  height: 0.8125rem;
+}
