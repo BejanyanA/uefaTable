@@ -516,22 +516,22 @@
 }
 
 /* A short line from the minute to the event on its side. */
+/* It starts right at the minute's column (an added "+2" stays inside that
+   column) and fades: dark at the minute, lighter toward the event. */
 .lvd-event-link {
   flex: none;
-  width: 0.625rem;
+  width: 1.25rem;
   height: 1px;
 }
 
-/* A little room between the minute and the line, so an added "+2" never
-   touches it. The line fades: light at the minute, darker at the event. */
 .lvd-event--away .lvd-event-link {
-  margin-left: 0.375rem;
-  background: linear-gradient(to right, rgba(235, 235, 245, 0.55), rgba(235, 235, 245, 0.08));
+  margin-left: 0.1875rem;
+  background: linear-gradient(to right, rgba(235, 235, 245, 0.08), rgba(235, 235, 245, 0.55));
 }
 
 .lvd-event--home .lvd-event-link {
-  margin-right: 0.375rem;
-  background: linear-gradient(to left, rgba(235, 235, 245, 0.55), rgba(235, 235, 245, 0.08));
+  margin-right: 0.1875rem;
+  background: linear-gradient(to left, rgba(235, 235, 245, 0.08), rgba(235, 235, 245, 0.55));
 }
 
 /* A substitution line: the name shortens, the arrow keeps its place. */
