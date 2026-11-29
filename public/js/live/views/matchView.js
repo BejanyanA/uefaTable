@@ -383,6 +383,7 @@ function draw(self, state) {
 
   const data = state.data;
   lineupNames = namesFrom(data.lineups);
+  warmPitchPhotos(self, data.lineups);
   // Each part is drawn again only when what it shows changed, so a refresh
   // that brings nothing new moves nothing.
   const headKey = JSON.stringify([currentLang, self.tz, data.match, data.halfTime, data.competition?.key]);
@@ -1230,7 +1231,34 @@ function missingSign(p) {
 // fails to load, the circle shows the shirt number, or a plain figure when
 // there is none. With a picture the number moves to a small badge at the
 // bottom right; `sign` (an injury, a card) takes that place instead.
-function face(photo, { number = null, sign = null, className = "" } = {}) {
+// The starters' photos (owner, 2026-11-30: the pitch should show them at
+// once on phones). Once the match has its line-ups, they are fetched while
+// the visitor is still on another tab, a little after the screen has
+// settled, so Lineups opens with them already in the browser's cache. Only
+// the 22 on the pitch (about 23 KB each); the bench and the injured load when
+// scrolled to.
+function warmPitchPhotos(self, lineups) {
+  const urls = ["home", "away"].flatMap((which) => (lineups?.[which]?.starters || []).map((p) => p.photo)).filter(Boolean);
+  const key = urls.join(" ");
+  if (!key || self.warmedPhotos === key) return;
+  self.warmedPhotos = key;
+  const fetchAll = () => {
+    if (!self.root.isConnected) return;
+    // Kept on the view so they are not dropped before they finish.
+    self.warmImages = urls.map((url) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.src = url;
+      return img;
+    });
+  };
+  // Straight away when Lineups is the tab in view; otherwise when idle.
+  if (self.tab === "lineups") fetchAll();
+  else if ("requestIdleCallback" in window) requestIdleCallback(fetchAll, { timeout: 1500 });
+  else setTimeout(fetchAll, 600);
+}
+
+function face(photo, { number = null, sign = null, className = "", eager = false } = {}) {
   const box = el("span", `lvd-face${className ? ` ${className}` : ""}`);
   if (Number.isInteger(number)) box.append(el("span", "lvd-face-num", String(number)));
   else box.classList.add("is-plain");
@@ -1245,7 +1273,10 @@ function face(photo, { number = null, sign = null, className = "" } = {}) {
     img.alt = "";
     img.width = 72;
     img.height = 72;
-    img.loading = "lazy";
+    // The pitch's photos are in view as soon as Lineups opens: asked for at
+    // once and first. The lists below them wait until they come into view.
+    img.loading = eager ? "eager" : "lazy";
+    if (eager) img.fetchPriority = "high";
     img.decoding = "async";
     img.src = photo;
     img.addEventListener("error", () => { img.remove(); box.classList.remove("has-photo"); }, { once: true });
@@ -1388,7 +1419,7 @@ function drawPlayer(p, which) {
   const node = el("div", `lvd-player lvd-player--${which}`);
   node.style.setProperty("--x", `${p.x}%`);
   node.style.setProperty("--y", `${p.y}%`);
-  const disc = face(p.photo, { className: "lvd-player-disc" });
+  const disc = face(p.photo, { className: "lvd-player-disc", eager: true });
   cornerMarks(disc, p);
   // The shirt number before the name.
   const label = el("span", "lvd-player-name");
