@@ -880,7 +880,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.1875rem;
   width: 5rem;
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -911,10 +911,11 @@
 }
 
 /* A round photo with no ring (owner, 2026-11-29), or a plain figure when
-   there is none. */
+   there is none. 32px on a standing pitch, so five lines of players fit a
+   phone; larger on a lying one (below). */
 .lvd-player .lvd-player-disc {
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2rem;
+  height: 2rem;
   border-radius: 50%;
 }
 
@@ -1410,6 +1411,11 @@
   .lvd-pitch {
     aspect-ratio: 105 / 68;
     max-height: none;
+  }
+
+  .lvd-player .lvd-player-disc {
+    width: 2.25rem;
+    height: 2.25rem;
   }
 
   .lvd-pitch {

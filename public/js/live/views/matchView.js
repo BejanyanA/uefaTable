@@ -780,9 +780,10 @@ function placed(starters, which) {
   const out = [];
   for (const [row, players] of rows) {
     players.sort((a, b) => a.grid.col - b.grid.col);
-    // From the goal line (5%) to short of halfway (42%): the signs above a
-    // forward need room below the name of the other team's forward.
-    const depth = lineCount === 1 ? 5 : 5 + ((row - 1) * 37) / (lineCount - 1);
+    // The goalkeeper near the goal line (5%); the other lines spread evenly
+    // from 14% to 44%, just short of halfway. The goalkeeper needs less room
+    // than a line of players with photos, names and signs above and below.
+    const depth = row === 1 ? 5 : lineCount <= 2 ? 14 : 14 + ((row - 2) * 30) / (lineCount - 2);
     players.forEach((p, i) => {
       const across = ((i + 0.5) / players.length) * 100;
       out.push({
