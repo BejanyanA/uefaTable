@@ -98,7 +98,15 @@ function createView(container, id, preview) {
   seg.setAttribute("role", "tablist");
   // The small score bar under the tabs (drawMini).
   const mini = el("div", "lvd-mini");
-  bar.append(seg, mini);
+  // A match opens like an iOS sheet (owner, 2026-11-30): it rises from the
+  // bottom over the day's list, the Live / Standings / Matches bar steps
+  // aside, and a chevron before the tabs takes it down again.
+  const close = el("button", "lvd-close");
+  close.type = "button";
+  close.setAttribute("aria-label", t("live_close"));
+  close.append(icon('<path d="M6 9.5l6 6 6-6"/>', "lvd-close-icon", { strokeWidth: 2.4 }));
+  close.addEventListener("click", () => leave(root));
+  bar.append(close, seg, mini);
   const body = el("div", "lvd-body");
   const head = el("section", "lvd-head");
   const note = el("div", "lv-note lvd-note");
@@ -111,6 +119,7 @@ function createView(container, id, preview) {
   root.append(bar, body, announcer);
   container.append(root);
   container.classList.add("lv-has-match");
+  document.body.classList.add("live-match-open");
 
   const self = {
     id, root, bar, seg, mini, head, note, panel, announcer, preview,
@@ -169,9 +178,30 @@ function createView(container, id, preview) {
     document.removeEventListener("scroll", onScroll, { capture: true });
     window.removeEventListener("resize", onResize);
     container.classList.remove("lv-has-match");
+    document.body.classList.remove("live-match-open");
     root.remove();
   };
   return self;
+}
+
+// The sheet goes down, then the match closes (the Live Back button does the
+// closing: back to the list, or to the match's day).
+function leave(root) {
+  if (root.classList.contains("is-leaving")) return;
+  const back = () => document.getElementById("btnBackFromLive")?.click();
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    back();
+    return;
+  }
+  root.classList.add("is-leaving");
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    back();
+  };
+  root.addEventListener("animationend", finish, { once: true });
+  setTimeout(finish, 400);
 }
 
 // ---------------------------------------------------------------- tabs
