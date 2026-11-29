@@ -768,7 +768,8 @@
     position: relative;
     min-width: 0;
     height: 1.625rem;
-    padding: 0 0.625rem;
+    /* Little room at the sides (owner). */
+    padding: 0 0.375rem;
     border-width: 1px;
     font-size: 0.8125rem;
     font-weight: 600;
