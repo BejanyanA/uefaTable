@@ -307,6 +307,15 @@ Only matches that appeared in a list can be opened; any other id answers
         { "rank": 1, "team": { "id": "t_529", "name": "Barcelona", "logo": "https://..." }, "played": 13, "goalDifference": 36, "points": 36 },
         { "rank": 13, "team": { "id": "t_544", "name": "Deportivo La Coruna", "logo": "https://..." }, "played": 13, "goalDifference": -1, "points": 15 }
       ]
+    },
+    "missing": {
+      "home": [
+        { "id": "p_161928", "name": "A. Balde", "status": "out", "reason": "injury", "detail": "ankle" },
+        { "id": "p_340626", "name": "F. Lopez", "status": "out", "reason": "suspension", "detail": "red_card" }
+      ],
+      "away": [
+        { "id": "p_497393", "name": "B. Ede", "status": "doubtful", "reason": "injury", "detail": "hamstring" }
+      ]
     }
   },
   "meta": { "updatedAt": "2026-11-25T23:03:14Z", "refreshAfterSeconds": null, "stale": false }
@@ -349,6 +358,19 @@ Only matches that appeared in a list can be opened; any other id answers
   the group's name in a group stage, `null` for a single table. `null` when
   the competition has no table, or when it is not known yet (the next answer
   may have it).
+- `missing` (optional, may be `null`): the players who miss the match, for
+  each team, those who are `out` before the `doubtful` ones. `null` when the
+  provider has no list for the match (many smaller competitions) or it is not
+  loaded yet. A team with nobody missing has `[]`.
+  - `reason`: `injury`, `suspension`, `illness`, `not_in_squad` or `other`.
+  - `detail` narrows it, or is `null`: for an injury the body part
+    (`achilles`, `hamstring`, `knee`, `ankle`, `calf`, `thigh`, `groin`,
+    `hip`, `back`, `abdomen`, `foot`, `leg`, `shoulder`, `wrist`, `hand`,
+    `arm`, `head`, `face`, `muscle`); for a suspension `red_card` or
+    `yellow_cards`. A client shows the plain reason for a detail it does not
+    know.
+  - The list changes until kick-off and is refreshed hourly; after kick-off
+    it stays as it was.
 - `meta.refreshAfterSeconds`: 15 while the match is on or about to start,
   120 in the hour and a half before kick-off (line-ups), 1800 further ahead,
   `null` once it is over.
@@ -402,6 +424,8 @@ by the year it starts in (`2026` for 2026/27).
 
 ## Change log
 
+- 2026-11-29: match details gained `missing`, the players who miss the
+  match (injured, suspended, ...).
 - 2026-11-29: match details gained `table`, the two teams' rows of their
   competition's table.
 - 2026-11-26: `GET /live/v1/matches/{id}` (match details) built on dev.

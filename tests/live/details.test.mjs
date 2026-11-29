@@ -159,3 +159,42 @@ test("standings: our shape, and the two teams' rows for a match", async () => {
   assert.equal(tableFor(standings, { home: { team: { id: "t_x" } }, away: { team: { id: "t_y" } } }), null);
   assert.equal(tableFor(null, match), null);
 });
+
+test("missing players: their reasons in our words, split by team", async () => {
+  const { mapMissing, missingReason } = await import("../../routes_endpoints/live/providers/api-sports/map.js");
+  const { missingFor, missingFreshFor, MISSING_FRESH } = await import("../../routes_endpoints/live/details.js");
+  const items = JSON.parse(readFileSync(new URL("../../routes_endpoints/live/providers/api-sports/samples/injuries.json", import.meta.url), "utf8"));
+  const list = mapMissing(items);
+  assert.equal(list.length, items.length);
+  // Only our own values come out.
+  for (const { teamId, player } of list) {
+    assert.match(teamId, /^t_\d+$/);
+    assert.ok(["injury", "suspension", "illness", "not_in_squad", "other"].includes(player.reason));
+    assert.ok(["out", "doubtful"].includes(player.status));
+  }
+  assert.deepEqual(missingReason("Knee Injury"), { reason: "injury", detail: "knee" });
+  assert.deepEqual(missingReason("Sprained Ankle"), { reason: "injury", detail: "ankle" });
+  assert.deepEqual(missingReason("Injury"), { reason: "injury", detail: null });
+  assert.deepEqual(missingReason("Red Card"), { reason: "suspension", detail: "red_card" });
+  assert.deepEqual(missingReason("Yellow Cards"), { reason: "suspension", detail: "yellow_cards" });
+  assert.deepEqual(missingReason("Suspended"), { reason: "suspension", detail: null });
+  assert.deepEqual(missingReason("Heart Problems"), { reason: "illness", detail: null });
+  assert.deepEqual(missingReason("Inactive"), { reason: "not_in_squad", detail: null });
+  assert.deepEqual(missingReason("Off the roster"), { reason: "not_in_squad", detail: null });
+  assert.deepEqual(missingReason("Something new"), { reason: "other", detail: null });
+  assert.equal(mapMissing([{ player: { id: 1, name: "A. B", type: "Questionable", reason: "Knock" }, team: { id: 9 } }])[0].player.status, "doubtful");
+
+  const match = { home: { team: { id: "t_529" } }, away: { team: { id: "t_544" } } };
+  const split = missingFor(list, match);
+  assert.ok(split.home.length > 0 && split.away.length > 0);
+  // Out before doubtful.
+  const doubtfulAt = split.home.findIndex((p) => p.status === "doubtful");
+  if (doubtfulAt >= 0) assert.ok(split.home.slice(doubtfulAt).every((p) => p.status === "doubtful"));
+  assert.equal(missingFor([], match), null);
+  assert.equal(missingFor(null, match), null);
+  assert.equal(missingFor(list, { home: { team: { id: "t_x" } }, away: { team: { id: "t_y" } } }), null);
+
+  const now = Date.parse("2026-11-29T12:00:00Z");
+  assert.equal(missingFreshFor({ phase: PHASE.SCHEDULED, kickoff: "2026-11-30T20:00:00Z" }, now), MISSING_FRESH.ahead);
+  assert.equal(missingFreshFor({ phase: PHASE.FINISHED, kickoff: "2026-11-28T20:00:00Z" }, now), MISSING_FRESH.started);
+});

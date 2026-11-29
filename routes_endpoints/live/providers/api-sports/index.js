@@ -5,7 +5,7 @@
 // allowance: { matches, competitions, quota }.
 
 import { ProviderError, request } from "./client.js";
-import { fixtureRef, mapFixtures, mapMatchDetails, mapStandings } from "./map.js";
+import { fixtureRef, mapFixtures, mapMatchDetails, mapMissing, mapStandings } from "./map.js";
 import { competitionRef } from "./competitions.js";
 
 export { ProviderError };
@@ -54,4 +54,13 @@ export async function getStandings(env, { competition, season }) {
   const { items, quota } = await request(env, "/standings", { league: ref, season });
   const standings = mapStandings(items);
   return { standings: standings.tables.length > 0 ? standings : null, quota };
+}
+
+// The players who miss one match (injured, suspended, ...), each with its
+// team's id: [{ teamId, player }].
+export async function getMissingPlayers(env, { id }) {
+  const ref = fixtureRef(id);
+  if (!ref) return { missing: [], quota: null };
+  const { items, quota } = await request(env, "/injuries", { fixture: ref });
+  return { missing: mapMissing(items), quota };
 }

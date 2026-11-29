@@ -4,8 +4,8 @@
 
 import { featuredCompetition } from "../../competitions.js";
 import {
-  DECIDED_BY, EVENT, PERIOD, PHASE, POSITION, STAT_FORMAT, STATS, VAR_DECISION,
-  makeCompetition, makeEvent, makeLineup, makeLineupPlayer, makeMatch, makeSide, makeStanding, makeTeam,
+  DECIDED_BY, EVENT, MISSING_REASON, PERIOD, PHASE, POSITION, STAT_FORMAT, STATS, VAR_DECISION,
+  makeCompetition, makeEvent, makeLineup, makeLineupPlayer, makeMatch, makeMissingPlayer, makeSide, makeStanding, makeTeam,
 } from "../../model.js";
 import { competitionKey } from "./competitions.js";
 
@@ -313,4 +313,67 @@ export function mapFixtures(items) {
     }
   }
   return { matches, competitions };
+}
+
+// Body parts we name, found in their injury wording ("Sprained Ankle",
+// "Jumpers Knee", "Achilles Tendon Problems"). The first that matches wins.
+const BODY_PARTS = [
+  ["achilles", /achilles/],
+  ["hamstring", /hamstring/],
+  ["knee", /knee/],
+  ["ankle", /ankle/],
+  ["calf", /calf/],
+  ["thigh", /thigh/],
+  ["groin", /groin/],
+  ["hip", /\bhip/],
+  ["back", /\bback/],
+  ["abdomen", /abdom/],
+  ["foot", /foot|heel|\btoe/],
+  ["leg", /\bleg\b/],
+  ["shoulder", /shoulder/],
+  ["wrist", /wrist/],
+  ["hand", /\bhand|finger/],
+  ["arm", /\barm\b/],
+  ["head", /\bhead|concussion/],
+  ["face", /face|jaw|nose/],
+  ["muscle", /muscle/],
+];
+
+// Their reason wording -> our { reason, detail }.
+export function missingReason(text) {
+  const t = String(text || "").toLowerCase();
+  if (t.includes("red card")) return { reason: MISSING_REASON.SUSPENSION, detail: "red_card" };
+  if (t.includes("yellow card")) return { reason: MISSING_REASON.SUSPENSION, detail: "yellow_cards" };
+  if (t.includes("suspen")) return { reason: MISSING_REASON.SUSPENSION, detail: null };
+  if (/illness|\bill\b|virus|flu\b|heart|sick/.test(t)) return { reason: MISSING_REASON.ILLNESS, detail: null };
+  if (/inactive|off the roster|\brest\b|coach|transfer|loan|fitness|personal|national/.test(t)) {
+    return { reason: MISSING_REASON.NOT_IN_SQUAD, detail: null };
+  }
+  const part = BODY_PARTS.find(([, re]) => re.test(t));
+  if (part) return { reason: MISSING_REASON.INJURY, detail: part[0] };
+  if (/injur|strain|sprain|knock|wound|bruise|contusion|operation|surgery|fracture|broken|tear|problem/.test(t)) {
+    return { reason: MISSING_REASON.INJURY, detail: null };
+  }
+  return { reason: MISSING_REASON.OTHER, detail: null };
+}
+
+// Their list of players missing a match -> ours, each with its team's id.
+export function mapMissing(items) {
+  const out = [];
+  for (const x of Array.isArray(items) ? items : []) {
+    const p = x && x.player;
+    if (!p || !p.name || !x.team || !x.team.id) continue;
+    const { reason, detail } = missingReason(p.reason);
+    out.push({
+      teamId: `t_${x.team.id}`,
+      player: makeMissingPlayer({
+        id: playerId(p.id),
+        name: p.name,
+        status: String(p.type || "").toLowerCase().includes("question") ? "doubtful" : "out",
+        reason,
+        detail,
+      }),
+    });
+  }
+  return out;
 }

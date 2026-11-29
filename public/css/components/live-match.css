@@ -1038,6 +1038,75 @@
   height: 0.875rem;
 }
 
+/* Injuries and suspensions: a sign, then the name over the reason. */
+.lvd-missing-player {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0;
+}
+
+/* As wide as the team crest above, like the substitutes' numbers. */
+.lvd-missing-icon {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.125rem;
+}
+
+.lvd-missing-icon svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.lvd-missing-cross {
+  color: var(--lv-live);
+}
+
+.lvd-missing-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lv-text-2);
+}
+
+.lvd-missing-text {
+  display: grid;
+  min-width: 0;
+  gap: 0.0625rem;
+}
+
+.lvd-missing-name,
+.lvd-missing-reason {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lvd-missing-name {
+  font-size: 0.875rem;
+}
+
+.lvd-missing-reason {
+  color: var(--lv-text-2);
+  font-size: 0.75rem;
+}
+
+.lvd-missing-doubtful {
+  color: #ff9f0a;
+}
+
+.lvd-missing-none {
+  min-height: 2rem;
+  padding-left: 1.625rem;
+  color: var(--lv-text-2);
+  font-size: 0.875rem;
+  line-height: 2rem;
+}
+
 .lvd-coach {
   display: grid;
   gap: 0.125rem;

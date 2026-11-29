@@ -105,10 +105,38 @@ export function tableFor(standings, match) {
   return null;
 }
 
+// How long the list of players missing a match stays fresh: it changes
+// until kick-off (an hour is enough), then never again.
+export const MISSING_FRESH = Object.freeze({ ahead: 60 * MINUTE, started: 24 * 60 * MINUTE });
+
+export function missingFreshFor(match, now) {
+  if (!match) return MISSING_FRESH.ahead;
+  if (isOver(match) || isInPlay(match) || Date.parse(match.kickoff) <= now) return MISSING_FRESH.started;
+  return MISSING_FRESH.ahead;
+}
+
+// The players missing a match, split by team: { home, away }, or null when
+// nothing is known (the provider has no list for this competition, or it is
+// not loaded yet).
+export function missingFor(list, match) {
+  if (!Array.isArray(list) || list.length === 0) return null;
+  const home = [];
+  const away = [];
+  for (const { teamId, player } of list) {
+    if (teamId === match.home.team.id) home.push(player);
+    else if (teamId === match.away.team.id) away.push(player);
+  }
+  if (home.length === 0 && away.length === 0) return null;
+  // Out before doubtful, then by name.
+  const order = (a, b) => (a.status === b.status ? a.name.localeCompare(b.name) : a.status === "out" ? -1 : 1);
+  return { home: home.sort(order), away: away.sort(order) };
+}
+
 // The answer of GET /live/v1/matches/{id}. `fresher` is the same match from
 // the live list when it is newer than the stored details (score, minute and
-// events every 15 s). `standings` is the competition's table, when known.
-export function detailsAnswer({ match, competition, details }, fresher = null, standings = null) {
+// events every 15 s). `standings` is the competition's table, when known;
+// `missing` the provider's list of players missing the match.
+export function detailsAnswer({ match, competition, details }, fresher = null, standings = null, missing = null) {
   const current = fresher ? { ...match, ...fresher, competition: match.competition } : match;
   const events = inOrder(fresher && Array.isArray(fresher.events) ? fresher.events : match.events);
   const lineups = details.lineups
@@ -127,5 +155,6 @@ export function detailsAnswer({ match, competition, details }, fresher = null, s
     lineups,
     statistics: details.statistics,
     table: tableFor(standings, current),
+    missing: missingFor(missing, current),
   };
 }

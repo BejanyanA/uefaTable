@@ -212,3 +212,25 @@ export function makeStanding({
     form: Array.isArray(form) && form.length > 0 ? form : null,
   };
 }
+
+// Why a player misses a match: our values, whatever words the provider uses.
+export const MISSING_REASON = Object.freeze({
+  INJURY: "injury",
+  SUSPENSION: "suspension",
+  ILLNESS: "illness",
+  NOT_IN_SQUAD: "not_in_squad",
+  OTHER: "other",
+});
+
+// `status`: "out" (will not play) or "doubtful". `detail` narrows the
+// reason: a body part for an injury ("knee"), "red_card" or "yellow_cards"
+// for a suspension, or null.
+export function makeMissingPlayer({ id = null, name, status = "out", reason = MISSING_REASON.OTHER, detail = null }) {
+  return {
+    id: id || null,
+    name: String(name ?? ""),
+    status: status === "doubtful" ? "doubtful" : "out",
+    reason: Object.values(MISSING_REASON).includes(reason) ? reason : MISSING_REASON.OTHER,
+    detail: detail || null,
+  };
+}

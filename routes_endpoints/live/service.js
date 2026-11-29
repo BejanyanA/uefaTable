@@ -12,7 +12,7 @@ import {
 } from "./arrange.js";
 import { FEATURED, featuredIndex } from "./competitions.js";
 import { addDays, daysBetween, localDateOf, localDayWindow, utcDateOf, utcDatesOf } from "./day.js";
-import { detailsAnswer, detailsFreshFor, detailsRefreshSeconds } from "./details.js";
+import { detailsAnswer, detailsFreshFor, detailsRefreshSeconds, missingFreshFor } from "./details.js";
 import { isInPlay, isOver } from "./model.js";
 import { getProvider } from "./providers/index.js";
 
@@ -447,6 +447,30 @@ async function standingsFor(env, ctx, found, now, quota) {
   return Promise.race([loading, new Promise((r) => setTimeout(() => r(null), STANDINGS_WAIT_MS))]);
 }
 
+// The players missing a match (injured, suspended, ...): one stored copy per
+// match, asked for when someone opens it (times in details.js). Like the
+// table, the answer waits only a moment for a list nobody fetched yet.
+async function missingFor(env, ctx, match, now, quota) {
+  const share = usedShare(quota);
+  const slow = share >= SLOW_AT ? 2 : 1;
+  const loading = stored(env, ctx, {
+    key: `missing:${match.id}`,
+    freshFor: () => missingFreshFor(match, now) * slow,
+    wait: false,
+    now,
+    mayRefresh: share < STOP_AT,
+    fetcher: async () => {
+      const { missing, quota: left } = await getProvider(env).getMissingPlayers(env, { id: match.id });
+      await recordQuota(env, left, Date.now());
+      return { missing };
+    },
+  })
+    .then((copy) => copy.value.missing)
+    .catch(() => null);
+  ctx?.waitUntil?.(loading);
+  return Promise.race([loading, new Promise((r) => setTimeout(() => r(null), STANDINGS_WAIT_MS))]);
+}
+
 // One match with all its events, line-ups and statistics. Fetched only when
 // someone opens that match, and stored for everyone (times in details.js).
 export async function getMatch(env, ctx, { id, now }) {
@@ -492,8 +516,11 @@ export async function getMatch(env, ctx, { id, now }) {
     }
   }
 
-  const standings = await standingsFor(env, ctx, found, now, quota);
-  const answer = detailsAnswer(found, fresher, standings);
+  const [standings, missing] = await Promise.all([
+    standingsFor(env, ctx, found, now, quota),
+    missingFor(env, ctx, found.match, now, quota),
+  ]);
+  const answer = detailsAnswer(found, fresher, standings, missing);
   const oldParts = parts.filter((p) => p.stale);
   return {
     data: answer,

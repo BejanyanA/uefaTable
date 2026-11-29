@@ -34,6 +34,8 @@ const ICONS = {
   card: '<rect x="7" y="4" width="10" height="16" rx="2" fill="currentColor" stroke="none"/>',
   up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
   down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  // A medical cross, for an injury or an illness.
+  cross: '<path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" fill="currentColor" stroke="none"/>',
 };
 
 // The pitch markings, standing up (phones) and lying down (wide screens);
@@ -295,7 +297,7 @@ function draw(self, state) {
   const shown = {
     info: () => [data.match.kickoff, data.venue, data.referee],
     summary: () => [data.match, data.halfTime, data.table],
-    lineups: () => [data.lineups, data.match.phase],
+    lineups: () => [data.lineups, data.match.phase, data.missing],
     stats: () => [data.statistics, data.match.phase],
   };
   const panelKey = JSON.stringify([currentLang, self.tz, self.tab, shown[self.tab]()]);
@@ -635,7 +637,7 @@ function drawLineups(data) {
   const { lineups, match } = data;
   if (!lineups || (!lineups.home && !lineups.away)) {
     const later = match.phase === "scheduled" || match.phase === "unknown";
-    return [message(t(later ? "live_lineups_later" : "live_no_lineups"))];
+    return [message(t(later ? "live_lineups_later" : "live_no_lineups")), ...drawMissing(data)];
   }
   const out = [];
   const card = el("div", "lvd-card lvd-lineup");
@@ -682,8 +684,52 @@ function drawLineups(data) {
     }
     subs.append(column);
   }
-  out.push(el("h2", "lvd-section-title", t("live_substitutes")), subs);
+  out.push(el("h2", "lvd-section-title", t("live_substitutes")), subs, ...drawMissing(data));
   return out;
+}
+
+// Injured, suspended and other players who miss the match, the two teams
+// side by side like the substitutes. Nothing when the provider has no list.
+function drawMissing({ missing, match }) {
+  if (!missing) return [];
+  const card = el("div", "lvd-card lvd-bench lvd-missing");
+  for (const which of ["home", "away"]) {
+    const column = el("div", `lvd-bench-side lvd-bench-side--${which}`);
+    const head = el("div", "lvd-bench-head");
+    head.append(logo(match[which].team.logo, 18, "lvd-bench-crest"), el("span", null, match[which].team.name));
+    const list = el("ul", "lvd-bench-list");
+    for (const p of missing[which] || []) {
+      const item = el("li", "lvd-missing-player");
+      const text = el("span", "lvd-missing-text");
+      const why = el("span", "lvd-missing-reason", missingReasonText(p));
+      if (p.status === "doubtful") why.append(" · ", el("span", "lvd-missing-doubtful", t("live_missing_doubtful")));
+      text.append(el("span", "lvd-missing-name", p.name), why);
+      item.append(missingIcon(p), text);
+      list.append(item);
+    }
+    if (!missing[which]?.length) list.append(el("li", "lvd-missing-none", "-"));
+    column.append(head, list);
+    card.append(column);
+  }
+  return [el("h2", "lvd-section-title", t("live_missing_title")), card];
+}
+
+function missingReasonText(p) {
+  if (p.reason === "injury") return t(p.detail ? `live_injury_${p.detail}` : "live_missing_injury");
+  if (p.reason === "suspension") return t(p.detail ? `live_missing_${p.detail}` : "live_missing_suspended");
+  if (p.reason === "illness" || p.reason === "not_in_squad") return t(`live_missing_${p.reason}`);
+  return t("live_missing_other");
+}
+
+// A red cross for an injury or an illness, the card for a suspension (red,
+// or yellow for too many yellow cards), a grey dot otherwise.
+function missingIcon(p) {
+  const box = el("span", "lvd-missing-icon");
+  if (p.reason === "injury" || p.reason === "illness") box.append(icon(ICONS.cross, "lvd-missing-cross"));
+  else if (p.reason === "suspension") {
+    box.append(icon(ICONS.card, `lvd-mark-card is-${p.detail === "yellow_cards" ? "yellow" : "red"}`, { viewBox: "4 2 16 20" }));
+  } else box.append(el("span", "lvd-missing-dot"));
+  return box;
 }
 
 // Where each starter stands, as shares of the pitch: the home team in the
