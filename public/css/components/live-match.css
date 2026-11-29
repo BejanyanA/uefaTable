@@ -1968,6 +1968,19 @@ body.live-match-open .liveDataPage {
     border-radius: 0;
   }
 
+  /* And the team rows above and below it, as one block from edge to edge
+     (owner, 2026-11-30). The names keep the page's side space. */
+  .lvd-lineup {
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+    padding-inline: 0;
+    border-radius: 0;
+  }
+
+  .lvd-lineup .lvd-pitch-label {
+    padding-inline: 1rem;
+  }
+
   .lvd .lvd-seg-button {
     height: 32px;
     font-size: 0.8125rem;
