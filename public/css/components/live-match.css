@@ -861,7 +861,7 @@
    on the pitch (owner, 2026-11-29). */
 .lvd-face-sign {
   position: absolute;
-  top: -0.25rem;
+  top: -0.4375rem;
   right: -0.4375rem;
   display: grid;
   place-items: center;
