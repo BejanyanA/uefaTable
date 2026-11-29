@@ -13,7 +13,7 @@ import {
 } from "../format.js";
 import { createMatchStore } from "../matchStore.js";
 import { activeTimeZone, TIMEZONE_EVENT } from "../settings.js";
-import { el, icon, logo } from "./dom.js";
+import { ball, el, icon, logo } from "./dom.js";
 
 const t = (key, vars) => {
   const text = (langMap[currentLang] && langMap[currentLang][key]) || langMap.en[key] || key;
@@ -31,8 +31,6 @@ const FLASH_MS = 2200;
 
 // Fixed drawings (no outside data).
 const ICONS = {
-  ball: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8l3.3 2.4-1.3 3.9h-4l-1.3-3.9z"/><path d="M12 3.5V8M15.3 10.4l4.3-1.4M14 14.3l2.6 3.7M10 14.3L7.4 18M8.7 10.4L4.4 9"/>',
-  missed: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7"/>',
   card: '<rect x="7" y="4" width="10" height="16" rx="2" fill="currentColor" stroke="none"/>',
   sub: '<path d="M8 19V5M4.5 8.5L8 5l3.5 3.5" class="is-on"/><path d="M16 5v14M12.5 15.5L16 19l3.5-3.5" class="is-off"/>',
   var: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8.5 21h7M12 17v4"/>',
@@ -409,7 +407,7 @@ function drawScorers(match) {
       const item = el("li", "lvd-scorer");
       const label = el("span", "lvd-scorer-name", surname(name));
       label.title = name;
-      item.append(icon(ICONS.ball, "lvd-scorer-icon", { strokeWidth: 1.6 }), label, el("span", "lvd-scorer-min", minutes.join(", ")));
+      item.append(ball("lvd-scorer-icon"), label, el("span", "lvd-scorer-min", minutes.join(", ")));
       list.append(item);
     }
     box.append(list);
@@ -488,7 +486,10 @@ function drawEvent(e) {
   const look = EVENT_LOOK[e.type];
   const item = el("li", `lvd-event lvd-event--${e.side}`);
   const what = el("div", "lvd-event-what");
-  const mark = icon(ICONS[look.icon], `lvd-event-icon ${look.className || ""}`.trim(), { strokeWidth: 1.8 });
+  const iconClass = `lvd-event-icon ${look.className || ""}`.trim();
+  const mark = look.icon === "ball" || look.icon === "missed"
+    ? ball(iconClass, { missed: look.icon === "missed" })
+    : icon(ICONS[look.icon], iconClass, { strokeWidth: 1.8 });
   const text = el("div", "lvd-event-text");
 
   let lines;
@@ -633,8 +634,8 @@ function drawPlayer(p, which) {
 
 // Small signs of what a player did: goals, a card, coming on or off.
 function appendMarks(box, p, { withMinutes }) {
-  for (let i = 0; i < (p.goals || 0); i++) box.append(icon(ICONS.ball, "lvd-mark lvd-mark-goal", { strokeWidth: 1.8 }));
-  for (let i = 0; i < (p.ownGoals || 0); i++) box.append(icon(ICONS.ball, "lvd-mark lvd-mark-goal is-own", { strokeWidth: 1.8 }));
+  for (let i = 0; i < (p.goals || 0); i++) box.append(ball("lvd-mark lvd-mark-goal"));
+  for (let i = 0; i < (p.ownGoals || 0); i++) box.append(ball("lvd-mark lvd-mark-goal is-own"));
   if (p.card) box.append(icon(ICONS.card, `lvd-mark lvd-mark-card is-${p.card}`));
   if (Number.isInteger(p.offAt)) {
     box.append(icon(ICONS.down, "lvd-mark lvd-mark-off", { strokeWidth: 2.6 }));

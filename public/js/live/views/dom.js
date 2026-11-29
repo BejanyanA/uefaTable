@@ -37,3 +37,33 @@ export function icon(paths, className, { strokeWidth = 2, viewBox = "0 0 24 24" 
   svg.innerHTML = paths;
   return svg;
 }
+
+// A football as it looks: a white ball with the classic black panels and the
+// seams between them, drawn here (no image to download, sharp at any size).
+// The panels take the text colour of the icon ("color" in CSS), so an own
+// goal can be red. `missed` adds a red line across, for a missed penalty.
+const BALL_PANELS = "M12 8.3L15.52 10.86 14.17 14.99 9.83 14.99 8.48 10.86Z"
+  + "M12 5.6L8.67 3.18 9.12 1.8 10.62 1.49 12 1.4 13.38 1.49 14.88 1.8 15.33 3.18Z"
+  + "M18.09 10.02L19.36 6.11 20.81 6.11 21.51 7.31 22.04 8.59 22.4 9.93 22.58 11.31 22.59 11.59 21.42 12.44Z"
+  + "M15.76 17.18L19.88 17.18 20.32 18.56 19.5 19.5 18.45 20.41 17.3 21.18 16.06 21.79 15.66 21.94 14.49 21.09Z"
+  + "M8.24 17.18L9.51 21.09 8.34 21.94 7.94 21.79 6.7 21.18 5.55 20.41 4.5 19.5 3.68 18.56 4.12 17.18Z"
+  + "M5.91 10.02L2.58 12.44 1.41 11.59 1.42 11.31 1.6 9.93 1.96 8.59 2.49 7.31 3.19 6.11 4.64 6.11Z";
+const BALL_SEAMS = "M12 8.3V5.6M15.52 10.86L18.09 10.02M14.17 14.99L15.76 17.18M9.83 14.99L8.24 17.18M8.48 10.86L5.91 10.02"
+  + "M8.67 3.18L5.77 3.42M15.33 3.18L18.23 3.42M19.36 6.11L18.23 3.42M21.42 12.44L22.08 15.28M19.88 17.18L22.08 15.28"
+  + "M14.49 21.09L12 22.6M9.51 21.09L12 22.6M4.12 17.18L1.92 15.28M2.58 12.44L1.92 15.28M4.64 6.11L5.77 3.42";
+
+export function ball(className, { missed = false } = {}) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("class", `lv-ball${className ? ` ${className}` : ""}`);
+  // The panels sit a little inside the white ball, so its round edge shows
+  // against a dark screen instead of melting into it.
+  svg.innerHTML = '<circle cx="12" cy="12" r="11.4" fill="#fff"/>'
+    + '<g transform="translate(12 12) scale(.86) translate(-12 -12)">'
+    + `<path d="${BALL_PANELS}" fill="currentColor"/>`
+    + `<path d="${BALL_SEAMS}" fill="none" stroke="currentColor" stroke-width=".9" stroke-linecap="round"/>`
+    + '</g>'
+    + (missed ? '<path d="M4.2 19.8L19.8 4.2" stroke="#ff453a" stroke-width="2.6" stroke-linecap="round"/>' : "");
+  return svg;
+}

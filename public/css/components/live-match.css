@@ -1038,3 +1038,25 @@
     transition: none;
   }
 }
+
+/* ---------------------------------------------------------------- the ball */
+
+/* The real-looking ball (dom.js): its panels and seams take "color", dark
+   by default and red for an own goal, wherever it is shown. */
+.lvd svg.lv-ball {
+  flex: none;
+  color: #1c1c1e;
+}
+
+.lvd svg.lv-ball.is-own {
+  color: #ff453a;
+}
+
+/* On the pitch the ball needs no dark disc behind it. */
+.lvd-player-marks svg.lv-ball {
+  padding: 0;
+  background: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  /* The site's radius; on a 14px ball it makes the shadow round. */
+  border-radius: var(--lv-radius);
+}
