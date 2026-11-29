@@ -739,7 +739,10 @@ function drawLineups(data) {
   for (const which of ["home", "away"]) {
     const column = el("div", `lvd-bench-side lvd-bench-side--${which}`);
     const head = el("div", "lvd-bench-head");
-    head.append(logo(match[which].team.logo, 18, "lvd-bench-crest"), el("span", null, match[which].team.name));
+    // The crest alone: the score bar above names the teams (owner, 2026-11-29).
+    const crest = logo(match[which].team.logo, 18, "lvd-bench-crest");
+    crest.alt = match[which].team.name;
+    head.append(crest);
     const list = el("ul", "lvd-bench-list");
     for (const p of lineups[which]?.substitutes || []) {
       const item = el("li", "lvd-bench-player");
@@ -776,7 +779,10 @@ function drawMissing({ missing, match }) {
   for (const which of ["home", "away"]) {
     const column = el("div", `lvd-bench-side lvd-bench-side--${which}`);
     const head = el("div", "lvd-bench-head");
-    head.append(logo(match[which].team.logo, 18, "lvd-bench-crest"), el("span", null, match[which].team.name));
+    // The crest alone: the score bar above names the teams (owner, 2026-11-29).
+    const crest = logo(match[which].team.logo, 18, "lvd-bench-crest");
+    crest.alt = match[which].team.name;
+    head.append(crest);
     const list = el("ul", "lvd-bench-list");
     for (const p of missing[which] || []) {
       const item = el("li", "lvd-missing-player");
