@@ -162,6 +162,7 @@ function createView(container, id, preview) {
   const onResize = () => {
     onScroll();
     for (const card of self.panel.querySelectorAll(".lvd-st-card")) card.lvdClamp?.();
+    if (self.tab === "lineups") fitPitchNames(self.panel);
   };
   document.addEventListener("scroll", onScroll, { passive: true, capture: true });
   window.addEventListener("resize", onResize);
@@ -1353,6 +1354,14 @@ function nameEl(className, name, id = null) {
 
 // A player's name on the pitch must not cross its side lines (owner,
 // 2026-11-29): too wide, it becomes "D. Mella", then "Mella".
+// Each name on the pitch gets its own share of its row (owner, 2026-11-30:
+// in a row of five, names ran into each other): from the side line, or
+// halfway to the player on its left, to halfway to the player on its right.
+// A name that does not fit takes its shorter forms ("Teun Koopmeiners" ->
+// "T. Koopmeiners" -> "Koopmeiners"), then is cut with dots; one that fits
+// but sticks out is moved inward, within its share.
+const NAME_GAP = 6;
+
 function fitPitchNames(root) {
   const pitch = root.querySelector(".lvd-pitch");
   if (!pitch) return;
@@ -1361,25 +1370,46 @@ function fitPitchNames(root) {
   // The lines are 2 units in from the edge: of 68 across a standing pitch,
   // of 105 along a lying one.
   const inset = box.width * (box.width > box.height ? 2 / 105 : 2 / 68);
-  const left = box.left + inset;
-  const right = box.right - inset;
-  for (const label of pitch.querySelectorAll(".lvd-player-name")) {
-    for (const next of [label.dataset.short, label.dataset.shorter]) {
-      // The letters themselves, not the label's box (wider than its text).
-      const range = document.createRange();
-      range.selectNodeContents(label);
-      const text = range.getBoundingClientRect();
-      const crosses = text.left < left || text.right > right || label.scrollWidth > label.clientWidth + 1;
-      const nameNode = label.querySelector(".lvd-player-text");
-      if (!crosses || !next || !nameNode || next === nameNode.textContent) break;
-      nameNode.textContent = next;
-    }
-    // Still across a line (one long surname): move it inward just enough.
+  const sideLeft = box.left + inset;
+  const sideRight = box.right - inset;
+  const players = [...pitch.querySelectorAll(".lvd-player")].map((node) => {
+    const disc = node.querySelector(".lvd-player-disc").getBoundingClientRect();
+    return { label: node.querySelector(".lvd-player-name"), x: disc.left + disc.width / 2, y: disc.top + disc.height / 2 };
+  });
+  // The letters themselves, not the label's box.
+  const textWidth = (label) => {
     const range = document.createRange();
     range.selectNodeContents(label);
-    const text = range.getBoundingClientRect();
-    if (text.right > right) label.style.transform = `translateX(${Math.floor(right - text.right)}px)`;
-    else if (text.left < left) label.style.transform = `translateX(${Math.ceil(left - text.left)}px)`;
+    return range.getBoundingClientRect().width;
+  };
+  for (const p of players) {
+    const label = p.label;
+    const nameNode = label && label.querySelector(".lvd-player-text");
+    if (!nameNode) continue;
+    // Start again from the full name (the pitch may have been resized).
+    nameNode.textContent = label.dataset.full || nameNode.textContent;
+    label.style.transform = "";
+    label.style.maxWidth = "";
+    let left = sideLeft;
+    let right = sideRight;
+    for (const q of players) {
+      // Neighbours: the players whose names sit at the same height.
+      if (q === p || Math.abs(q.y - p.y) > 16) continue;
+      const half = (p.x + q.x) / 2;
+      if (q.x < p.x) left = Math.max(left, half + NAME_GAP / 2);
+      else right = Math.min(right, half - NAME_GAP / 2);
+    }
+    const room = Math.max(0, right - left);
+    // Its share, not the player's box, is what limits it.
+    label.style.maxWidth = `${Math.floor(room)}px`;
+    for (const next of [label.dataset.short, label.dataset.shorter]) {
+      if (textWidth(label) <= room || !next || next === nameNode.textContent) continue;
+      nameNode.textContent = next;
+    }
+    // Centred under the photo; moved inward if it sticks out of its share.
+    const rect = label.getBoundingClientRect();
+    if (rect.right > right) label.style.transform = `translateX(${Math.floor(right - rect.right)}px)`;
+    else if (rect.left < left) label.style.transform = `translateX(${Math.ceil(left - rect.left)}px)`;
   }
 }
 
@@ -1427,6 +1457,7 @@ function drawPlayer(p, which) {
   const text = el("span", "lvd-player-text", shortName(p.name));
   label.append(text);
   // Shorter forms for a name that would cross the pitch's side lines.
+  label.dataset.full = text.textContent;
   label.dataset.short = initialName(p.name);
   label.dataset.shorter = familyName(initialName(p.name));
   node.append(disc, label);
