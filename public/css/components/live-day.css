@@ -54,6 +54,13 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Two quick taps (Edit then Done, a tab then another) must not make Safari
+   zoom the page in. */
+.lv button,
+.lv a {
+  touch-action: manipulation;
+}
+
 .lv button:focus-visible,
 .lv-day-jump:focus-within {
   outline: 2px solid var(--lv-accent);
