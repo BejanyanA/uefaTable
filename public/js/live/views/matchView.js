@@ -148,8 +148,12 @@ function createView(container, id, preview) {
     queued = true;
     requestAnimationFrame(() => { queued = false; showMini(self); });
   };
+  const onResize = () => {
+    onScroll();
+    if (self.tab === "table") alignStandingsHeads(self.panel);
+  };
   document.addEventListener("scroll", onScroll, { passive: true, capture: true });
-  window.addEventListener("resize", onScroll);
+  window.addEventListener("resize", onResize);
   const onVisibility = () => self.store.setVisible(document.visibilityState === "visible");
   const clock = setInterval(() => drawNote(self, self.store.state), 30000);
   document.addEventListener("visibilitychange", onVisibility);
@@ -163,7 +167,7 @@ function createView(container, id, preview) {
     document.removeEventListener("app:language-changed", redraw);
     document.removeEventListener(TIMEZONE_EVENT, redraw);
     document.removeEventListener("scroll", onScroll, { capture: true });
-    window.removeEventListener("resize", onScroll);
+    window.removeEventListener("resize", onResize);
     container.classList.remove("lv-has-match");
     root.remove();
   };
@@ -341,6 +345,7 @@ function draw(self, state) {
     self.panel.replaceChildren(...panel);
     fitNames(self.panel);
     fitPitchNames(self.panel);
+    alignStandingsHeads(self.panel);
     if (self.slide) {
       self.panel.classList.remove("is-from-right", "is-from-left");
       void self.panel.offsetWidth; // restart the slide
@@ -691,6 +696,15 @@ function drawStandingsTable(table, ids) {
   if (withForm) headRow.append(th(t("live_col_form"), t("live_col_form_long"), "lvd-st-form"));
   const head = el("thead");
   head.append(headRow);
+  // The header row is its own table, pinned under the score bar while the
+  // page scrolls (owner, 2026-11-29); it follows the numbers sideways, and
+  // alignStandingsHeads gives its columns the body's widths.
+  const headWrap = el("div", "lvd-st-headwrap");
+  headWrap.setAttribute("aria-hidden", "true");
+  const headGrid = el("table", "lvd-st lvd-st-head");
+  headGrid.append(head);
+  headWrap.append(headGrid);
+  scroll.addEventListener("scroll", () => { headWrap.scrollLeft = scroll.scrollLeft; }, { passive: true });
 
   const body = el("tbody");
   for (const r of table.rows) {
@@ -719,10 +733,34 @@ function drawStandingsTable(table, ids) {
     }
     body.append(row);
   }
-  grid.append(head, body);
+  // Screen readers read the body table with its own (hidden) header row.
+  const srHead = head.cloneNode(true);
+  srHead.className = "lv-sr-head";
+  grid.append(srHead, body);
   scroll.append(grid);
-  card.append(scroll);
+  card.append(headWrap, scroll);
   return card;
+}
+
+// Give each pinned header cell the width of its column below (the wider of
+// the two), so the header and the rows line up.
+function alignStandingsHeads(root) {
+  for (const card of root.querySelectorAll(".lvd-st-card")) {
+    const headTable = card.querySelector(".lvd-st-head");
+    const bodyTable = card.querySelector(".lvd-st-scroll .lvd-st");
+    const firstRow = bodyTable?.tBodies[0]?.rows[0];
+    const heads = headTable?.rows[0]?.cells;
+    if (!firstRow || !heads) continue;
+    for (const cell of [...heads, ...firstRow.cells]) cell.style.width = "";
+    headTable.style.width = "";
+    const widths = [...firstRow.cells].map((cell, i) => Math.ceil(Math.max(cell.getBoundingClientRect().width, heads[i]?.getBoundingClientRect().width || 0)));
+    widths.forEach((w, i) => {
+      firstRow.cells[i].style.width = `${w}px`;
+      if (heads[i]) heads[i].style.width = `${w}px`;
+    });
+    headTable.style.width = `${bodyTable.getBoundingClientRect().width}px`;
+    card.querySelector(".lvd-st-headwrap").scrollLeft = card.querySelector(".lvd-st-scroll").scrollLeft;
+  }
 }
 
 // ---- Info: when and where, as iOS lists it: a label and its value per row
