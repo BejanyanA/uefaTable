@@ -751,14 +751,28 @@ function alignStandingsHeads(root) {
     const firstRow = bodyTable?.tBodies[0]?.rows[0];
     const heads = headTable?.rows[0]?.cells;
     if (!firstRow || !heads) continue;
-    for (const cell of [...heads, ...firstRow.cells]) cell.style.width = "";
-    headTable.style.width = "";
+    // Measure both as they lay out on their own...
+    for (const table of [headTable, bodyTable]) {
+      table.querySelector("colgroup")?.remove();
+      table.style.tableLayout = "auto";
+      table.style.width = "";
+    }
     const widths = [...firstRow.cells].map((cell, i) => Math.ceil(Math.max(cell.getBoundingClientRect().width, heads[i]?.getBoundingClientRect().width || 0)));
-    widths.forEach((w, i) => {
-      firstRow.cells[i].style.width = `${w}px`;
-      if (heads[i]) heads[i].style.width = `${w}px`;
-    });
-    headTable.style.width = `${bodyTable.getBoundingClientRect().width}px`;
+    const total = widths.reduce((a, b) => a + b, 0);
+    // Room to spare (wide screens): the team column takes it.
+    const spare = total < card.clientWidth;
+    // ...then give both the same fixed columns, the wider of the two.
+    for (const table of [headTable, bodyTable]) {
+      const cols = el("colgroup");
+      widths.forEach((w, i) => {
+        const col = el("col");
+        if (!(spare && i === 0)) col.style.width = `${w}px`;
+        cols.append(col);
+      });
+      table.prepend(cols);
+      table.style.tableLayout = "fixed";
+      table.style.width = `${Math.max(total, card.clientWidth)}px`;
+    }
     card.querySelector(".lvd-st-headwrap").scrollLeft = card.querySelector(".lvd-st-scroll").scrollLeft;
   }
 }
