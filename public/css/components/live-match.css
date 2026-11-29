@@ -481,6 +481,38 @@
   vertical-align: -0.0625rem;
 }
 
+/* The minute in the timeline: the digits keep their place on every row. The
+   minute mark (') keeps its room even when added time replaces it, and the
+   "+2" sits over that place, at the top right of the last digit. */
+.lvd-min {
+  position: relative;
+  white-space: nowrap;
+}
+
+/* "5" takes the room of "45", so one-digit and two-digit minutes line up. */
+.lvd-min-num {
+  display: inline-block;
+  min-width: 2ch;
+  text-align: right;
+}
+
+.lvd-min-mark {
+  position: relative;
+}
+
+.lvd-min-mark.has-added {
+  color: transparent;
+}
+
+.lvd-min-mark .lvd-event-added {
+  position: absolute;
+  left: 0;
+  top: -0.25em;
+  margin: 0;
+  vertical-align: baseline;
+  line-height: 1;
+}
+
 /* A substitution line: the name shortens, the arrow keeps its place. */
 .lvd-event-line {
   display: flex;

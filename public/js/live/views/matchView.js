@@ -534,7 +534,7 @@ function drawEvent(e) {
   else what.append(mark, text);
 
   const minute = el("span", "lvd-event-min");
-  minute.append(minuteNode(e));
+  minute.append(minuteNode(e, { fixed: true }));
   item.setAttribute("aria-label", `${eventMinute(e)} ${label}`);
   // The minute sits in the middle: home events to its left, away to its right.
   const empty = el("div", "lvd-event-what");
@@ -631,11 +631,24 @@ function placed(starters, which) {
 // When an event happened, with added time as a small red "+2" at the top
 // right of the minute's last digit ("90" then "+2", in the place of the
 // minute mark).
-function minuteNode(e) {
+//
+// `fixed`: for the timeline's minute column. The minute keeps the same width
+// with or without added time ("45'" and "45+2" take the same room, the "+2"
+// drawn over the place of the minute mark), so the digits stand in the same
+// place on every row.
+function minuteNode(e, { fixed = false } = {}) {
   const parts = eventMinuteParts(e);
-  if (!parts.added) return document.createTextNode(parts.minute);
-  const box = document.createDocumentFragment();
-  box.append(parts.minute.replace(/'$/, ""), el("sup", "lvd-event-added", parts.added));
+  if (!fixed) {
+    if (!parts.added) return document.createTextNode(parts.minute);
+    const box = document.createDocumentFragment();
+    box.append(parts.minute.replace(/'$/, ""), el("sup", "lvd-event-added", parts.added));
+    return box;
+  }
+  const box = el("span", "lvd-min");
+  box.append(el("span", "lvd-min-num", parts.minute.replace(/'$/, "")));
+  const mark = el("span", parts.added ? "lvd-min-mark has-added" : "lvd-min-mark", "'");
+  if (parts.added) mark.append(el("sup", "lvd-event-added", parts.added));
+  box.append(mark);
   return box;
 }
 
