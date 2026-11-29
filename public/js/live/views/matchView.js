@@ -784,10 +784,6 @@ function drawPlayer(p, which) {
   const node = el("div", `lvd-player lvd-player--${which}`);
   node.style.setProperty("--x", `${p.x}%`);
   node.style.setProperty("--y", `${p.y}%`);
-  // Near the pitch's right edge the signs go to the disc's left, so they stay
-  // on the pitch: across on the standing pitch, along on the lying one.
-  if (p.x > 72) node.classList.add("is-right-tall");
-  if (p.y > 82) node.classList.add("is-right-wide");
   const disc = el("span", "lvd-player-disc", Number.isInteger(p.number) ? String(p.number) : "");
   const marks = el("span", "lvd-player-marks");
   appendMarks(marks, p, { withMinutes: false });
@@ -799,8 +795,14 @@ function drawPlayer(p, which) {
 
 // Small signs of what a player did: goals, a card, coming on or off.
 function appendMarks(box, p, { withMinutes }) {
-  for (let i = 0; i < (p.goals || 0); i++) box.append(ball("lvd-mark lvd-mark-goal"));
-  for (let i = 0; i < (p.ownGoals || 0); i++) box.append(ball("lvd-mark lvd-mark-goal is-own"));
+  // One ball, and a small count when there are more (owner, 2026-11-29).
+  const goals = (count, className) => {
+    if (!count) return;
+    box.append(ball(className));
+    if (count > 1) box.append(el("span", "lvd-mark-count", String(count)));
+  };
+  goals(p.goals || 0, "lvd-mark lvd-mark-goal");
+  goals(p.ownGoals || 0, "lvd-mark lvd-mark-goal is-own");
   // The card fills more of its small circle (a tighter drawing area).
   if (p.card) box.append(icon(ICONS.card, `lvd-mark lvd-mark-card is-${p.card}`, { viewBox: "4 2 16 20" }));
   if (Number.isInteger(p.offAt)) {

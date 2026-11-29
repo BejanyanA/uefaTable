@@ -838,12 +838,25 @@
 }
 
 /* Goals, a card, coming off: small signs at the disc's top right. */
+/* The signs sit centred on top of the number (owner, 2026-11-29), so they
+   never leave the pitch at its edges. */
 .lvd-player-marks {
   position: absolute;
-  top: -0.375rem;
-  left: 70%;
+  top: -0.4375rem;
+  left: 50%;
   display: flex;
+  align-items: center;
   gap: 1px;
+  transform: translateX(-50%);
+}
+
+/* "2" beside the ball for two goals, instead of two balls. */
+.lvd-mark-count {
+  color: #fff;
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
 }
 
 /* The signs on the pitch sit on a small black circle (owner, 2026-11-29:
@@ -854,14 +867,6 @@
   padding: 1px;
   border-radius: 50%;
   background: #000;
-}
-
-/* Near the right edge the signs start at the disc's top left instead, and
-   run leftward, so none leaves the pitch. */
-.lvd-player.is-right-tall .lvd-player-marks {
-  left: auto;
-  right: 70%;
-  flex-direction: row-reverse;
 }
 
 /* The away team's players are dark discs: their signs sit on a white
@@ -1239,18 +1244,6 @@
     top: var(--x);
   }
 
-  /* Lying down, "near the right edge" is the other axis. */
-  .lvd-player.is-right-tall .lvd-player-marks {
-    left: 70%;
-    right: auto;
-    flex-direction: row;
-  }
-
-  .lvd-player.is-right-wide .lvd-player-marks {
-    left: auto;
-    right: 70%;
-    flex-direction: row-reverse;
-  }
 
   .lvd-head {
     padding: 1.25rem 1.5rem 1.5rem;
