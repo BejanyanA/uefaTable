@@ -862,22 +862,23 @@
 .lvd-face-sign {
   position: absolute;
   right: -0.25rem;
-  bottom: -0.375rem;
+  bottom: -0.25rem;
   display: grid;
   place-items: center;
   width: 0.9375rem;
   height: 0.9375rem;
 }
 
+/* Bold: a little larger, with a stronger black line (owner, 2026-11-29). */
 .lvd-face-sign svg {
-  width: 0.75rem;
-  height: 0.75rem;
+  width: 0.875rem;
+  height: 0.875rem;
 }
 
 .lvd-face-sign .lvd-mark-card rect,
 .lvd-face-sign .lvd-missing-cross path {
-  stroke: rgba(0, 0, 0, 0.6);
-  stroke-width: 1.4;
+  stroke: rgba(0, 0, 0, 0.8);
+  stroke-width: 1.8;
   stroke-linejoin: round;
 }
 
