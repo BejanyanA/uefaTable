@@ -669,7 +669,11 @@ function drawLineups(data) {
     const list = el("ul", "lvd-bench-list");
     for (const p of lineups[which]?.substitutes || []) {
       const item = el("li", "lvd-bench-player");
-      item.append(face(p.photo, { number: p.number }), el("span", "lvd-bench-name", p.name));
+      item.append(
+        face(p.photo),
+        el("span", "lvd-bench-number", Number.isInteger(p.number) ? String(p.number) : ""),
+        el("span", "lvd-bench-name", p.name),
+      );
       const marks = el("span", "lvd-bench-marks");
       appendMarks(marks, p, { withMinutes: true });
       item.append(marks);
@@ -846,8 +850,9 @@ function fitPitchNames(root) {
       range.selectNodeContents(label);
       const text = range.getBoundingClientRect();
       const crosses = text.left < left || text.right > right || label.scrollWidth > label.clientWidth + 1;
-      if (!crosses || !next || next === label.textContent) break;
-      label.textContent = next;
+      const nameNode = label.querySelector(".lvd-player-text");
+      if (!crosses || !next || !nameNode || next === nameNode.textContent) break;
+      nameNode.textContent = next;
     }
     // Still across a line (one long surname): move it inward just enough.
     const range = document.createRange();
@@ -894,11 +899,23 @@ function drawPlayer(p, which) {
   const node = el("div", `lvd-player lvd-player--${which}`);
   node.style.setProperty("--x", `${p.x}%`);
   node.style.setProperty("--y", `${p.y}%`);
-  const disc = face(p.photo, { number: p.number, className: "lvd-player-disc" });
-  const marks = el("span", "lvd-player-marks");
-  appendMarks(marks, p, { withMinutes: false });
-  disc.append(marks);
-  const label = el("span", "lvd-player-name", shortName(p.name));
+  const disc = face(p.photo, { className: "lvd-player-disc" });
+  // Signs at the photo's corners, never over it (owner, 2026-11-29): goals
+  // at the top right, a card at the top left, coming on or off at the
+  // bottom right.
+  const corner = (where, marks) => {
+    const box = el("span", `lvd-player-marks lvd-player-marks--${where}`);
+    appendMarks(box, marks, { withMinutes: false });
+    if (box.childNodes.length > 0) disc.append(box);
+  };
+  corner("goals", { goals: p.goals, ownGoals: p.ownGoals });
+  corner("card", { card: p.card });
+  corner("subs", { offAt: p.offAt, onAt: p.onAt });
+  // The shirt number before the name.
+  const label = el("span", "lvd-player-name");
+  if (Number.isInteger(p.number)) label.append(el("span", "lvd-player-num", String(p.number)));
+  const text = el("span", "lvd-player-text", shortName(p.name));
+  label.append(text);
   // Shorter forms for a name that would cross the pitch's side lines.
   label.dataset.short = initialName(p.name);
   label.dataset.shorter = familyName(initialName(p.name));

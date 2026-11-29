@@ -880,7 +880,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.125rem;
+  gap: 0.25rem;
   width: 5rem;
   transform: translate(-50%, -50%);
   pointer-events: none;
@@ -910,24 +910,14 @@
   color: #fff;
 }
 
-/* A photo has no ring around it (owner, 2026-11-29). */
-.lvd-player-disc.has-photo {
+/* A round photo with no ring (owner, 2026-11-29), or a plain figure when
+   there is none. */
+.lvd-player .lvd-player-disc {
   width: 2.25rem;
   height: 2.25rem;
   border-radius: 50%;
 }
 
-.lvd-player--home .lvd-player-disc.has-photo .lvd-face-num {
-  background: #f2f2f7;
-  color: #000;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-}
-
-.lvd-player--away .lvd-player-disc.has-photo .lvd-face-num {
-  background: #1c1c1e;
-  color: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-}
 
 .lvd-player-name {
   max-width: 100%;
@@ -942,17 +932,36 @@
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
 }
 
-/* Goals, a card, coming off: small signs centred above the disc, so they
-   never leave the pitch at its sides, and clear of the photo, never over
-   it (owner, 2026-11-29). */
+/* The shirt number before the name (owner, 2026-11-29). */
+.lvd-player-num {
+  margin-right: 0.25em;
+  color: rgba(255, 255, 255, 0.7);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Small signs at the photo's corners, just outside the round picture, never
+   over it (owner, 2026-11-29): goals top right, a card top left, coming on
+   or off bottom right. */
 .lvd-player-marks {
   position: absolute;
-  bottom: calc(100% + 1px);
-  left: 50%;
   display: flex;
   align-items: center;
   gap: 1px;
-  transform: translateX(-50%);
+}
+
+.lvd-player-marks--goals {
+  top: -0.5625rem;
+  right: -0.5625rem;
+}
+
+.lvd-player-marks--card {
+  top: -0.5625rem;
+  left: -0.5625rem;
+}
+
+.lvd-player-marks--subs {
+  right: -0.5625rem;
+  bottom: -0.3125rem;
 }
 
 /* Two goals or more: one ball with the count on it, in a small red badge
@@ -1090,6 +1099,13 @@
   gap: 0.5rem;
   min-height: 2.5rem;
   font-size: 0.875rem;
+}
+
+.lvd-bench-number {
+  flex: none;
+  min-width: 1.125rem;
+  color: var(--lv-text-2);
+  font-variant-numeric: tabular-nums;
 }
 
 .lvd-bench-name {
@@ -1459,7 +1475,7 @@
     width: 4rem;
   }
 
-  .lvd-player-disc {
+  .lvd-player .lvd-player-disc {
     width: 1.75rem;
     height: 1.75rem;
     font-size: 0.75rem;
