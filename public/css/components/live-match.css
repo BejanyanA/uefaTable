@@ -580,7 +580,8 @@
   padding: 0.25rem 0.75rem;
   border-radius: var(--lv-radius);
   background: var(--lvd-row-2);
-  color: var(--lv-text-2);
+  /* Half-time and full-time in white (owner, 2026-11-29). */
+  color: var(--lv-text);
   font-size: 0.75rem;
   font-weight: 700;
   white-space: pre;
@@ -1190,4 +1191,11 @@
   width: 0.5625rem;
   height: 0.875rem;
   margin: 0 0.1875rem;
+}
+
+/* Under the score, "FT" and the half-time score in white too (owner,
+   2026-11-29); a live minute stays red. */
+.lvd-state:not(.is-live),
+.lvd-extra {
+  color: var(--lv-text);
 }
