@@ -1416,7 +1416,8 @@ function fitPitchNames(root) {
 }
 
 function fitNames(root) {
-  for (const node of root.querySelectorAll("[data-short]")) {
+  // Names on the pitch have their own fitting (fitPitchNames).
+  for (const node of root.querySelectorAll("[data-short]:not(.lvd-player-name)")) {
     if (node.scrollWidth > node.clientWidth + 1) node.textContent = node.dataset.short;
   }
 }
