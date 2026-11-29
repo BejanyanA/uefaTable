@@ -295,10 +295,10 @@ function showTab(row, button) {
 // one; the tab row scrolls on its own, and swipes from the screen's edges are
 // left to the browser (back and forward).
 // Short swipes count too (owner, 2026-11-30): a quick flick of 20px, or a
-// slower move of 40px within a second.
+// slower move of 30px within a second.
 const SWIPE_FLICK_PX = 20;
-const SWIPE_FLICK_SPEED = 0.3; // px per ms
-const SWIPE_MIN_PX = 40;
+const SWIPE_FLICK_SPEED = 0.2; // px per ms
+const SWIPE_MIN_PX = 30;
 const SWIPE_MAX_MS = 1000;
 const EDGE_PX = 24;
 
@@ -312,11 +312,15 @@ function listenForSwipes(self, area) {
       ? { x: touch.clientX, y: touch.clientY, at: performance.now() }
       : null;
   }, { passive: true });
-  area.addEventListener("touchend", (e) => {
-    if (!start) return;
-    const touch = e.changedTouches[0];
-    const dx = touch.clientX - start.x;
-    const dy = touch.clientY - start.y;
+  // Where the finger last was: iOS may cancel a quick flick instead of
+  // ending it, and the flick still counts.
+  area.addEventListener("touchmove", (e) => {
+    if (start && e.touches.length === 1) start.last = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, { passive: true });
+  const finish = (point) => {
+    if (!start || !point) { start = null; return; }
+    const dx = point.x - start.x;
+    const dy = point.y - start.y;
     const ms = Math.max(1, performance.now() - start.at);
     start = null;
     const across = Math.abs(dx);
@@ -328,8 +332,12 @@ function listenForSwipes(self, area) {
     const index = TABS.findIndex((tab) => tab.key === self.tab);
     const next = TABS[index + (dx < 0 ? 1 : -1)];
     if (next) pickTab(self, next.key, dx < 0 ? "from-right" : "from-left");
+  };
+  area.addEventListener("touchend", (e) => {
+    const touch = e.changedTouches[0];
+    finish(touch && { x: touch.clientX, y: touch.clientY });
   }, { passive: true });
-  area.addEventListener("touchcancel", () => { start = null; }, { passive: true });
+  area.addEventListener("touchcancel", () => finish(start && start.last), { passive: true });
 }
 
 function pickTab(self, key, slide = null) {
