@@ -455,7 +455,10 @@ async function missingFor(env, ctx, match, now, quota) {
   const slow = share >= SLOW_AT ? 2 : 1;
   const loading = stored(env, ctx, {
     key: `missing:${match.id}`,
-    freshFor: () => missingFreshFor(match, now) * slow,
+    // A list stored before it carried photos (2026-11-29) is fetched again.
+    freshFor: (have) => (have?.missing?.[0] && have.missing[0].player.photo === undefined
+      ? 0
+      : missingFreshFor(match, now) * slow),
     wait: false,
     now,
     mayRefresh: share < STOP_AT,
@@ -489,7 +492,9 @@ export async function getMatch(env, ctx, { id, now }) {
     key,
     // A copy stored before details carried the season (2026-11-29) is
     // fetched again once, so its match can show the table.
-    freshFor: (have) => (have?.found && have.found.details.season === undefined
+    // So is one stored before line-ups carried photos (2026-11-29).
+    freshFor: (have) => (have?.found && (have.found.details.season === undefined
+      || have.found.details.lineups?.home?.starters?.[0]?.photo === undefined)
       ? 0
       : detailsFreshFor(have?.found?.match || null, now) * (have?.found ? slow : 1)),
     // A copy we have is answered at once, even if old: clients ask again

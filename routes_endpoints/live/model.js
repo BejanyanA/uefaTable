@@ -120,18 +120,20 @@ export const POSITION = Object.freeze({
 
 // One player in a line-up. `grid` places a starter on the pitch: `row` 1 is
 // the goalkeeper's line, counting forward; `col` 1 is at the team's left.
-export function makeLineupPlayer({ id = null, name, number = null, position = null, grid = null }) {
+// `photo`: the address of the player's picture, or null.
+export function makeLineupPlayer({ id = null, name, number = null, position = null, grid = null, photo = null }) {
   return {
     id: id || null,
     name: String(name ?? ""),
+    photo: photo || null,
     number: Number.isInteger(number) ? number : null,
     position: Object.values(POSITION).includes(position) ? position : null,
     grid: grid && Number.isInteger(grid.row) && Number.isInteger(grid.col) ? { row: grid.row, col: grid.col } : null,
   };
 }
 
-export function makeLineup({ formation = null, coach = null, starters = [], substitutes = [] }) {
-  return { formation: formation || null, coach: coach || null, starters, substitutes };
+export function makeLineup({ formation = null, coach = null, coachPhoto = null, starters = [], substitutes = [] }) {
+  return { formation: formation || null, coach: coach || null, coachPhoto: (coach && coachPhoto) || null, starters, substitutes };
 }
 
 // How a statistic's numbers read.
@@ -225,10 +227,11 @@ export const MISSING_REASON = Object.freeze({
 // `status`: "out" (will not play) or "doubtful". `detail` narrows the
 // reason: a body part for an injury ("knee"), "red_card" or "yellow_cards"
 // for a suspension, or null.
-export function makeMissingPlayer({ id = null, name, status = "out", reason = MISSING_REASON.OTHER, detail = null }) {
+export function makeMissingPlayer({ id = null, name, photo = null, status = "out", reason = MISSING_REASON.OTHER, detail = null }) {
   return {
     id: id || null,
     name: String(name ?? ""),
+    photo: photo || null,
     status: status === "doubtful" ? "doubtful" : "out",
     reason: Object.values(MISSING_REASON).includes(reason) ? reason : MISSING_REASON.OTHER,
     detail: detail || null,

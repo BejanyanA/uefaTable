@@ -287,11 +287,12 @@ Only matches that appeared in a list can be opened; any other id answers
       "home": {
         "formation": "4-3-3",
         "coach": "Davide Ancelotti",
+        "coachPhoto": "https://...",
         "starters": [
-          { "id": "p_1337", "name": "B. Özer", "number": 1, "position": "goalkeeper", "grid": { "row": 1, "col": 1 }, "goals": 0, "ownGoals": 0, "card": null, "offAt": null, "onAt": null }
+          { "id": "p_1337", "name": "B. Özer", "photo": "https://...", "number": 1, "position": "goalkeeper", "grid": { "row": 1, "col": 1 }, "goals": 0, "ownGoals": 0, "card": null, "offAt": null, "onAt": null }
         ],
         "substitutes": [
-          { "id": "p_20600", "name": "R. Perraud", "number": 15, "position": "defender", "grid": null, "goals": 0, "ownGoals": 0, "card": null, "offAt": null, "onAt": 90 }
+          { "id": "p_20600", "name": "R. Perraud", "photo": "https://...", "number": 15, "position": "defender", "grid": null, "goals": 0, "ownGoals": 0, "card": null, "offAt": null, "onAt": 90 }
         ]
       },
       "away": { }
@@ -310,7 +311,7 @@ Only matches that appeared in a list can be opened; any other id answers
     },
     "missing": {
       "home": [
-        { "id": "p_161928", "name": "A. Balde", "status": "out", "reason": "injury", "detail": "ankle" },
+        { "id": "p_161928", "name": "A. Balde", "photo": "https://...", "status": "out", "reason": "injury", "detail": "ankle" },
         { "id": "p_340626", "name": "F. Lopez", "status": "out", "reason": "suspension", "detail": "red_card" }
       ],
       "away": [
@@ -340,6 +341,10 @@ Only matches that appeared in a list can be opened; any other id answers
 - `halfTime`: the score at half-time, `null` before it.
 - `lineups`: `null` until they are published (usually about an hour before
   kick-off). `home` or `away` may be `null` on its own.
+  - `photo`: the address of the player's picture, or `null`. A picture may
+    still be missing there (the client shows the shirt number instead).
+    `coachPhoto` is the coach's, or `null`. Missing players carry `photo`
+    too.
   - `position`: `goalkeeper`, `defender`, `midfielder`, `forward`, or `null`.
   - `grid` (starters only): `row` 1 is the goalkeeper's line, counting
     forward; `col` counts across the line. `null` when unknown.
@@ -424,6 +429,8 @@ by the year it starts in (`2026` for 2026/27).
 
 ## Change log
 
+- 2026-11-29: line-up players and missing players gained `photo`, line-ups
+  `coachPhoto`.
 - 2026-11-29: match details gained `missing`, the players who miss the
   match (injured, suspended, ...).
 - 2026-11-29: match details gained `table`, the two teams' rows of their

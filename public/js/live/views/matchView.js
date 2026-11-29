@@ -669,7 +669,7 @@ function drawLineups(data) {
     const list = el("ul", "lvd-bench-list");
     for (const p of lineups[which]?.substitutes || []) {
       const item = el("li", "lvd-bench-player");
-      item.append(el("span", "lvd-bench-number", Number.isInteger(p.number) ? String(p.number) : ""), el("span", "lvd-bench-name", p.name));
+      item.append(face(p.photo, { number: p.number }), el("span", "lvd-bench-name", p.name));
       const marks = el("span", "lvd-bench-marks");
       appendMarks(marks, p, { withMinutes: true });
       item.append(marks);
@@ -679,7 +679,9 @@ function drawLineups(data) {
     const coach = lineups[which]?.coach;
     if (coach) {
       const line = el("div", "lvd-coach");
-      line.append(el("span", "lvd-coach-label", t("live_coach")), el("span", "lvd-coach-name", coach));
+      const text = el("span", "lvd-coach-text");
+      text.append(el("span", "lvd-coach-label", t("live_coach")), el("span", "lvd-coach-name", coach));
+      line.append(face(lineups[which].coachPhoto), text);
       column.append(line);
     }
     subs.append(column);
@@ -704,7 +706,7 @@ function drawMissing({ missing, match }) {
       const why = el("span", "lvd-missing-reason", missingReasonText(p));
       if (p.status === "doubtful") why.append(" · ", el("span", "lvd-missing-doubtful", t("live_missing_doubtful")));
       text.append(el("span", "lvd-missing-name", p.name), why);
-      item.append(missingIcon(p), text);
+      item.append(face(p.photo, { sign: missingSign(p) }), text);
       list.append(item);
     }
     if (!missing[which]?.length) list.append(el("li", "lvd-missing-none", "-"));
@@ -722,13 +724,42 @@ function missingReasonText(p) {
 }
 
 // A red cross for an injury or an illness, the card for a suspension (red,
-// or yellow for too many yellow cards), a grey dot otherwise.
-function missingIcon(p) {
-  const box = el("span", "lvd-missing-icon");
-  if (p.reason === "injury" || p.reason === "illness") box.append(icon(ICONS.cross, "lvd-missing-cross"));
-  else if (p.reason === "suspension") {
-    box.append(icon(ICONS.card, `lvd-mark-card is-${p.detail === "yellow_cards" ? "yellow" : "red"}`, { viewBox: "4 2 16 20" }));
-  } else box.append(el("span", "lvd-missing-dot"));
+// or yellow for too many yellow cards); no sign otherwise (the reason line
+// says it).
+function missingSign(p) {
+  if (p.reason === "injury" || p.reason === "illness") return icon(ICONS.cross, "lvd-missing-cross");
+  if (p.reason === "suspension") {
+    return icon(ICONS.card, `lvd-mark-card is-${p.detail === "yellow_cards" ? "yellow" : "red"}`, { viewBox: "4 2 16 20" });
+  }
+  return null;
+}
+
+// A player's (or coach's) picture in a circle. Without a picture, or when it
+// fails to load, the circle shows the shirt number, or a plain figure when
+// there is none. With a picture the number moves to a small badge at the
+// bottom right; `sign` (an injury, a card) takes that place instead.
+function face(photo, { number = null, sign = null, className = "" } = {}) {
+  const box = el("span", `lvd-face${className ? ` ${className}` : ""}`);
+  if (Number.isInteger(number)) box.append(el("span", "lvd-face-num", String(number)));
+  else box.classList.add("is-plain");
+  if (sign) {
+    const holder = el("span", "lvd-face-sign");
+    holder.append(sign);
+    box.append(holder);
+  }
+  if (photo) {
+    const img = document.createElement("img");
+    img.className = "lvd-face-photo";
+    img.alt = "";
+    img.width = 72;
+    img.height = 72;
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.src = photo;
+    img.addEventListener("error", () => { img.remove(); box.classList.remove("has-photo"); }, { once: true });
+    box.classList.add("has-photo");
+    box.prepend(img);
+  }
   return box;
 }
 
@@ -862,7 +893,7 @@ function drawPlayer(p, which) {
   const node = el("div", `lvd-player lvd-player--${which}`);
   node.style.setProperty("--x", `${p.x}%`);
   node.style.setProperty("--y", `${p.y}%`);
-  const disc = el("span", "lvd-player-disc", Number.isInteger(p.number) ? String(p.number) : "");
+  const disc = face(p.photo, { number: p.number, className: "lvd-player-disc" });
   const marks = el("span", "lvd-player-marks");
   appendMarks(marks, p, { withMinutes: false });
   disc.append(marks);

@@ -198,3 +198,17 @@ test("missing players: their reasons in our words, split by team", async () => {
   assert.equal(missingFreshFor({ phase: PHASE.SCHEDULED, kickoff: "2026-11-30T20:00:00Z" }, now), MISSING_FRESH.ahead);
   assert.equal(missingFreshFor({ phase: PHASE.FINISHED, kickoff: "2026-11-28T20:00:00Z" }, now), MISSING_FRESH.started);
 });
+
+test("photos: line-up players and coaches, and missing players", async () => {
+  const { playerPhoto } = await import("../../routes_endpoints/live/providers/api-sports/map.js");
+  const { details } = finished();
+  const starter = details.lineups.home.starters[0];
+  assert.match(starter.photo, /^https:\/\/.+\.png$/);
+  assert.equal(starter.photo, playerPhoto(Number(starter.id.slice(2))));
+  assert.ok(details.lineups.home.substitutes.every((p) => "photo" in p));
+  assert.ok(details.lineups.home.coachPhoto === null || /^https:/.test(details.lineups.home.coachPhoto));
+  assert.equal(playerPhoto(null), null);
+  assert.equal(playerPhoto(0), null);
+  // A line-up player keeps the photo through markPlayers.
+  assert.equal(markPlayers(details.lineups.home, []).starters[0].photo, starter.photo);
+});

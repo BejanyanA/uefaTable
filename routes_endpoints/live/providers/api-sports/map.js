@@ -116,10 +116,18 @@ function gridOf(text) {
   return m ? { row: Number(m[1]), col: Number(m[2]) } : null;
 }
 
+// Every player's picture is at a fixed address made from their id; their
+// line-ups do not carry it. A player without a picture answers 404 there,
+// and clients fall back to a plain figure.
+export function playerPhoto(id) {
+  return Number.isInteger(id) && id > 0 ? `https://media.api-sports.io/football/players/${id}.png` : null;
+}
+
 function mapLineupPlayer(entry) {
   const p = entry?.player || {};
   return makeLineupPlayer({
     id: playerId(p.id),
+    photo: playerPhoto(p.id),
     name: p.name,
     number: p.number,
     position: POSITIONS[p.pos] || null,
@@ -132,6 +140,7 @@ function mapLineup(lineup) {
   return makeLineup({
     formation: lineup.formation,
     coach: lineup.coach?.name || null,
+    coachPhoto: lineup.coach?.photo || null,
     starters: (lineup.startXI || []).map(mapLineupPlayer),
     substitutes: (lineup.substitutes || []).map(mapLineupPlayer),
   });
@@ -369,6 +378,7 @@ export function mapMissing(items) {
       player: makeMissingPlayer({
         id: playerId(p.id),
         name: p.name,
+        photo: p.photo || playerPhoto(p.id),
         status: String(p.type || "").toLowerCase().includes("question") ? "doubtful" : "out",
         reason,
         detail,
