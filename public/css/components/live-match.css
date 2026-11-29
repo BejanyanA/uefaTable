@@ -888,11 +888,11 @@
 }
 
 /* On a standing pitch the away team's names sit below their photos, toward
-   their own goal line: its lines stand 3% higher, so the goalkeeper's name
+   their own goal line: its lines stand 2% higher, so the goalkeeper's name
    is clear of the goal line (owner, 2026-11-29). A lying pitch places
    players with its own rule. */
 .lvd-player--away {
-  top: calc(var(--y) - 3%);
+  top: calc(var(--y) - 2%);
 }
 
 .lvd-player-disc {
