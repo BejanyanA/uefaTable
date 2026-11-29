@@ -146,9 +146,9 @@ live, so nothing is missing for visitors in between.
 - [x] Where the cached answers live: in the database (D1). Cloudflare's own
       cache is separate in every location, so it would not stop provider calls
       from growing with the audience.
-- [ ] **Owner:** ask API-Sports support whether calls from Cloudflare Workers
-      can be counted per key. They refuse a share of them today (see the
-      request budget).
+- [ ] **Owner, later:** ask API-Sports support whether calls from Cloudflare
+      Workers can be counted per key. They refuse a share of them today (see
+      the request budget and "Match details speed" below).
 - [x] How "today" is chosen for a visitor's time zone: on the server, from
       the viewer's date and time zone (see "Decisions").
 
@@ -287,6 +287,28 @@ and after. This stage also laid the groundwork every later stage reuses.
       has been public in the site's code)
 - [ ] New key stored only as a secret on the dev and production APIs
 
+## Match details speed (noted for later, 2026-11-29)
+
+The widget on production opens a match at once, even the first time; ours
+can take about a second for a match nobody has opened yet.
+
+- **Why:** the widget asks the provider straight from the visitor's phone
+  (key in the page, the phone's own network address). Ours asks through our
+  API on Cloudflare, whose addresses are shared with many other sites; the
+  provider refuses about 4 in 10 of those calls ("too many requests") and our
+  API has to ask again.
+- **Not an option:** going back to calls from the browser. Every visitor
+  would spend the 7,500 a day, the key would stay public, and the mobile app
+  could not share the work.
+- **Already done:** featured matches in play are fetched ahead (about 0.4 s);
+  stored copies answer at once; the score card shows straight away; refusals
+  are retried quickly; the request starts when a finger touches the row.
+  Other matches: about 0.6 to 1.4 s the first time, 0.2 s after.
+- [ ] **Owner:** ask API-Sports support to count our calls per key instead of
+      per network address (the real fix: first opens about 0.5 s)
+- [ ] Optional: fetch ahead every match in play, not only featured ones
+      (about 200 to 400 more calls on a busy day; decide with the owner)
+
 ## Favorites (owner asked, to be built later)
 
 - [ ] Favorites entry in the phone menu is there, marked "Soon"
@@ -376,3 +398,5 @@ and after. This stage also laid the groundwork every later stage reuses.
   when scrolled, day switcher and filters stay fixed, Back as before, no
   outline (owner).
 - 2026-11-26: stage 4, match details, built on dev (API and website).
+- 2026-11-29: match details faster; the remaining gap with the widget noted
+  for later ("Match details speed").
