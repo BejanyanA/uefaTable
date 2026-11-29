@@ -1312,6 +1312,7 @@ function placed(starters, which) {
         // Facing each other: what is one team's left is the other's right.
         x: which === "home" ? 100 - across : across,
         y: which === "home" ? depth : 100 - depth,
+        keeper: row === 1,
       });
     });
   }
@@ -1465,7 +1466,7 @@ function shortName(name) {
 }
 
 function drawPlayer(p, which) {
-  const node = el("div", `lvd-player lvd-player--${which}`);
+  const node = el("div", `lvd-player lvd-player--${which}${p.keeper ? " is-keeper" : ""}`);
   node.style.setProperty("--x", `${p.x}%`);
   node.style.setProperty("--y", `${p.y}%`);
   const disc = face(p.photo, { className: "lvd-player-disc", eager: true });

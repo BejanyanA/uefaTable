@@ -1307,6 +1307,12 @@ body.live-match-open .liveDataPage {
   top: calc(var(--y) - 2%);
 }
 
+/* With no goal line under it, the away goalkeeper sits a little lower
+   (owner, 2026-11-30); its name still clears the grass's bottom edge. */
+.lvd-player--away.is-keeper {
+  top: calc(var(--y) - 0.5%);
+}
+
 .lvd-player-disc {
   position: relative;
   display: grid;
@@ -1866,7 +1872,8 @@ body.live-match-open .liveDataPage {
     display: block;
   }
 
-  .lvd-player {
+  .lvd-player,
+  .lvd-player--away.is-keeper {
     left: var(--y);
     top: var(--x);
   }
