@@ -310,6 +310,7 @@ function draw(self, state) {
     const panel = draws[self.tab]();
     self.panel.replaceChildren(...panel);
     fitNames(self.panel);
+    fitPitchNames(self.panel);
     if (self.slide) {
       self.panel.classList.remove("is-from-right", "is-from-left");
       void self.panel.offsetWidth; // restart the slide
@@ -748,6 +749,37 @@ function nameEl(className, name, id = null) {
   return node;
 }
 
+// A player's name on the pitch must not cross its side lines (owner,
+// 2026-11-29): too wide, it becomes "D. Mella", then "Mella".
+function fitPitchNames(root) {
+  const pitch = root.querySelector(".lvd-pitch");
+  if (!pitch) return;
+  const box = pitch.getBoundingClientRect();
+  if (box.width === 0) return;
+  // The lines are 2 units in from the edge: of 68 across a standing pitch,
+  // of 105 along a lying one.
+  const inset = box.width * (box.width > box.height ? 2 / 105 : 2 / 68);
+  const left = box.left + inset;
+  const right = box.right - inset;
+  for (const label of pitch.querySelectorAll(".lvd-player-name")) {
+    for (const next of [label.dataset.short, label.dataset.shorter]) {
+      // The letters themselves, not the label's box (wider than its text).
+      const range = document.createRange();
+      range.selectNodeContents(label);
+      const text = range.getBoundingClientRect();
+      const crosses = text.left < left || text.right > right || label.scrollWidth > label.clientWidth + 1;
+      if (!crosses || !next || next === label.textContent) break;
+      label.textContent = next;
+    }
+    // Still across a line (one long surname): move it inward just enough.
+    const range = document.createRange();
+    range.selectNodeContents(label);
+    const text = range.getBoundingClientRect();
+    if (text.right > right) label.style.transform = `translateX(${Math.floor(right - text.right)}px)`;
+    else if (text.left < left) label.style.transform = `translateX(${Math.ceil(left - text.left)}px)`;
+  }
+}
+
 function fitNames(root) {
   for (const node of root.querySelectorAll("[data-short]")) {
     if (node.scrollWidth > node.clientWidth + 1) node.textContent = node.dataset.short;
@@ -788,7 +820,11 @@ function drawPlayer(p, which) {
   const marks = el("span", "lvd-player-marks");
   appendMarks(marks, p, { withMinutes: false });
   disc.append(marks);
-  node.append(disc, el("span", "lvd-player-name", shortName(p.name)));
+  const label = el("span", "lvd-player-name", shortName(p.name));
+  // Shorter forms for a name that would cross the pitch's side lines.
+  label.dataset.short = initialName(p.name);
+  label.dataset.shorter = familyName(initialName(p.name));
+  node.append(disc, label);
   node.title = p.name;
   return node;
 }

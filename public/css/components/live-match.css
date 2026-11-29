@@ -126,8 +126,29 @@
   container-name: lvd;
 }
 
-.lvd-note:empty {
+.lvd-note:empty,
+.lvd-note[hidden] {
   display: none;
+}
+
+/* "Updated 1 min ago" floats at the bottom of the screen instead of taking
+   a line in the page: it comes and goes with the data, and a line that
+   appears and disappears above the content would move everything under the
+   reader's eyes. */
+.lvd .lvd-note:not(:empty) {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem);
+  z-index: 30;
+  padding: 0.375rem 0.75rem;
+  border-radius: var(--lv-radius);
+  background: rgba(44, 44, 46, 0.92);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
 }
 
 .lvd-card {
