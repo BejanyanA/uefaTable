@@ -128,3 +128,11 @@ test("lists keep only their documented event fields", () => {
     assert.ok([EVENT.GOAL, EVENT.OWN_GOAL, EVENT.PENALTY_GOAL, EVENT.RED_CARD].includes(e.type));
   }
 });
+
+test("no half-time score during the first half", () => {
+  const stored = finished();
+  const fresher = { ...stored.match, phase: PHASE.LIVE, period: "first_half", minute: 7 };
+  assert.equal(detailsAnswer(stored, fresher).halfTime, null);
+  const second = { ...stored.match, phase: PHASE.LIVE, period: "second_half", minute: 60 };
+  assert.deepEqual(detailsAnswer(stored, second).halfTime, { home: 0, away: 1 });
+});

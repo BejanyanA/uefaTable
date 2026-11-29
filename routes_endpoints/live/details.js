@@ -4,7 +4,7 @@
 // rules every client would otherwise repeat (what each player did, when to
 // ask again), so they live here, once.
 
-import { EVENT, PHASE, isInPlay, isOver } from "./model.js";
+import { EVENT, PERIOD, PHASE, isInPlay, isOver } from "./model.js";
 
 const MINUTE = 60 * 1000;
 
@@ -100,7 +100,11 @@ export function detailsAnswer({ match, competition, details }, fresher = null) {
     competition,
     venue: details.venue,
     referee: details.referee,
-    halfTime: current.phase === PHASE.SCHEDULED ? null : details.halfTime,
+    // The provider fills a half-time score from kick-off; it means something
+    // only once the first half is over.
+    halfTime: current.phase === PHASE.SCHEDULED || (current.phase === PHASE.LIVE && current.period === PERIOD.FIRST_HALF)
+      ? null
+      : details.halfTime,
     lineups,
     statistics: details.statistics,
   };
