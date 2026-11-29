@@ -661,15 +661,17 @@ function drawStandings(self, data) {
   return out;
 }
 
+// P, GD and PTS first, in view next to the names; the rest are reached by
+// scrolling (owner, 2026-11-29).
 const STANDING_COLUMNS = [
   { key: "played", label: "live_col_played", long: "live_col_played_long" },
+  { key: "goalDifference", label: "live_col_gd", long: "live_col_gd_long" },
+  { key: "points", label: "live_col_pts", long: "live_col_pts_long" },
   { key: "won", label: "live_col_won", long: "live_col_won_long" },
   { key: "drawn", label: "live_col_drawn", long: "live_col_drawn_long" },
   { key: "lost", label: "live_col_lost", long: "live_col_lost_long" },
   { key: "goalsFor", label: "live_col_gf", long: "live_col_gf_long" },
   { key: "goalsAgainst", label: "live_col_ga", long: "live_col_ga_long" },
-  { key: "goalDifference", label: "live_col_gd", long: "live_col_gd_long" },
-  { key: "points", label: "live_col_pts", long: "live_col_pts_long" },
 ];
 
 function drawStandingsTable(table, ids) {

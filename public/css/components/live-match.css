@@ -880,15 +880,14 @@
   text-align: center;
 }
 
-/* The team column: place, crest and name, fixed at the left edge. */
+/* The team column: place, crest and the whole name, fixed at the left edge
+   (owner, 2026-11-29: names in full, the place close to the edge and to
+   the crest). */
 .lvd-st .lvd-st-team {
   position: sticky;
   left: 0;
   z-index: 1;
-  width: 100%;
-  min-width: 10.5rem;
-  max-width: 10.5rem;
-  padding-left: 0.75rem;
+  padding-left: 0.5rem;
   background: var(--lv-row-bg);
   text-align: left;
   box-shadow: 0.5px 0 0 var(--lv-line);
@@ -897,21 +896,21 @@
 .lvd-st-team-inner {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
+  gap: 0.25rem;
 }
 
 .lvd-st-rank {
   flex: none;
-  min-width: 1.25rem;
+  min-width: 1.125rem;
   color: var(--lv-text-2);
 }
 
+.lvd-st-team-inner .lvd-table-crest {
+  margin-right: 0.25rem;
+}
+
 .lvd-st-name {
-  min-width: 0;
-  overflow: hidden;
   font-weight: 600;
-  text-overflow: ellipsis;
 }
 
 .lvd-st .lvd-st-num {
@@ -964,10 +963,10 @@
   background: var(--lvd-row-2);
 }
 
-/* Wide screens: everything fits, the names get the room. */
+/* Wide screens: everything fits, the names get the room left over. */
 @container lvd (min-width: 44rem) {
   .lvd-st .lvd-st-team {
-    max-width: none;
+    width: 100%;
   }
 }
 
