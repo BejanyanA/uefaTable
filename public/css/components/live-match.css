@@ -348,7 +348,6 @@
 
 .lvd-crest.is-missing,
 .lvd-pitch-crest.is-missing,
-.lvd-bench-crest.is-missing,
 .lvd-comp-logo.is-missing {
   visibility: hidden;
 }
@@ -1180,33 +1179,6 @@
 
 .lvd-bench-side + .lvd-bench-side {
   border-left: 0.5px solid var(--lv-line);
-}
-
-.lvd-bench-head {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-width: 0;
-  margin-bottom: 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.lvd-bench-head span {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* As wide as the photos below (1.5rem), so the team name stands over the
-   players' names. */
-.lvd-bench-crest {
-  flex: none;
-  width: 18px;
-  height: 18px;
-  margin: 0 calc((1.5rem - 18px) / 2);
-  object-fit: contain;
 }
 
 .lvd-bench-list {

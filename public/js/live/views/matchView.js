@@ -738,11 +738,9 @@ function drawLineups(data) {
   const subs = el("div", "lvd-card lvd-bench");
   for (const which of ["home", "away"]) {
     const column = el("div", `lvd-bench-side lvd-bench-side--${which}`);
-    const head = el("div", "lvd-bench-head");
-    // The crest alone: the score bar above names the teams (owner, 2026-11-29).
-    const crest = logo(match[which].team.logo, 18, "lvd-bench-crest");
-    crest.alt = match[which].team.name;
-    head.append(crest);
+    // No team heading: the score bar above shows the teams, home on the
+    // left as here (owner, 2026-11-29). Screen readers still get the name.
+    column.setAttribute("aria-label", match[which].team.name);
     const list = el("ul", "lvd-bench-list");
     for (const p of lineups[which]?.substitutes || []) {
       const item = el("li", "lvd-bench-player");
@@ -756,7 +754,7 @@ function drawLineups(data) {
       item.append(marks);
       list.append(item);
     }
-    column.append(head, list);
+    column.append(list);
     const coach = lineups[which]?.coach;
     if (coach) {
       const line = el("div", "lvd-coach");
@@ -778,11 +776,9 @@ function drawMissing({ missing, match }) {
   const card = el("div", "lvd-card lvd-bench lvd-missing");
   for (const which of ["home", "away"]) {
     const column = el("div", `lvd-bench-side lvd-bench-side--${which}`);
-    const head = el("div", "lvd-bench-head");
-    // The crest alone: the score bar above names the teams (owner, 2026-11-29).
-    const crest = logo(match[which].team.logo, 18, "lvd-bench-crest");
-    crest.alt = match[which].team.name;
-    head.append(crest);
+    // No team heading: the score bar above shows the teams, home on the
+    // left as here (owner, 2026-11-29). Screen readers still get the name.
+    column.setAttribute("aria-label", match[which].team.name);
     const list = el("ul", "lvd-bench-list");
     for (const p of missing[which] || []) {
       const item = el("li", "lvd-missing-player");
@@ -794,7 +790,7 @@ function drawMissing({ missing, match }) {
       list.append(item);
     }
     if (!missing[which]?.length) list.append(el("li", "lvd-missing-none", "-"));
-    column.append(head, list);
+    column.append(list);
     card.append(column);
   }
   return [el("h2", "lvd-section-title", t("live_missing_title")), card];
