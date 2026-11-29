@@ -45,10 +45,11 @@ Also read `ios-mobile-style` (phones look like iOS), `corner-radius` and
 - **A pitfall:** `animationend` bubbles from children; only trust it when
   `e.target === root`.
 
-- **Side edges on phones:** the content of Live / All, the match sheet and
-  Standings runs 8px from each screen edge, exactly under the Back button and
-  the menu button (`.liveWidgetCard` margin 8px, no side padding, in
-  live-data.css). Edge-to-edge parts (the pitch) still use the full width.
+- **Side edges on phones:** the Back and menu buttons in the Live bar line
+  up with the content's edges below them, not the other way round (owner,
+  2026-11-30: the content keeps its place). The bar's side padding
+  (`.liveHeaderTabs`, end of live-data.css) equals `.liveWidgetCard`'s
+  margin + padding: 13px up to 420px, 15px up to 768px. Change both together.
 
 ## 2. Tabs and the address
 
