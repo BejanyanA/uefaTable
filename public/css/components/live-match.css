@@ -1199,3 +1199,21 @@
 .lvd-extra {
   color: var(--lv-text);
 }
+
+/* VAR as a small written tag instead of a drawing (owner, 2026-11-29). */
+.lvd .lvd-event-icon.lvd-var {
+  display: grid;
+  place-items: center;
+  width: auto;
+  height: 0.875rem;
+  padding: 0 0.1875rem;
+  border: 1px solid currentColor;
+  /* The site's radius (corner-radius skill); on a 14px tag it rounds the
+     ends. */
+  border-radius: var(--lv-radius);
+  color: var(--lv-text);
+  font-size: 0.5625rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}

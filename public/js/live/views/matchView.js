@@ -32,7 +32,6 @@ const FLASH_MS = 2200;
 // Fixed drawings (no outside data).
 const ICONS = {
   card: '<rect x="7" y="4" width="10" height="16" rx="2" fill="currentColor" stroke="none"/>',
-  var: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8.5 21h7M12 17v4"/>',
   up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
   down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
 };
@@ -503,6 +502,8 @@ function drawEvent(e) {
     // A card is drawn on its own size (no empty room at its sides), so it
     // can stand as close to the minute as the ball does.
     : look.icon === "card" ? icon(ICONS.card, iconClass, { viewBox: "7 4 10 16" })
+    // VAR is written, not drawn: a small "VAR" tag (the same in every language).
+    : look.icon === "var" ? varTag(iconClass)
     : look.icon ? icon(ICONS[look.icon], iconClass, { strokeWidth: 1.8 }) : null;
   const text = el("div", "lvd-event-text");
 
@@ -552,6 +553,12 @@ function drawEvent(e) {
   if (e.side === "home") item.append(what, minute, empty);
   else item.append(empty, minute, what);
   return item;
+}
+
+function varTag(className) {
+  const tag = el("span", `${className} lvd-var`, "VAR");
+  tag.setAttribute("aria-hidden", "true");
+  return tag;
 }
 
 // ---- Line-ups: the pitch, then substitutes and coaches
