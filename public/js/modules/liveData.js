@@ -155,8 +155,10 @@ function finishBack() {
 }
 
 // Back from a match: to the list it was opened from, or to its day.
+let closedAt = -Infinity;
 function closeMatch() {
    if (!openMatch || backPending) return;
+   closedAt = performance.now();
    if (openMatch.fromList) {
       // The list shows at once; the address follows with Back, a moment later.
       if (matchViewModule && matchViewModule.isMatchOpen()) showListAgain();
@@ -171,10 +173,14 @@ function closeMatch() {
 // arrow in the phone tab bar, which clicks it) close the match instead of
 // leaving Live. Escape does the same.
 document.addEventListener("click", (e) => {
-   if (!openMatch || !e.target.closest || !e.target.closest("#btnBackFromLive")) return;
+   if (!e.target.closest || !e.target.closest("#btnBackFromLive")) return;
+   // The Back button is back where the match's chevron was the moment the
+   // match closes: a second tap of a quick double tap must not leave Live.
+   const justClosed = performance.now() - closedAt < 450;
+   if (!openMatch && !justClosed) return;
    e.preventDefault();
    e.stopImmediatePropagation();
-   closeMatch();
+   if (!justClosed) closeMatch();
 }, true);
 document.addEventListener("keydown", (e) => {
    if (e.key !== "Escape" || !openMatch || e.defaultPrevented) return;
