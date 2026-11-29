@@ -150,6 +150,15 @@ test("standings: our shape, and the two teams' rows for a match", async () => {
   assert.equal(top.team.id, "t_529");
   assert.equal(typeof top.goalDifference, "number");
   assert.deepEqual(top.form.every((c) => "WDL".includes(c)), true);
+  assert.equal(top.home, null, "no home games in the sample: null, not zeros");
+
+  // Their home and away games come out in our words.
+  const row = structuredClone(items[0].league.standings[0][0]);
+  row.home = { played: 7, win: 6, draw: 1, lose: 0, goals: { for: 20, against: 4 } };
+  row.away = { played: 6, win: 3, draw: 1, lose: 2, goals: { for: 9, against: 8 } };
+  const one = mapStandings([{ league: { ...items[0].league, standings: [[row]] } }]).tables[0].rows[0];
+  assert.deepEqual(one.home, { played: 7, won: 6, drawn: 1, lost: 0, goalsFor: 20, goalsAgainst: 4 });
+  assert.deepEqual(one.away, { played: 6, won: 3, drawn: 1, lost: 2, goalsFor: 9, goalsAgainst: 8 });
 
   const second = standings.tables[0].rows[5];
   const match = { home: { team: { id: second.team.id } }, away: { team: { id: top.team.id } } };

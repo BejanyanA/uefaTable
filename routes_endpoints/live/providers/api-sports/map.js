@@ -238,6 +238,19 @@ export function mapMatchDetails(item) {
 
 // Their standings answer -> { season, tables: [{ name, rows }] }. One table
 // for a league; one per group for a group stage, named after the group.
+// Their { played, win, draw, lose, goals: { for, against } } -> ours.
+function mapRecord(x) {
+  if (!x || typeof x !== "object") return null;
+  return {
+    played: x.played,
+    won: x.win,
+    drawn: x.draw,
+    lost: x.lose,
+    goalsFor: x.goals?.for,
+    goalsAgainst: x.goals?.against,
+  };
+}
+
 export function mapStandings(items) {
   const league = Array.isArray(items) && items[0] ? items[0].league : null;
   if (!league || !Array.isArray(league.standings)) return { season: null, tables: [] };
@@ -256,6 +269,8 @@ export function mapStandings(items) {
       goalDifference: r.goalsDiff,
       points: r.points,
       form: typeof r.form === "string" ? r.form.split("").filter((c) => "WDL".includes(c)) : null,
+      home: mapRecord(r.home),
+      away: mapRecord(r.away),
     })),
   }));
   return { season: Number.isInteger(league.season) ? league.season : null, tables };

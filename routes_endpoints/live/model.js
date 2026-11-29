@@ -195,9 +195,25 @@ export function makeCompetition({ key, name, kind = null, country = null, logo =
 }
 
 // One row of a standings table, in display order (`rank` is the place shown).
+// A team's games at home or away only: { played, won, drawn, lost,
+// goalsFor, goalsAgainst }, or null when not known.
+export function makeRecord(record) {
+  if (!record || typeof record !== "object") return null;
+  const n = (v) => (Number.isFinite(v) ? v : 0);
+  return {
+    played: n(record.played),
+    won: n(record.won),
+    drawn: n(record.drawn),
+    lost: n(record.lost),
+    goalsFor: n(record.goalsFor),
+    goalsAgainst: n(record.goalsAgainst),
+  };
+}
+
 export function makeStanding({
   rank, team, played = 0, won = 0, drawn = 0, lost = 0,
   goalsFor = 0, goalsAgainst = 0, goalDifference = null, points = 0, form = null,
+  home = null, away = null,
 }) {
   const n = (v) => (Number.isFinite(v) ? v : 0);
   return {
@@ -212,6 +228,8 @@ export function makeStanding({
     goalDifference: Number.isFinite(goalDifference) ? goalDifference : n(goalsFor) - n(goalsAgainst),
     points: n(points),
     form: Array.isArray(form) && form.length > 0 ? form : null,
+    home: makeRecord(home),
+    away: makeRecord(away),
   };
 }
 

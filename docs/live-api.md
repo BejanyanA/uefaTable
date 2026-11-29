@@ -409,6 +409,8 @@ then). A competition without a table also answers `not_found`.
             "goalsFor": 26, "goalsAgainst": 8, "goalDifference": 18,
             "points": 29,
             "form": ["W", "W", "D", "W", "L"],
+            "home": { "played": 6, "won": 5, "drawn": 1, "lost": 0, "goalsFor": 15, "goalsAgainst": 3 },
+            "away": { "played": 6, "won": 4, "drawn": 1, "lost": 1, "goalsFor": 11, "goalsAgainst": 5 },
             "zone": "champions_league"
           }
         ]
@@ -424,6 +426,9 @@ then). A competition without a table also answers `not_found`.
   `name` set (`"Group A"`).
 - `rows` come in display order. Use `rank` for the number shown.
 - `form` (optional): latest results, oldest first, each `W`, `D` or `L`.
+- `home`, `away` (may be `null`): the team's games at home and away only,
+  for home and away tables. There are no points: a client counts them (3
+  for a win, 1 for a draw) and orders by points, goal difference, goals for.
 - `zone` (optional, may be `null`): a key into `zones`, for the coloured
   marker and the legend. Not sent yet.
 - `competition`: `null` for a competition we do not feature (the client
@@ -439,6 +444,7 @@ then). A competition without a table also answers `not_found`.
 
 ## Change log
 
+- 2026-11-30: standings rows gained `home` and `away`.
 - 2026-11-29: `GET /live/v1/competitions/{key}/standings` built on dev;
   match details gained `season`.
 - 2026-11-29: line-up players and missing players gained `photo`, line-ups

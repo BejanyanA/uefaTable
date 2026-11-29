@@ -130,6 +130,8 @@ function createView(container, id, preview) {
     // The competition's whole table, for the Table tab; asked for when that
     // tab is first opened.
     standings: { status: "idle", data: null, at: 0 },
+    // Which table the Table tab shows: all games, home, away or form.
+    tableView: "all",
     store: null,
     destroy() {},
   };
@@ -394,7 +396,7 @@ function draw(self, state) {
     summary: () => [data.match, data.halfTime, data.table],
     lineups: () => [data.lineups, data.match.phase, data.missing, substitutionsOf(data.match)],
     stats: () => [data.statistics, data.match.phase],
-    table: () => [self.standings.status, self.standings.data, data.match.home.team.id, data.match.away.team.id],
+    table: () => [self.standings.status, self.standings.data, self.tableView, data.match.home.team.id, data.match.away.team.id],
   };
   if (self.tab === "table") ensureStandings(self, data);
   const panelKey = JSON.stringify([currentLang, self.tz, self.tab, shown[self.tab]()]);
@@ -482,7 +484,8 @@ function showMini(self) {
   if (self.mini.childElementCount > 0) {
     // Under the bar's bottom edge: the part has scrolled under the tabs.
     const under = (node) => Boolean(node) && node.getBoundingClientRect().bottom <= self.bar.getBoundingClientRect().bottom;
-    if (self.tab === "stats" || self.tab === "table") on = true;
+    // The Table tab has no score bar (owner, 2026-11-30).
+    if (self.tab === "stats") on = true;
     else if (self.tab === "summary" && self.head.childElementCount > 0) on = under(self.head);
     // Lineups has the teams on its pitch: the bar comes once the pitch has
     // gone under the tabs (owner, 2026-11-30).
@@ -726,16 +729,96 @@ function drawStandings(self, data) {
   const ids = new Set([data.match.home.team.id, data.match.away.team.id]);
   const has = (table) => table.rows.some((r) => ids.has(r.team.id));
   const tables = [...s.data.tables].sort((a, b) => Number(has(b)) - Number(has(a)));
+  // Only the views the data allows (an older copy has no home and away).
+  const rows = tables.flatMap((table) => table.rows);
+  const can = {
+    all: true,
+    home: rows.some((r) => r.home),
+    away: rows.some((r) => r.away),
+    form: rows.some((r) => Array.isArray(r.form) && r.form.length > 0),
+  };
+  if (!can[self.tableView]) self.tableView = "all";
+  const views = TABLE_VIEWS.filter((v) => can[v.key]);
   const out = [];
+  if (views.length > 1) out.push(drawTableViews(self, views));
+  const columns = self.tableView === "form" ? FORM_COLUMNS : STANDING_COLUMNS;
   for (const table of tables) {
     if (table.name) out.push(el("h2", "lvd-section-title", table.name));
-    out.push(drawStandingsTable(table, ids));
+    out.push(drawStandingsTable(tableView(table, self.tableView), ids, columns));
   }
   return out;
 }
 
+// All, Home, Away and Form above the table (owner, 2026-11-30).
+const TABLE_VIEWS = [
+  { key: "all", label: "live_table_all" },
+  { key: "home", label: "live_table_home" },
+  { key: "away", label: "live_table_away" },
+  { key: "form", label: "live_col_form" },
+];
+
+function drawTableViews(self, views) {
+  const bar = el("div", "lvd-seg lvd-views");
+  bar.setAttribute("role", "group");
+  bar.setAttribute("aria-label", t("live_table_tab"));
+  for (const view of views) {
+    const button = el("button", "lvd-seg-button", t(view.label));
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(view.key === self.tableView));
+    button.addEventListener("click", () => {
+      if (self.tableView === view.key) return;
+      self.tableView = view.key;
+      draw(self, self.store.state);
+      self.panel.querySelector('.lvd-views [aria-pressed="true"]')?.focus({ preventScroll: true });
+    });
+    bar.append(button);
+  }
+  return bar;
+}
+
+// One table as a view shows it. Home and away tables count their own points
+// (3 a win, 1 a draw) and are ordered by points, goal difference, goals
+// scored; the form table by the points of the last five games. Ties keep the
+// order of the full table.
+function tableView(table, view) {
+  if (view === "all") return table;
+  let rows;
+  if (view === "form") {
+    rows = table.rows.map((r) => {
+      const form = (r.form || []).slice(-5);
+      const won = form.filter((x) => x === "W").length;
+      const drawn = form.filter((x) => x === "D").length;
+      return { rank: r.rank, team: r.team, form, won, points: won * 3 + drawn };
+    });
+    rows.sort((a, b) => b.points - a.points || b.won - a.won || a.rank - b.rank);
+  } else {
+    rows = table.rows.map((r) => {
+      const g = r[view] || {};
+      const n = (v) => (Number.isFinite(v) ? v : 0);
+      const won = n(g.won);
+      const drawn = n(g.drawn);
+      const goalsFor = n(g.goalsFor);
+      const goalsAgainst = n(g.goalsAgainst);
+      return {
+        rank: r.rank, team: r.team, played: n(g.played), won, drawn, lost: n(g.lost),
+        goalsFor, goalsAgainst, goalDifference: goalsFor - goalsAgainst, points: won * 3 + drawn,
+      };
+    });
+    rows.sort((a, b) => b.points - a.points || b.goalDifference - a.goalDifference
+      || b.goalsFor - a.goalsFor || a.rank - b.rank);
+  }
+  return { ...table, rows: rows.map((r, i) => ({ ...r, rank: i + 1 })) };
+}
+
+// The form table: the last five results, then their points.
+const FORM_COLUMNS = [
+  { key: "form", label: "live_col_form", long: "live_col_form_long" },
+  { key: "points", label: "live_col_pts", long: "live_col_pts_long" },
+];
+
 // P, GD and PTS first, in view next to the names; the rest are reached by
-// scrolling (owner, 2026-11-29).
+// scrolling (owner, 2026-11-29). No form here: it has a view of its own
+// (owner, 2026-11-30).
 const STANDING_COLUMNS = [
   { key: "played", label: "live_col_played", long: "live_col_played_long" },
   { key: "goalDifference", label: "live_col_gd", long: "live_col_gd_long" },
@@ -747,9 +830,7 @@ const STANDING_COLUMNS = [
   { key: "goalsAgainst", label: "live_col_ga", long: "live_col_ga_long" },
 ];
 
-function drawStandingsTable(table, ids) {
-  const withForm = table.rows.some((r) => Array.isArray(r.form) && r.form.length > 0);
-  const columns = withForm ? [...STANDING_COLUMNS, { key: "form", label: "live_col_form", long: "live_col_form_long" }] : STANDING_COLUMNS;
+function drawStandingsTable(table, ids, columns) {
   const valueText = (r, key) => {
     const value = r[key];
     return key === "goalDifference" && value > 0 ? `+${value}` : String(value ?? "");
@@ -758,7 +839,7 @@ function drawStandingsTable(table, ids) {
   // What is drawn: the team column on the left; the numbers on the right in
   // one strip that moves sideways as a whole, its header strip with it
   // (owner, 2026-11-29). The page itself scrolls up and down as usual, and
-  // the header row stays pinned under the score bar.
+  // the header row stays pinned under the tabs.
   const card = el("div", "lvd-card lvd-st-card");
   const grid = el("div", "lvd-st-grid");
   grid.setAttribute("aria-hidden", "true");
