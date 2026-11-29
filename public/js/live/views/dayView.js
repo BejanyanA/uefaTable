@@ -143,7 +143,7 @@ function draw(self, state, change, parts) {
     }
   }
 
-  drawDayBar(self, state, bar);
+  drawDayBar(self, state, bar, parts);
   drawFilters(self, state, filters, parts);
   drawNote(state, note);
 
@@ -243,7 +243,7 @@ function visibleGroups(data, filter) {
     .filter((g) => g.matches.length > 0);
 }
 
-function drawDayBar(self, state, bar) {
+function drawDayBar(self, state, bar, parts) {
   const data = state.data;
   // Today's button reads "Today" and its date also while the Live button is
   // pressed (owner, 2026-11-30); it no longer turns into "Live". With Live
@@ -295,7 +295,16 @@ function drawDayBar(self, state, bar) {
     if (near) button.classList.add("is-near");
     button.setAttribute("aria-label", isToday ? `${t("live_today")}, ${parts.full}` : parts.full);
     button.append(el("span", "lv-day-name", isToday ? t("live_today") : parts.weekday), el("span", "lv-day-date", parts.dayMonth));
-    button.addEventListener("click", () => day !== data.date && pick(day));
+    button.addEventListener("click", () => {
+      if (day !== data.date) { pick(day); return; }
+      // Today, tapped while Live is pressed: all of today's matches
+      // (owner, 2026-11-30), as if Live were released.
+      if (self.filter === "live") {
+        self.filter = "all";
+        self.filterChosen = true;
+        draw(self, self.store.state, {}, parts);
+      }
+    });
     strip.append(button);
   });
 
