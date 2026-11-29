@@ -9,7 +9,7 @@ import { langMap, currentLang } from "../../modules/LanguageManager.js";
 import * as api from "../api.js";
 import {
   dateParts, daysInRange, isInPlay, kickoffTime, matchStatus, redCards,
-  scoreText, updatedAgo,
+  countryKey, scoreText, updatedAgo,
 } from "../format.js";
 import { activeTimeZone, TIMEZONE_EVENT } from "../settings.js";
 import { createDayStore } from "../store.js";
@@ -24,6 +24,12 @@ const FLASH_MS = 2200;
 const t = (key, vars) => {
   const text = (langMap[currentLang] && langMap[currentLang][key]) || langMap.en[key] || key;
   return vars ? text.replace(/\{(\w+)\}/g, (_, name) => (name in vars ? vars[name] : "")) : text;
+};
+
+// A country name in the visitor's language, or the API's name.
+const country = (name) => {
+  const key = countryKey(name);
+  return (langMap[currentLang] && langMap[currentLang][key]) || langMap.en[key] || name;
 };
 
 let view = null;
@@ -422,7 +428,7 @@ function drawGroup(self, group) {
 
   const names = el("span", "lv-group-names");
   names.append(el("span", "lv-group-name", competition.name));
-  const place = competition.country ? competition.country.name : (competition.featured ? "" : t("live_international"));
+  const place = competition.country ? country(competition.country.name) : (competition.featured ? "" : t("live_international"));
   if (place) names.append(el("span", "lv-group-country", place));
 
   // live / total, shown while closed. Screen readers get it in words.

@@ -11,6 +11,7 @@
 
 import { langMap, currentLang } from "../../modules/LanguageManager.js";
 import * as api from "../api.js";
+import { countryKey } from "../format.js";
 import { el, icon, logo } from "./dom.js";
 import { leaveSheet, removeSheet } from "./sheet.js";
 import { drawStandingsBlock } from "./table.js";
@@ -18,6 +19,12 @@ import { drawStandingsBlock } from "./table.js";
 const t = (key, vars) => {
   const text = (langMap[currentLang] && langMap[currentLang][key]) || langMap.en[key] || key;
   return vars ? text.replace(/\{(\w+)\}/g, (_, name) => (name in vars ? vars[name] : "")) : text;
+};
+
+// A country name in the visitor's language, or the API's name.
+const country = (name) => {
+  const key = countryKey(name);
+  return (langMap[currentLang] && langMap[currentLang][key]) || langMap.en[key] || name;
 };
 
 const ORDER_KEY = "lv-standings-order";
@@ -171,7 +178,7 @@ function drawRow(self, competition, list) {
   const text = el("span", "lvs-text");
   text.append(
     el("span", "lvs-name", competition.name),
-    el("span", "lvs-country", competition.country?.name || t("live_international")),
+    el("span", "lvs-country", competition.country ? country(competition.country.name) : t("live_international")),
   );
   const parts = [logo(competition.logo, 28, "lvs-logo"), text];
 

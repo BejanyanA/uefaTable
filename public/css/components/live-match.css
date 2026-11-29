@@ -1011,7 +1011,20 @@ body.live-match-open .liveDataPage {
    the zone's colour at the row's left edge (owner, 2026-11-30), explained by
    the legend under the table. Set from table.js (--zone). */
 .lvd-st-team-row.has-zone {
-  box-shadow: inset 3px 0 0 var(--zone);
+  position: relative;
+}
+
+/* Not the whole row: 10px free above and below, round ends (owner,
+   2026-11-30). */
+.lvd-st-team-row.has-zone::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.625rem;
+  bottom: 0.625rem;
+  width: 3px;
+  border-radius: 0 1.5px 1.5px 0;
+  background: var(--zone);
 }
 
 .lvd-zone-legend {

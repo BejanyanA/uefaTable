@@ -192,3 +192,10 @@ export function familyName(name) {
   if (parts.length < 2) return parts.join(" ");
   return parts.slice(1).join(" ");
 }
+
+// The text key for a country name from the API ("Spain" -> live_country_spain),
+// so a view can show it in the visitor's language. A country without a text
+// keeps the API's (English) name.
+export function countryKey(name) {
+  return `live_country_${String(name).toLowerCase().replace(/[^a-z]+/g, "_")}`;
+}
