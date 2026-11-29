@@ -926,6 +926,10 @@ function drawPlayer(p, which) {
 }
 
 // Small signs of what a player did: goals, a card, coming on or off.
+// An arrow drawn twice: a dark edge under it (shown on the pitch only, like
+// the cards' edge), then the arrow itself.
+const arrow = (paths) => `<g class="lvd-mark-edge">${paths}</g>${paths}`;
+
 function appendMarks(box, p, { withMinutes }) {
   // One ball, and a small count when there are more (owner, 2026-11-29).
   const goals = (count, className) => {
@@ -941,11 +945,11 @@ function appendMarks(box, p, { withMinutes }) {
   // The card fills more of its small circle (a tighter drawing area).
   if (p.card) box.append(icon(ICONS.card, `lvd-mark lvd-mark-card is-${p.card}`, { viewBox: "4 2 16 20" }));
   if (Number.isInteger(p.offAt)) {
-    box.append(icon(ICONS.down, "lvd-mark lvd-mark-off", { strokeWidth: 2.6 }));
+    box.append(icon(arrow(ICONS.down), "lvd-mark lvd-mark-off", { strokeWidth: 2.6 }));
     if (withMinutes) box.append(el("span", "lvd-mark-min", `${p.offAt}'`));
   }
   if (Number.isInteger(p.onAt)) {
-    box.append(icon(ICONS.up, "lvd-mark lvd-mark-on", { strokeWidth: 2.6 }));
+    box.append(icon(arrow(ICONS.up), "lvd-mark lvd-mark-on", { strokeWidth: 2.6 }));
     if (withMinutes) box.append(el("span", "lvd-mark-min", `${p.onAt}'`));
   }
 }

@@ -1002,6 +1002,18 @@
   stroke-width: 3.6;
 }
 
+/* A dark edge around the arrows, as around the cards (owner, 2026-11-29).
+   Elsewhere the arrows have none. */
+.lvd-mark-edge {
+  display: none;
+}
+
+.lvd-player-marks .lvd-mark-edge {
+  display: inline;
+  stroke: rgba(0, 0, 0, 0.6);
+  stroke-width: 6;
+}
+
 .lvd-player-marks .lvd-mark-card rect {
   stroke: rgba(0, 0, 0, 0.6);
   stroke-width: 1.4;
