@@ -38,6 +38,13 @@ const ICONS = {
 
 // The pitch markings, standing up (phones) and lying down (wide screens);
 // the styles show one of them.
+// The Info tab's pictures: a clock (kick-off), a stadium, a whistle (referee).
+const INFO_ICONS = {
+  kickoff: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  venue: '<ellipse cx="12" cy="14" rx="9" ry="4.5"/><ellipse cx="12" cy="14" rx="4.5" ry="1.8"/><path d="M3 14V9.5C3 7 7 5 12 5s9 2 9 4.5V14"/><path d="M7.5 6v3.5M16.5 6v3.5"/>',
+  referee: '<circle cx="8.5" cy="14" r="5"/><circle cx="8.5" cy="14" r="1.3"/><path d="M11.5 10L20.5 6.5V10.5L13 13"/>',
+};
+
 const PITCH_LINES = `<svg class="is-tall" viewBox="0 0 68 105" preserveAspectRatio="none" aria-hidden="true">
   <g fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".4">
     <rect x="2" y="2" width="64" height="101" rx="1"/>
@@ -475,15 +482,20 @@ function drawSummary(self, data) {
 function drawInfo(self, data) {
   const { match } = data;
   const info = el("dl", "lvd-card lvd-info");
-  const row = (label, value) => {
+  // Each row is a small picture and its value (owner, 2026-11-29); the word
+  // stays for screen readers and as a tooltip.
+  const row = (iconName, label, value) => {
     if (!value) return;
     const line = el("div", "lvd-info-row");
-    line.append(el("dt", null, label), el("dd", null, value));
+    const term = el("dt", "lvd-info-term");
+    term.title = label;
+    term.append(icon(INFO_ICONS[iconName], "lvd-info-icon", { strokeWidth: 1.7 }), el("span", "lv-sr", label));
+    line.append(term, el("dd", null, value));
     info.append(line);
   };
-  row(t("live_kickoff"), kickoffDateTime(match.kickoff, currentLang, self.tz));
-  if (data.venue) row(t("live_venue"), [data.venue.name, data.venue.city].filter(Boolean).join(", "));
-  row(t("live_referee"), data.referee);
+  row("kickoff", t("live_kickoff"), kickoffDateTime(match.kickoff, currentLang, self.tz));
+  if (data.venue) row("venue", t("live_venue"), [data.venue.name, data.venue.city].filter(Boolean).join(", "));
+  row("referee", t("live_referee"), data.referee);
   return [info];
 }
 
