@@ -940,9 +940,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Small signs at the photo's corners, just outside the round picture, never
-   over it (owner, 2026-11-29): goals top right, a card top left, coming on
-   or off bottom right. */
+/* Small signs on the photo's corners (owner, 2026-11-29): goals top right,
+   a card top left, coming on or off bottom right. */
 .lvd-player-marks {
   position: absolute;
   display: flex;
@@ -951,18 +950,18 @@
 }
 
 .lvd-player-marks--goals {
-  top: -0.5625rem;
-  right: -0.5625rem;
+  top: -0.125rem;
+  right: -0.25rem;
 }
 
 .lvd-player-marks--card {
-  top: -0.5625rem;
-  left: -0.5625rem;
+  top: -0.125rem;
+  left: -0.25rem;
 }
 
 .lvd-player-marks--subs {
-  right: -0.5625rem;
-  bottom: -0.3125rem;
+  right: -0.25rem;
+  bottom: -0.125rem;
 }
 
 /* Two goals or more: one ball with the count on it, in a small red badge
@@ -990,36 +989,22 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* The signs on the pitch sit on a small black circle (owner, 2026-11-29:
-   round on purpose); the ball has no circle, only its shadow (below). */
+/* The signs on the pitch have no circle behind them (owner, 2026-11-29):
+   bold strokes and a dark edge keep them readable on any photo. */
 .lvd-player-marks .lvd-mark {
   width: 0.875rem;
   height: 0.875rem;
-  padding: 1px;
-  border-radius: 50%;
-  background: #000;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
 }
 
-/* The away team's players are dark discs: their signs sit on a white
-   circle instead, so they stand out (owner, 2026-11-29). */
-.lvd-player--away .lvd-player-marks .lvd-mark {
-  background: #fff;
+.lvd-player-marks .lvd-mark-off,
+.lvd-player-marks .lvd-mark-on {
+  stroke-width: 3.6;
 }
 
-/* On white, a card gets a light dark edge, and a yellow one a deeper,
-   fuller yellow, so it reads as yellow at once (owner, 2026-11-29). */
-.lvd-player--away .lvd-player-marks .lvd-mark-card rect {
-  stroke: rgba(0, 0, 0, 0.35);
-  stroke-width: 1.2;
-}
-
-.lvd-player--away .lvd-player-marks .lvd-mark-card.is-yellow {
-  color: #ffc400;
-}
-
-.lvd-player-marks svg.lv-ball.lvd-mark {
-  padding: 0;
-  background: none;
+.lvd-player-marks .lvd-mark-card rect {
+  stroke: rgba(0, 0, 0, 0.6);
+  stroke-width: 1.4;
 }
 
 .lvd-mark-goal {
