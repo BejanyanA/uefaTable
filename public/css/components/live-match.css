@@ -988,6 +988,11 @@
   stroke-linejoin: round;
 }
 
+/* The injury cross has a white line instead (owner, 2026-11-29). */
+.lvd-face-sign .lvd-missing-cross path {
+  stroke: #fff;
+}
+
 .lvd-player {
   position: absolute;
   left: var(--x);
