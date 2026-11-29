@@ -1402,9 +1402,11 @@ function fitPitchNames(root) {
     const room = Math.max(0, right - left);
     // Its share, not the player's box, is what limits it.
     label.style.maxWidth = `${Math.floor(room)}px`;
+    // Only forms shorter than the one shown: "Koopmeiners" must not become
+    // "T. Koopmeiners".
     for (const next of [label.dataset.short, label.dataset.shorter]) {
-      if (textWidth(label) <= room || !next || next === nameNode.textContent) continue;
-      nameNode.textContent = next;
+      if (textWidth(label) <= room) break;
+      if (next && next.length < nameNode.textContent.length) nameNode.textContent = next;
     }
     // Centred under the photo; moved inward if it sticks out of its share.
     const rect = label.getBoundingClientRect();
