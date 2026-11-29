@@ -1313,6 +1313,11 @@ body.live-match-open .liveDataPage {
   top: calc(var(--y) - 0.5%);
 }
 
+/* And the home goalkeeper a little higher (owner, 2026-11-30). */
+.lvd-player--home.is-keeper {
+  top: calc(var(--y) - 1.5%);
+}
+
 .lvd-player-disc {
   position: relative;
   display: grid;
@@ -1351,7 +1356,8 @@ body.live-match-open .liveDataPage {
   max-width: 100%;
   overflow: hidden;
   color: #fff;
-  font-size: 0.6875rem;
+  /* 10px (owner, 2026-11-30: a bit smaller). */
+  font-size: 0.625rem;
   font-weight: 600;
   line-height: 1.2;
   text-align: center;
@@ -1363,7 +1369,7 @@ body.live-match-open .liveDataPage {
 /* The shirt number before the name (owner, 2026-11-29). */
 /* A name in a crowded row (five across): a size smaller before it is cut. */
 .lvd-player-name.is-tight {
-  font-size: 0.625rem;
+  font-size: 0.5625rem;
 }
 
 .lvd-player-num {
@@ -1875,7 +1881,8 @@ body.live-match-open .liveDataPage {
   }
 
   .lvd-player,
-  .lvd-player--away.is-keeper {
+  .lvd-player--away.is-keeper,
+  .lvd-player--home.is-keeper {
     left: var(--y);
     top: var(--x);
   }
