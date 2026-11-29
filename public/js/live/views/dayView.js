@@ -243,7 +243,7 @@ function visibleGroups(data, filter) {
     .filter((g) => g.matches.length > 0);
 }
 
-function drawDayBar(self, state, bar, parts) {
+function drawDayBar(self, state, bar, viewParts) {
   const data = state.data;
   // Today's button reads "Today" and its date also while the Live button is
   // pressed (owner, 2026-11-30); it no longer turns into "Live". With Live
@@ -302,7 +302,7 @@ function drawDayBar(self, state, bar, parts) {
       if (self.filter === "live") {
         self.filter = "all";
         self.filterChosen = true;
-        draw(self, self.store.state, {}, parts);
+        draw(self, self.store.state, {}, viewParts);
       }
     });
     strip.append(button);
