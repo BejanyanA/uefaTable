@@ -148,7 +148,10 @@ function createView(container, id, preview) {
     queued = true;
     requestAnimationFrame(() => { queued = false; showMini(self); });
   };
-  const onResize = onScroll;
+  const onResize = () => {
+    onScroll();
+    if (self.tab === "table") alignStandingsHeads(self.panel);
+  };
   document.addEventListener("scroll", onScroll, { passive: true, capture: true });
   window.addEventListener("resize", onResize);
   const onVisibility = () => self.store.setVisible(document.visibilityState === "visible");
@@ -342,6 +345,7 @@ function draw(self, state) {
     self.panel.replaceChildren(...panel);
     fitNames(self.panel);
     fitPitchNames(self.panel);
+    alignStandingsHeads(self.panel);
     if (self.slide) {
       self.panel.classList.remove("is-from-right", "is-from-left");
       void self.panel.offsetWidth; // restart the slide
@@ -692,6 +696,15 @@ function drawStandingsTable(table, ids) {
   if (withForm) headRow.append(th(t("live_col_form"), t("live_col_form_long"), "lvd-st-form"));
   const head = el("thead");
   head.append(headRow);
+  // The header row is its own table, pinned under the score bar while the
+  // page scrolls (owner, 2026-11-29); it follows the numbers sideways, and
+  // alignStandingsHeads gives its columns the body's widths.
+  const headWrap = el("div", "lvd-st-headwrap");
+  headWrap.setAttribute("aria-hidden", "true");
+  const headGrid = el("table", "lvd-st lvd-st-head");
+  headGrid.append(head);
+  headWrap.append(headGrid);
+  followScroll(scroll, headWrap);
 
   const body = el("tbody");
   for (const r of table.rows) {
@@ -720,12 +733,76 @@ function drawStandingsTable(table, ids) {
     }
     body.append(row);
   }
-  grid.append(head, body);
+  // Screen readers read the body table with its own (hidden) header row.
+  const srHead = head.cloneNode(true);
+  srHead.className = "lv-sr-head";
+  grid.append(srHead, body);
   scroll.append(grid);
-  card.append(scroll);
+  card.append(headWrap, scroll);
   return card;
 }
 
+// The page scrolls up and down, the numbers only sideways, so a swipe moves
+// one way at a time (owner, 2026-11-29). The pinned header follows the
+// numbers on every frame while they move: scroll events alone arrive late
+// on phones, and the header fell behind.
+function followScroll(scroll, headWrap) {
+  let frame = 0;
+  let still = 0;
+  const step = () => {
+    const x = scroll.scrollLeft;
+    if (headWrap.scrollLeft !== x) {
+      headWrap.scrollLeft = x;
+      still = 0;
+    } else {
+      still += 1;
+    }
+    frame = still < 30 ? requestAnimationFrame(step) : 0;
+  };
+  const start = () => {
+    headWrap.scrollLeft = scroll.scrollLeft;
+    still = 0;
+    if (!frame) frame = requestAnimationFrame(step);
+  };
+  for (const type of ["scroll", "touchstart", "touchmove", "touchend"]) {
+    scroll.addEventListener(type, start, { passive: true });
+  }
+}
+
+// Give each pinned header cell the width of its column below (the wider of
+// the two), so the header and the rows line up.
+function alignStandingsHeads(root) {
+  for (const card of root.querySelectorAll(".lvd-st-card")) {
+    const headTable = card.querySelector(".lvd-st-head");
+    const bodyTable = card.querySelector(".lvd-st-scroll .lvd-st");
+    const firstRow = bodyTable?.tBodies[0]?.rows[0];
+    const heads = headTable?.rows[0]?.cells;
+    if (!firstRow || !heads) continue;
+    // Measure both as they lay out on their own...
+    for (const table of [headTable, bodyTable]) {
+      table.querySelector("colgroup")?.remove();
+      table.style.tableLayout = "auto";
+      table.style.width = "";
+    }
+    const widths = [...firstRow.cells].map((cell, i) => Math.ceil(Math.max(cell.getBoundingClientRect().width, heads[i]?.getBoundingClientRect().width || 0)));
+    const total = widths.reduce((a, b) => a + b, 0);
+    // Room to spare (wide screens): the team column takes it.
+    const spare = total < card.clientWidth;
+    // ...then give both the same fixed columns, the wider of the two.
+    for (const table of [headTable, bodyTable]) {
+      const cols = el("colgroup");
+      widths.forEach((w, i) => {
+        const col = el("col");
+        if (!(spare && i === 0)) col.style.width = `${w}px`;
+        cols.append(col);
+      });
+      table.prepend(cols);
+      table.style.tableLayout = "fixed";
+      table.style.width = `${Math.max(total, card.clientWidth)}px`;
+    }
+    card.querySelector(".lvd-st-headwrap").scrollLeft = card.querySelector(".lvd-st-scroll").scrollLeft;
+  }
+}
 
 // ---- Info: when and where, as iOS lists it: a label and its value per row
 

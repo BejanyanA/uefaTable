@@ -840,18 +840,55 @@
 
 /* ---------------------------------------------------------------- table tab */
 
-/* The competition's whole table, in one scroll area of its own (owner,
-   2026-11-29): the header row stays at its top and the team column at its
-   left, and both move with the numbers exactly, because they are in the
-   same scroller. It is at most as tall as the room under the score bar. */
+/* The competition's whole table. The team column stays put while the
+   numbers scroll sideways (as the Custom Leagues tables do on phones). */
+/* clip, not hidden: the pinned header inside must stay sticky. */
 .lvd-st-card {
+  overflow: clip;
+}
+
+/* The header row, pinned right under the score bar while the page scrolls. */
+.lvd-st-headwrap {
+  position: sticky;
+  top: calc(var(--lv-sticky-top, 0px) + var(--lv-bar-h) + var(--lvd-mini-h) - var(--lvd-mini-lift));
+  z-index: 2;
   overflow: hidden;
+  border-bottom: 0.5px solid var(--lv-line);
+  background: var(--lv-row-bg);
+  border-radius: var(--lv-radius) var(--lv-radius) 0 0;
+}
+
+.lvd-st-head {
+  table-layout: fixed;
+}
+
+.lvd-st-head th {
+  box-sizing: border-box;
+}
+
+.lvd-st-scroll .lvd-st td {
+  box-sizing: border-box;
+}
+
+/* The body's own copy of the header row is for screen readers only. */
+.lv-sr-head {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* The first body row has no line above it: the header's edge is enough. */
+.lvd-st tbody tr:first-child td {
+  border-top: 0;
 }
 
 .lvd-st-scroll {
-  max-height: calc(100dvh - (var(--lv-sticky-top, 0px) + var(--lv-bar-h) + var(--lvd-mini-h) - var(--lvd-mini-lift)) - 1rem);
-  overflow: auto;
-  /* No rubber band sideways: at either end the table stays put. */
+  overflow-x: auto;
+  /* No rubber band sideways: at either end the numbers stay put, and the
+     pinned header with them (owner, 2026-11-29). */
   overscroll-behavior-x: none;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
@@ -870,14 +907,8 @@
   white-space: nowrap;
 }
 
-/* The header row stays at the top of the scroll area. */
 .lvd-st th {
-  position: sticky;
-  top: 0;
-  z-index: 2;
   padding: 0.625rem 0.5rem 0.5rem;
-  border-bottom: 0.5px solid var(--lv-line);
-  background: var(--lv-row-bg);
   color: var(--lv-text-2);
   font-size: 0.75rem;
   font-weight: 600;
@@ -888,11 +919,6 @@
   padding: 0.625rem 0.5rem;
   border-top: 0.5px solid var(--lv-line);
   text-align: center;
-}
-
-/* The first row has no line above it: the header's edge is enough. */
-.lvd-st tbody tr:first-child td {
-  border-top: 0;
 }
 
 /* The team column: place, crest and the whole name, fixed at the left edge
@@ -906,10 +932,6 @@
   background: var(--lv-row-bg);
   text-align: left;
   box-shadow: 0.5px 0 0 var(--lv-line);
-}
-
-.lvd-st th.lvd-st-team {
-  z-index: 3;
 }
 
 .lvd-st-team-inner {
@@ -1810,6 +1832,9 @@
     display: none;
   }
 
+  .lvd-st-headwrap {
+    top: var(--lv-sticky-top, 0px);
+  }
 
   .lvd[data-tab="lineups"] .lvd-body,
   .lvd[data-tab="stats"] .lvd-body,
