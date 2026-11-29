@@ -1382,23 +1382,36 @@ function fitPitchNames(root) {
     range.selectNodeContents(label);
     return range.getBoundingClientRect().width;
   };
+  // First every name back to its full form, and how much room it would
+  // take where it stands (moved inward at the grass's edge).
   for (const p of players) {
     const label = p.label;
-    const nameNode = label && label.querySelector(".lvd-player-text");
-    if (!nameNode) continue;
+    p.nameNode = label && label.querySelector(".lvd-player-text");
+    if (!p.nameNode) continue;
     // Start again from the full name (the pitch may have been resized).
-    nameNode.textContent = label.dataset.full || nameNode.textContent;
+    p.nameNode.textContent = label.dataset.full || p.nameNode.textContent;
     label.style.transform = "";
     label.style.maxWidth = "";
     label.classList.remove("is-tight");
+    const width = textWidth(label);
+    p.from = Math.max(sideLeft, Math.min(p.x - width / 2, sideRight - width));
+    p.to = p.from + width;
+  }
+  for (const p of players) {
+    const label = p.label;
+    const nameNode = p.nameNode;
+    if (!nameNode) continue;
     let left = sideLeft;
     let right = sideRight;
     for (const q of players) {
-      // Neighbours: the players whose names sit at the same height.
-      if (q === p || Math.abs(q.y - p.y) > 16) continue;
+      // Neighbours: the players whose names sit at the same height. Each
+      // name may go halfway to its neighbour, or further when the
+      // neighbour's own name (a short one) leaves room (owner, 2026-11-30:
+      // a row of five should show its names in full).
+      if (q === p || !q.nameNode || Math.abs(q.y - p.y) > 16) continue;
       const half = (p.x + q.x) / 2;
-      if (q.x < p.x) left = Math.max(left, half + NAME_GAP / 2);
-      else right = Math.min(right, half - NAME_GAP / 2);
+      if (q.x < p.x) left = Math.max(left, Math.min(half + NAME_GAP / 2, q.to + NAME_GAP));
+      else right = Math.min(right, Math.max(half - NAME_GAP / 2, q.from - NAME_GAP));
     }
     const room = Math.max(0, right - left);
     // Its share, not the player's box, is what limits it.
