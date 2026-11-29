@@ -203,17 +203,26 @@ function leave(root) {
     back();
     return;
   }
-  // Out of the page, pinned to the screen as it looks now: as tall as the
-  // screen and scrolled inside to where the visitor was, so the tab row stays
-  // pinned and the list can come back under it at its own position.
+  // Out of the page, pinned to the screen exactly as it looks now: as tall
+  // as what shows of it and scrolled inside to where the visitor was, with
+  // the tab row frozen where it was pinned. The list then comes back under
+  // it at its own position.
+  const bar = root.querySelector(".lvd-bar");
+  const body = root.querySelector(".lvd-body");
   const rect = root.getBoundingClientRect();
+  const barTop = bar.getBoundingClientRect().top;
+  const bodyTop = body.getBoundingClientRect().top;
   const top = Math.max(0, rect.top);
+  // Pinned rows inside (the Table tab's header) keep today's offset when the
+  // Live bar comes back over the list.
+  const stickyTop = getComputedStyle(root).getPropertyValue("--lv-sticky-top").trim();
+  if (stickyTop) root.style.setProperty("--lv-sticky-top", stickyTop);
   Object.assign(root.style, {
     position: "fixed",
     top: `${top}px`,
     left: `${rect.left}px`,
     width: `${rect.width}px`,
-    height: `${Math.max(0, window.innerHeight - top)}px`,
+    height: `${Math.max(0, Math.min(window.innerHeight, rect.bottom) - top)}px`,
     margin: "0",
     boxSizing: "border-box",
     overflow: "hidden",
@@ -222,7 +231,10 @@ function leave(root) {
   const now = root.getBoundingClientRect();
   if (Math.abs(now.top - top) > 0.5) root.style.top = `${2 * top - now.top}px`;
   if (Math.abs(now.left - rect.left) > 0.5) root.style.left = `${2 * rect.left - now.left}px`;
-  root.scrollTop = Math.max(0, -rect.top);
+  bar.style.position = "relative";
+  bar.style.top = "0px";
+  root.scrollTop = Math.max(0, body.getBoundingClientRect().top - bodyTop);
+  bar.style.transform = `translateY(${barTop - bar.getBoundingClientRect().top}px)`;
   root.querySelector("#lvd-panel")?.removeAttribute("id");
   root.classList.add("is-leaving");
   back();
