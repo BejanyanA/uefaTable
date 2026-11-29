@@ -52,19 +52,20 @@ const INFO_ICONS = {
   referee: '<circle cx="8.5" cy="14" r="5"/><circle cx="8.5" cy="14" r="1.3"/><path d="M11.5 10L20.5 6.5V10.5L13 13"/>',
 };
 
+// No outer lines (owner, 2026-11-30): the grass's own edges are the goal
+// and side lines; the halfway line crosses it all, and the boxes open onto
+// the edge.
 const PITCH_LINES = `<svg class="is-tall" viewBox="0 0 68 105" preserveAspectRatio="none" aria-hidden="true">
   <g fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".4">
-    <rect x="2" y="2" width="64" height="101" rx="1"/>
-    <path d="M2 52.5h64"/><circle cx="34" cy="52.5" r="9.15"/>
-    <rect x="13.85" y="2" width="40.3" height="16.5"/><rect x="24.85" y="2" width="18.3" height="5.5"/>
-    <rect x="13.85" y="86.5" width="40.3" height="16.5"/><rect x="24.85" y="97.5" width="18.3" height="5.5"/>
+    <path d="M0 52.5h68"/><circle cx="34" cy="52.5" r="9.15"/>
+    <path d="M13.85 0v16.5h40.3V0M24.85 0v5.5h18.3V0"/>
+    <path d="M13.85 105v-16.5h40.3V105M24.85 105v-5.5h18.3V105"/>
   </g>
 </svg><svg class="is-wide" viewBox="0 0 105 68" preserveAspectRatio="none" aria-hidden="true">
   <g fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".4">
-    <rect x="2" y="2" width="101" height="64" rx="1"/>
-    <path d="M52.5 2v64"/><circle cx="52.5" cy="34" r="9.15"/>
-    <rect x="2" y="13.85" width="16.5" height="40.3"/><rect x="2" y="24.85" width="5.5" height="18.3"/>
-    <rect x="86.5" y="13.85" width="16.5" height="40.3"/><rect x="97.5" y="24.85" width="5.5" height="18.3"/>
+    <path d="M52.5 0v68"/><circle cx="52.5" cy="34" r="9.15"/>
+    <path d="M0 13.85h16.5v40.3H0M0 24.85h5.5v18.3H0"/>
+    <path d="M105 13.85h-16.5v40.3H105M105 24.85h-5.5v18.3H105"/>
   </g>
 </svg>`;
 
@@ -1367,8 +1368,8 @@ function fitPitchNames(root) {
   if (!pitch) return;
   const box = pitch.getBoundingClientRect();
   if (box.width === 0) return;
-  // A name may reach the edge of the grass (past the side line) in a
-  // crowded row, rather than be cut.
+  // A name may reach the edge of the grass in a crowded row, rather than be
+  // cut.
   const sideLeft = box.left + 3;
   const sideRight = box.right - 3;
   const players = [...pitch.querySelectorAll(".lvd-player")].map((node) => {

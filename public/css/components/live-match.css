@@ -1931,6 +1931,16 @@ body.live-match-open .liveDataPage {
 
 /* Phones (768px and less) follow iOS: segment heights and text sizes. */
 @media (max-width: 768px) {
+  /* The pitch from one side of the screen to the other (owner,
+     2026-11-30), out of its card's and the page's side space. Square
+     edges, as anything that runs edge to edge on iOS. */
+  .lvd-pitch {
+    width: 100vw;
+    max-width: none;
+    margin-inline: calc(50% - 50vw);
+    border-radius: 0;
+  }
+
   .lvd .lvd-seg-button {
     height: 32px;
     font-size: 0.8125rem;
