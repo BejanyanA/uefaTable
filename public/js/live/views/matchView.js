@@ -26,7 +26,10 @@ const TABS = [
   { key: "summary", label: "live_summary" },
   { key: "lineups", label: "live_lineups" },
   { key: "stats", label: "live_statistics" },
+  { key: "table", label: "live_table_tab" },
 ];
+// The whole table is asked for again after this long (the API's own pace).
+const STANDINGS_REFRESH_MS = 30 * 60 * 1000;
 const FLASH_MS = 2200;
 
 // Fixed drawings (no outside data).
@@ -115,6 +118,9 @@ function createView(container, id, preview) {
     tz: activeTimeZone(),
     drawn: { head: "", panel: "", mini: "" },
     lastScore: null,
+    // The competition's whole table, for the Table tab; asked for when that
+    // tab is first opened.
+    standings: { status: "idle", data: null, at: 0 },
     store: null,
     destroy() {},
   };
@@ -317,7 +323,9 @@ function draw(self, state) {
     summary: () => [data.match, data.halfTime, data.table],
     lineups: () => [data.lineups, data.match.phase, data.missing, substitutionsOf(data.match)],
     stats: () => [data.statistics, data.match.phase],
+    table: () => [self.standings.status, self.standings.data, data.match.home.team.id, data.match.away.team.id],
   };
+  if (self.tab === "table") ensureStandings(self, data);
   const panelKey = JSON.stringify([currentLang, self.tz, self.tab, shown[self.tab]()]);
   if (panelKey !== self.drawn.panel) {
     self.drawn.panel = panelKey;
@@ -326,6 +334,7 @@ function draw(self, state) {
       summary: () => drawSummary(self, data),
       lineups: () => drawLineups(data),
       stats: () => drawStats(data),
+      table: () => drawStandings(self, data),
     };
     const panel = draws[self.tab]();
     self.panel.replaceChildren(...panel);
@@ -400,7 +409,7 @@ function drawMini(self, match) {
 function showMini(self) {
   let on = false;
   if (self.mini.childElementCount > 0) {
-    if (self.tab === "lineups" || self.tab === "stats") on = true;
+    if (self.tab === "lineups" || self.tab === "stats" || self.tab === "table") on = true;
     else if (self.tab === "summary" && self.head.childElementCount > 0) {
       on = self.head.getBoundingClientRect().bottom <= self.bar.getBoundingClientRect().bottom;
     }
@@ -606,6 +615,111 @@ function drawTable(data) {
   }
   grid.append(head, body);
   return [title, grid];
+}
+
+// ---- Table: the competition's whole table (owner, 2026-11-29)
+//
+// The team column stays in place while the numbers scroll sideways, as the
+// Custom Leagues tables do on phones. The two teams of this match are
+// highlighted; in a group stage their group comes first.
+
+function ensureStandings(self, data) {
+  const s = self.standings;
+  const key = data.match.competition;
+  if (!key || s.fetching) return;
+  const old = s.status === "ready" && Date.now() - s.at > STANDINGS_REFRESH_MS;
+  if (s.status !== "idle" && !old) return;
+  if (s.status === "idle") s.status = "loading";
+  s.fetching = true;
+  api.fetchStandings(key, data.season ?? null).then((result) => {
+    if (result.ok) self.standings = { status: "ready", data: result.data, at: Date.now() };
+    else if (result.error === "not_found") self.standings = { status: "none", data: null, at: Date.now() };
+    else if (!self.standings.data) self.standings = { status: "error", data: null, at: Date.now() };
+    if (self.tab === "table") draw(self, self.store.state);
+  });
+}
+
+function drawStandings(self, data) {
+  const s = self.standings;
+  if (s.status === "idle" || s.status === "loading") return [skeletonRows()];
+  if (s.status === "none") return [message(t("live_no_table"))];
+  if (s.status === "error") {
+    return [message(t("live_error"), t("live_retry"), () => {
+      self.standings = { status: "idle", data: null, at: 0 };
+      draw(self, self.store.state);
+    })];
+  }
+  const ids = new Set([data.match.home.team.id, data.match.away.team.id]);
+  const has = (table) => table.rows.some((r) => ids.has(r.team.id));
+  const tables = [...s.data.tables].sort((a, b) => Number(has(b)) - Number(has(a)));
+  const out = [];
+  for (const table of tables) {
+    if (table.name) out.push(el("h2", "lvd-section-title", table.name));
+    out.push(drawStandingsTable(table, ids));
+  }
+  return out;
+}
+
+const STANDING_COLUMNS = [
+  { key: "played", label: "live_col_played", long: "live_col_played_long" },
+  { key: "won", label: "live_col_won", long: "live_col_won_long" },
+  { key: "drawn", label: "live_col_drawn", long: "live_col_drawn_long" },
+  { key: "lost", label: "live_col_lost", long: "live_col_lost_long" },
+  { key: "goalsFor", label: "live_col_gf", long: "live_col_gf_long" },
+  { key: "goalsAgainst", label: "live_col_ga", long: "live_col_ga_long" },
+  { key: "goalDifference", label: "live_col_gd", long: "live_col_gd_long" },
+  { key: "points", label: "live_col_pts", long: "live_col_pts_long" },
+];
+
+function drawStandingsTable(table, ids) {
+  const card = el("div", "lvd-card lvd-st-card");
+  const scroll = el("div", "lvd-st-scroll");
+  const grid = el("table", "lvd-st");
+  const th = (text, long, className) => {
+    const cell = el("th", className, text);
+    cell.scope = "col";
+    if (long) { cell.title = long; cell.setAttribute("aria-label", long); }
+    return cell;
+  };
+  const headRow = el("tr");
+  headRow.append(th(t("live_col_team"), null, "lvd-st-team"));
+  for (const c of STANDING_COLUMNS) headRow.append(th(t(c.label), t(c.long), `lvd-st-num${c.key === "points" ? " lvd-st-pts" : ""}`));
+  const withForm = table.rows.some((r) => Array.isArray(r.form) && r.form.length > 0);
+  if (withForm) headRow.append(th(t("live_col_form"), t("live_col_form_long"), "lvd-st-form"));
+  const head = el("thead");
+  head.append(headRow);
+
+  const body = el("tbody");
+  for (const r of table.rows) {
+    const row = el("tr", ids.has(r.team.id) ? "is-match" : null);
+    const team = el("td", "lvd-st-team");
+    const inner = el("span", "lvd-st-team-inner");
+    inner.append(el("span", "lvd-st-rank", String(r.rank)), logo(r.team.logo, 20, "lvd-table-crest"), el("span", "lvd-st-name", r.team.name));
+    team.append(inner);
+    row.append(team);
+    for (const c of STANDING_COLUMNS) {
+      const value = r[c.key];
+      const text = c.key === "goalDifference" && value > 0 ? `+${value}` : String(value ?? "");
+      row.append(el("td", `lvd-st-num${c.key === "points" ? " lvd-st-pts" : ""}`, text));
+    }
+    if (withForm) {
+      const form = el("td", "lvd-st-form");
+      const marks = el("span", "lvd-st-form-marks");
+      // The latest five, oldest first, as the provider gives them.
+      for (const result of (r.form || []).slice(-5)) {
+        const mark = el("span", `lvd-st-result is-${result.toLowerCase()}`, t(`live_form_${result}`));
+        mark.title = t(`live_form_${result}_long`);
+        marks.append(mark);
+      }
+      form.append(marks);
+      row.append(form);
+    }
+    body.append(row);
+  }
+  grid.append(head, body);
+  scroll.append(grid);
+  card.append(scroll);
+  return card;
 }
 
 // ---- Info: when and where, as iOS lists it: a label and its value per row

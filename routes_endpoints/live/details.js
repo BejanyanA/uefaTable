@@ -155,6 +155,8 @@ export function detailsAnswer({ match, competition, details }, fresher = null, s
     lineups,
     statistics: details.statistics,
     table: tableFor(standings, current),
+    // The season of the competition's table (GET /competitions/{key}/standings).
+    season: Number.isInteger(details.season) ? details.season : null,
     missing: missingFor(missing, current),
   };
 }

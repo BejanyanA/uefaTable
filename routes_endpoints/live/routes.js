@@ -12,7 +12,7 @@
 
 import { jsonResponse } from "../../utils/helper.js";
 import { isValidDate, isValidTimeZone } from "./day.js";
-import { LiveError, getCompetitions, getDay, getLive, getMatch } from "./service.js";
+import { LiveError, getCompetitionStandings, getCompetitions, getDay, getLive, getMatch } from "./service.js";
 
 const PREFIX = "/live/v1";
 
@@ -57,6 +57,16 @@ export async function handleLive(request, env, ctx) {
     // One match: /matches/{id}. Ids are opaque, but always short plain text.
     const one = /^\/matches\/([A-Za-z0-9_-]{1,40})$/.exec(path);
     if (one) return ok(await getMatch(env, ctx, { id: one[1], now }));
+
+    // A competition's whole table: /competitions/{key}/standings?season=2026.
+    const table = /^\/competitions\/([A-Za-z0-9_-]{1,40})\/standings$/.exec(path);
+    if (table) {
+      const raw = url.searchParams.get("season");
+      const season = raw === null ? null : Number(raw);
+      const thisYear = new Date(now).getUTCFullYear();
+      if (raw !== null && (!/^\d{4}$/.test(raw) || season < 2000 || season > thisYear + 1)) return fail("bad_request", 400);
+      return ok(await getCompetitionStandings(env, ctx, { key: table[1], season, now }));
+    }
 
     return fail("not_found", 404);
   } catch (err) {

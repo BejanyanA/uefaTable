@@ -11,7 +11,7 @@ document alone.
 | `GET /live/v1/competitions` | Built, on dev |
 | `GET /live/v1/matches` (the day view) | Built, on dev |
 | `GET /live/v1/matches/live` | Built, on dev |
-| `GET /live/v1/competitions/{key}/standings` | Designed below, not built |
+| `GET /live/v1/competitions/{key}/standings` | Built, on dev |
 | `GET /live/v1/competitions/{key}/matches` | Sketch |
 | `GET /live/v1/matches/{id}` (match details) | Built, on dev |
 
@@ -358,6 +358,8 @@ Only matches that appeared in a list can be opened; any other id answers
   `shots_inside_box`, `shots_outside_box`, `corners`, `offsides`, `fouls`,
   `free_kicks`, `saves`, `passes`, `passes_accurate`, `pass_accuracy`,
   `yellow_cards`, `red_cards`. A client skips a key it does not know.
+- `season` (optional, may be `null`): the season of the competition's table,
+  for `GET /live/v1/competitions/{key}/standings`.
 - `table` (optional, may be `null`): the two teams' rows of their
   competition's table, in table order (`rank` is the place shown). `name` is
   the group's name in a group stage, `null` for a single table. `null` when
@@ -380,10 +382,15 @@ Only matches that appeared in a list can be opened; any other id answers
   120 in the hour and a half before kick-off (line-ups), 1800 further ahead,
   `null` once it is over.
 
-### `GET /live/v1/competitions/{key}/standings` (not built)
+### `GET /live/v1/competitions/{key}/standings`
 
-Query: `season` (optional). Without it, the current season. A season is named
-by the year it starts in (`2026` for 2026/27).
+Query: `season` (optional). Without it, the current season (one that starts
+in summer). A season is named by the year it starts in (`2026` for 2026/27).
+Match details carry `season`; a client showing a match's table passes it.
+
+A featured competition can be asked for at any time. Any other answers
+`not_found` until one of its matches has been opened (its table is stored
+then). A competition without a table also answers `not_found`.
 
 ```json
 {
@@ -418,7 +425,10 @@ by the year it starts in (`2026` for 2026/27).
 - `rows` come in display order. Use `rank` for the number shown.
 - `form` (optional): latest results, oldest first, each `W`, `D` or `L`.
 - `zone` (optional, may be `null`): a key into `zones`, for the coloured
-  marker and the legend.
+  marker and the legend. Not sent yet.
+- `competition`: `null` for a competition we do not feature (the client
+  already has it from the match).
+- `meta.refreshAfterSeconds`: 1800.
 
 ### Still a sketch
 
@@ -429,6 +439,8 @@ by the year it starts in (`2026` for 2026/27).
 
 ## Change log
 
+- 2026-11-29: `GET /live/v1/competitions/{key}/standings` built on dev;
+  match details gained `season`.
 - 2026-11-29: line-up players and missing players gained `photo`, line-ups
   `coachPhoto`.
 - 2026-11-29: match details gained `missing`, the players who miss the

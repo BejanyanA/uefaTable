@@ -142,7 +142,8 @@
 
 /* Lineups and Statistics start below it. */
 .lvd[data-tab="lineups"] .lvd-body,
-.lvd[data-tab="stats"] .lvd-body {
+.lvd[data-tab="stats"] .lvd-body,
+.lvd[data-tab="table"] .lvd-body {
   padding-top: calc(var(--lvd-mini-h) - var(--lvd-mini-lift));
 }
 
@@ -835,6 +836,139 @@
 
 .lvd-table th.lvd-table-pts {
   font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- table tab */
+
+/* The competition's whole table. The team column stays put while the
+   numbers scroll sideways (as the Custom Leagues tables do on phones). */
+.lvd-st-card {
+  overflow: hidden;
+}
+
+.lvd-st-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lvd-st-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.lvd-st {
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lvd-st th {
+  padding: 0.625rem 0.5rem 0.5rem;
+  color: var(--lv-text-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.lvd-st td {
+  padding: 0.625rem 0.5rem;
+  border-top: 0.5px solid var(--lv-line);
+  text-align: center;
+}
+
+/* The team column: place, crest and name, fixed at the left edge. */
+.lvd-st .lvd-st-team {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  min-width: 10.5rem;
+  max-width: 10.5rem;
+  padding-left: 0.75rem;
+  background: var(--lv-row-bg);
+  text-align: left;
+  box-shadow: 0.5px 0 0 var(--lv-line);
+}
+
+.lvd-st-team-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.lvd-st-rank {
+  flex: none;
+  min-width: 1.25rem;
+  color: var(--lv-text-2);
+}
+
+.lvd-st-name {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.lvd-st .lvd-st-num {
+  min-width: 2rem;
+}
+
+.lvd-st .lvd-st-pts {
+  font-weight: 700;
+}
+
+.lvd-st th.lvd-st-pts {
+  font-weight: 600;
+}
+
+.lvd-st .lvd-st-form {
+  padding-right: 0.75rem;
+}
+
+.lvd-st-form-marks {
+  display: inline-flex;
+  gap: 0.1875rem;
+}
+
+.lvd-st-result {
+  display: grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: var(--lv-radius);
+  color: #fff;
+  font-size: 0.625rem;
+  font-weight: 700;
+}
+
+.lvd-st-result.is-w {
+  background: var(--lvd-green);
+  color: #000;
+}
+
+.lvd-st-result.is-d {
+  background: #636366;
+}
+
+.lvd-st-result.is-l {
+  background: var(--lv-live);
+}
+
+/* The two teams of this match. */
+.lvd-st tr.is-match td {
+  background: var(--lvd-row-2);
+}
+
+/* Wide screens: everything fits, the names get the room. */
+@container lvd (min-width: 44rem) {
+  .lvd-st .lvd-st-team {
+    max-width: none;
+  }
 }
 
 /* ---------------------------------------------------------------- line-ups */
@@ -1656,7 +1790,8 @@
   }
 
   .lvd[data-tab="lineups"] .lvd-body,
-  .lvd[data-tab="stats"] .lvd-body {
+  .lvd[data-tab="stats"] .lvd-body,
+  .lvd[data-tab="table"] .lvd-body {
     padding-top: 0;
   }
 }

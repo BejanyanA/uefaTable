@@ -10,7 +10,7 @@ import {
   LIVE_REFRESH_SECONDS, dayRefreshSeconds, forList, groupByCompetition,
   matchesInWindow, mayBeInPlay, overlay, stillRunningFromBefore,
 } from "./arrange.js";
-import { FEATURED, featuredIndex } from "./competitions.js";
+import { FEATURED, featuredCompetition, featuredIndex } from "./competitions.js";
 import { addDays, daysBetween, localDateOf, localDayWindow, utcDateOf, utcDatesOf } from "./day.js";
 import { detailsAnswer, detailsFreshFor, detailsRefreshSeconds, missingFreshFor } from "./details.js";
 import { isInPlay, isOver } from "./model.js";
@@ -472,6 +472,36 @@ async function missingFor(env, ctx, match, now, quota) {
     .catch(() => null);
   ctx?.waitUntil?.(loading);
   return Promise.race([loading, new Promise((r) => setTimeout(() => r(null), STANDINGS_WAIT_MS))]);
+}
+
+// A competition's whole table (GET /competitions/{key}/standings), from the
+// same stored copy the match details use. Featured competitions may be asked
+// for directly; any other only once one of its matches has been opened (its
+// table is stored then), so no address can cause a call we did not plan.
+export const STANDINGS_REFRESH_SECONDS = 30 * 60;
+
+export function currentSeason(now) {
+  // European seasons start in summer and are named by their first year.
+  const at = new Date(now);
+  return at.getUTCMonth() >= 6 ? at.getUTCFullYear() : at.getUTCFullYear() - 1;
+}
+
+export async function getCompetitionStandings(env, ctx, { key, season, now }) {
+  const year = Number.isInteger(season) ? season : currentSeason(now);
+  const featured = featuredIndex(key) >= 0;
+  if (!featured && !(await cache.read(env, `standings:${key}:${year}`))) throw new LiveError("not_found", 404);
+  const quota = await readQuota(env, now);
+  const copy = await loadStandings(env, ctx, key, year, now, quota);
+  const standings = copy.value.standings;
+  if (!standings || standings.tables.length === 0) throw new LiveError("not_found", 404);
+  return {
+    data: {
+      competition: featuredCompetition(key),
+      season: Number.isInteger(standings.season) ? standings.season : year,
+      tables: standings.tables,
+    },
+    meta: meta({ fetchedAt: copy.fetchedAt, stale: copy.stale, refreshAfterSeconds: STANDINGS_REFRESH_SECONDS }),
+  };
 }
 
 // One match with all its events, line-ups and statistics. Fetched only when

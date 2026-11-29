@@ -212,3 +212,14 @@ test("photos: line-up players and coaches, and missing players", async () => {
   // A line-up player keeps the photo through markPlayers.
   assert.equal(markPlayers(details.lineups.home, []).starters[0].photo, starter.photo);
 });
+
+test("the details answer names the season of the competition's table", async () => {
+  const { currentSeason } = await import("../../routes_endpoints/live/service.js");
+  const found = finished();
+  const answer = detailsAnswer(found);
+  assert.equal(answer.season, Number.isInteger(found.details.season) ? found.details.season : null);
+  // Seasons are named by the year they start in, in summer.
+  assert.equal(currentSeason(Date.parse("2026-11-29T12:00:00Z")), 2026);
+  assert.equal(currentSeason(Date.parse("2027-03-01T12:00:00Z")), 2026);
+  assert.equal(currentSeason(Date.parse("2027-08-01T12:00:00Z")), 2027);
+});
