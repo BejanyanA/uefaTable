@@ -222,7 +222,8 @@ function listenForSwipes(self, area) {
   area.addEventListener("touchstart", (e) => {
     const touch = e.touches.length === 1 ? e.touches[0] : null;
     const edge = touch && (touch.clientX < EDGE_PX || touch.clientX > window.innerWidth - EDGE_PX);
-    start = touch && !edge && !e.target.closest(".lvd-seg")
+    // The tab row and the Table tab's numbers scroll sideways themselves.
+    start = touch && !edge && !e.target.closest(".lvd-seg, .lvd-st-scroll")
       ? { x: touch.clientX, y: touch.clientY, at: performance.now() }
       : null;
   }, { passive: true });
