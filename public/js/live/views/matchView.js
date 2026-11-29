@@ -34,8 +34,8 @@ const ICONS = {
   card: '<rect x="7" y="4" width="10" height="16" rx="2" fill="currentColor" stroke="none"/>',
   up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
   down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
-  // A medical cross, for an injury or an illness.
-  cross: '<path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" fill="currentColor" stroke="none"/>',
+  // A medical cross, for an injury or an illness, with bold arms.
+  cross: '<path d="M8.5 2.5h7v6h6v7h-6v6h-7v-6h-6v-7h6z" fill="currentColor" stroke="none"/>',
 };
 
 // The pitch markings, standing up (phones) and lying down (wide screens);
