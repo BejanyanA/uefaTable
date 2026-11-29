@@ -219,6 +219,10 @@ colours and sizes that fit the rest of the site, and what to avoid.
 In short: a calm dark screen where the score is the loudest thing, live matches
 are unmistakable, numbers line up, and every screen works with one thumb.
 
+The match details screen (the sheet a tapped row opens, its tabs, the Lineups
+pitch and the Table tab) has many owner decisions of its own: read the
+`live-match-screen` skill before changing it.
+
 ## 7. Reachability
 
 Three meanings, all required.

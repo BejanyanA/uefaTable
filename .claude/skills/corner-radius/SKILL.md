@@ -20,8 +20,9 @@ This rule wins over the radius notes in `ios-mobile-style` and
 | --- | --- | --- |
 | Any block, card, row, panel, input, button, menu, image | **12px** | match blocks, the tab bar, Retry button, a day button's highlight |
 | Something inside a 12px shape with padding around it | **12px minus that padding** (concentric) | a tab inside the bar: 12px - 2px padding = 10px |
-| Round on purpose (the owner chose these) | `50%` or `999px` | the round Back button and arrows, the live dot, the black circles behind the signs on the Lineups pitch, player and coach photos (owner asked for photos on the Lineups tab, 2026-11-29; a pitch player without a photo gets a round plain figure) (the Live toggle is 12px since 2026-11-26) |
+| Round on purpose (the owner chose these) | `50%` or `999px` | the round Back button and arrows, the match screen's close chevron, the live dot, the black circles behind the signs on the Lineups pitch, player and coach photos (owner asked for photos on the Lineups tab, 2026-11-29; a pitch player without a photo gets a round plain figure) (the Live toggle is 12px since 2026-11-26) |
 | Thin lines and tiny drawn marks | as the drawing needs | the 2px underline, the red card mark, the calendar icon |
+| Edge to edge on phones (the owner chose these) | `0` (square) | the Lineups pitch and its team rows, from one side of the screen to the other (owner, 2026-11-30). Anything that runs the full width of the screen has no corners, as on iOS |
 
 A new shape is never "round on purpose" unless the owner asked for it. When
 in doubt, it is 12px.

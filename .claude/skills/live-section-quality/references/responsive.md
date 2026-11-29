@@ -107,9 +107,13 @@ The owner designed this on 2026-11-25. Keep it unless they ask otherwise.
   screens the Back button is on the same line, at its left.
 - **The Live toggle** is one round button: pressed (white, red text), only
   the matches in play; released, every match of the day. It is pressed when
-  the screen opens, unless the day has nothing in play. While it is pressed,
-  today's button in the day row reads "Live" without a date; pressing it on
-  another day goes to today, and picking a day releases it.
+  the screen opens, unless the day has nothing in play. Pressing it on
+  another day goes to today, and picking a day releases it. While it is
+  pressed (owner, 2026-11-30): today's button still reads "Today" and its
+  date (it no longer turns into "Live"); no day looks picked (no underline,
+  today not white); today, yesterday and tomorrow are all a little lighter
+  than the other days; and tapping Today releases Live and shows all of
+  today's matches.
 - **Phone menu:** a round glass menu button in the tab bar's right-hand
   column (so it never moves), opening an iOS menu with Favorites (later) and
   Time zone; the time zone sheet is a frosted iOS sheet with search that
@@ -126,7 +130,8 @@ The owner designed this on 2026-11-25. Keep it unless they ask otherwise.
   sideways on its own, with the selected day brought to the middle. Only
   today is named ("Today"); every other day shows its weekday and date. The
   selected day has light text and an underline (no outline); the others are
-  a little grey; while another day is selected, "Today" and its date are light green
+  a little grey, yesterday and tomorrow a little lighter than the rest
+  (`.is-near`); while another day is selected, "Today" and its date are light green
   (iOS systemGreen, #30d158). On desktop there are previous and next arrows and a
   calendar button as well; on phones the strip is scrolled with a finger.
 - **Every size:** the Live screen sits on a black page, and each match is a

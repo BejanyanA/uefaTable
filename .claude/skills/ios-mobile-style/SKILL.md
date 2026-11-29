@@ -124,6 +124,14 @@ Shapes and sizes:
 - **Tabs keep their words.** On the narrowest phones let icons go and the
   text shrink a little; do not hide the words (the owner asked for this,
   Armenian words being long).
+- **Text that is clipped for its dots needs room below the line.** An
+  element with `overflow: hidden` and `text-overflow: ellipsis` also cuts
+  what hangs below its line box. With `line-height: 1` Armenian letters
+  (ղ, յ, ց, ք) lost their lower parts in the Live tab bar; give such text a
+  line height of about 1.3 or more and check it in Armenian.
+- **Small text and Apple's font:** the system font spreads its letters at
+  small sizes. Where the owner wants small names tight (the Lineups pitch),
+  use a slightly negative `letter-spacing` (-0.02em).
 - **Inputs:** `style.css` gives every input a box, border and shadow with
   `!important`; an iOS search field must override all three, or it shows two
   backgrounds.
@@ -138,6 +146,10 @@ match (12px corners, see `corner-radius`), the system font, secondaryLabel
 and systemRed colours, the round glass Back button, the Live pill (14px text,
 36px tall) with a full-size tap area, a red live mark on the selected Live
 tab.
+
+The match screen opens as an iOS sheet from the bottom, closed with a
+chevron, and its pitch and team rows run edge to edge on phones (see
+`live-match-screen`).
 
 Not yet iOS: the Live / Standings / Matches tabs (blue gradient instead of a
 segmented control), the Standings and Matches tabs' content (still the
