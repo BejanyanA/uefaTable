@@ -1358,6 +1358,9 @@ body.live-match-open .liveDataPage {
   color: #fff;
   /* 10px (owner, 2026-11-30: a bit smaller). */
   font-size: 0.625rem;
+  /* Apple's system font spaces its letters out at small sizes; the owner
+     wants them close together (2026-11-30). */
+  letter-spacing: -0.02em;
   font-weight: 600;
   line-height: 1.2;
   text-align: center;
