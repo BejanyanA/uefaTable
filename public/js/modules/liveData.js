@@ -61,17 +61,19 @@ let openMatch = null; // { id, date, fromList, preview }
 // Where the day's list was scrolled to when a match was opened from it.
 let listScrollY = 0;
 
-function liveAddress({ date = null, match = null, tab = null } = {}) {
+function liveAddress({ date = null, match = null, tab = null, league = null } = {}) {
    const params = new URLSearchParams();
    if (date) params.set("date", date);
    if (match) params.set("match", match);
+   // A competition's table opened from the list (?league=la-liga).
+   else if (league) params.set("league", league);
    // The match's open tab (?tab=table): a refresh opens it again.
    if (match && tab) params.set("tab", tab);
    const query = params.toString();
    return query ? `live?${query}` : "live";
 }
 
-async function showDayView(date, matchId = null, matchTab = null) {
+async function showDayView(date, matchId = null, matchTab = null, league = null) {
    const container = document.getElementById("leaguesWidgetContainer");
    if (!container) return;
    dayViewModule = dayViewModule || await import("../live/views/dayView.js");
@@ -96,8 +98,22 @@ async function showDayView(date, matchId = null, matchTab = null) {
          if (backPending) backPending.then = open;
          else open();
       },
+      // A competition's name opens its table over the list, as a match does.
+      leagueLink: (key, onDate) => `/${currentLang}/${liveAddress({ date: onDate, league: key })}`,
+      onOpenLeague: (key, onDate, competition) => {
+         const open = () => {
+            if (currentTab !== "allGames") return;
+            listScrollY = currentScrollY();
+            dayLeague = { key, date: onDate, fromList: true, competition };
+            navigateTo(liveAddress({ date: onDate, league: key }));
+         };
+         if (backPending) backPending.then = open;
+         else open();
+      },
    });
-   await showMatchView(container, MATCH_RE.test(matchId || "") ? matchId : null, day, matchTab);
+   const matchKey = MATCH_RE.test(matchId || "") ? matchId : null;
+   await showDayLeague(container, matchKey ? null : league, day);
+   await showMatchView(container, matchKey, day, matchTab);
    preloadMatchView();
 }
 
@@ -132,6 +148,53 @@ async function showMatchView(container, matchId, date, matchTab = null) {
       onTab: showMatchTabInAddress,
    });
    scrollToY(0);
+}
+
+// ---------- a competition's table over the day's list (owner, 2026-11-30) ----------
+let dayLeague = null; // { key, date, fromList, competition }
+
+async function showDayLeague(container, league, date) {
+   const key = LEAGUE_RE.test(league || "") ? league : null;
+   if (!key) {
+      if (standingsModule && standingsModule.isLeagueSheetOpen()) {
+         if (dayLeague && dayLeague.fromList) {
+            const y = listScrollY;
+            standingsModule.hideLeagueSheet();
+            scrollToY(y);
+            requestAnimationFrame(() => scrollToY(y));
+         } else {
+            standingsModule.hideLeagueSheet();
+         }
+      }
+      dayLeague = null;
+      finishBack();
+      return;
+   }
+   // Opened straight from an address (a shared link, a reload).
+   if (!dayLeague || dayLeague.key !== key) dayLeague = { key, date, fromList: false, competition: null };
+   standingsModule = standingsModule || await import("../live/views/standingsView.js");
+   if (currentTab !== "allGames" || !dayLeague || dayLeague.key !== key) return;
+   const wasOpen = standingsModule.isLeagueSheetOpen();
+   standingsModule.showLeagueSheet(container, { league: key, competition: dayLeague.competition, onClose: closeDayLeague });
+   if (!wasOpen) scrollToY(0);
+}
+
+// Down from that table: to the list where it was left, or to its day.
+function closeDayLeague() {
+   if (!dayLeague || backPending) return;
+   closedAt = performance.now();
+   if (dayLeague.fromList) {
+      const y = listScrollY;
+      if (standingsModule && standingsModule.isLeagueSheetOpen()) {
+         standingsModule.hideLeagueSheet();
+         scrollToY(y);
+         requestAnimationFrame(() => scrollToY(y));
+      }
+      backPending = { then: null, timer: setTimeout(finishBack, 1000) };
+      history.back();
+   } else {
+      navigateTo(liveAddress({ date: dayLeague.date }), { replace: true });
+   }
 }
 
 // Back on the day's list, where it was left.
@@ -177,18 +240,20 @@ document.addEventListener("click", (e) => {
    // The Back button is back where the match's chevron was the moment the
    // match closes: a second tap of a quick double tap must not leave Live.
    const justClosed = performance.now() - closedAt < 450;
-   if (!openMatch && !openLeague && !justClosed) return;
+   if (!openMatch && !openLeague && !dayLeague && !justClosed) return;
    e.preventDefault();
    e.stopImmediatePropagation();
    if (justClosed) return;
    if (openMatch) closeMatch();
+   else if (dayLeague) closeDayLeague();
    else closeLeague();
 }, true);
 document.addEventListener("keydown", (e) => {
-   if (e.key !== "Escape" || (!openMatch && !openLeague) || e.defaultPrevented) return;
+   if (e.key !== "Escape" || (!openMatch && !openLeague && !dayLeague) || e.defaultPrevented) return;
    // An open menu or sheet takes Escape first.
    if (document.querySelector(".lv-menu, .lv-sheet")) return;
    if (openMatch) closeMatch();
+   else if (dayLeague) closeDayLeague();
    else closeLeague();
 });
 
@@ -263,6 +328,8 @@ function hideStandingsView() {
 function hideDayView() {
    if (matchViewModule) matchViewModule.hideMatch();
    openMatch = null;
+   if (standingsModule) standingsModule.hideLeagueSheet();
+   dayLeague = null;
    // Leaving the list: a row tapped just before stays closed.
    if (backPending) backPending.then = null;
    finishBack();
@@ -348,7 +415,7 @@ export async function openLiveData(tab = "allGames", { date = null, match = null
          btn.classList.toggle("active", btn.dataset.tab === tab);
       });
       hideStandingsView();
-      await showDayView(date, match, matchTab);
+      await showDayView(date, match, matchTab, league);
       return;
    }
 

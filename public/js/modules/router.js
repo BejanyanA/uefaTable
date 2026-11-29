@@ -573,6 +573,7 @@ const routes = {
                 date: query ? query.get("date") : null,
                 match: query ? query.get("match") : null,
                 matchTab: query ? query.get("tab") : null,
+                league: query ? query.get("league") : null,
             });
         },
         onLeave: () => {

@@ -33,6 +33,9 @@ const FIRST = ["champions-league", "la-liga", "ligue-1", "premier-league"];
 const REFRESH_MS = 30 * 60 * 1000;
 
 let view = null;
+// Tables already fetched, shared by the Standings tab and the sheets opened
+// from the Live list: key -> { status, data, at }.
+const tables = new Map();
 
 // Show the list, and the sheet of `league` (a competition key) or none.
 export function showStandings(container, { league = null, onOpenLeague, onCloseLeague }) {
@@ -53,6 +56,30 @@ export function hideStandings() {
 
 export function isLeagueOpen() {
   return Boolean(view && view.sheet);
+}
+
+// A competition's table on its own, over the Live list (owner, 2026-11-30:
+// tapping a competition's name in the day's matches opens its table). The
+// same sheet as on the Standings tab; `onClose` runs when its chevron is
+// tapped. `competition` (optional) gives the name and logo at once.
+let daySheet = null;
+
+export function showLeagueSheet(container, { league, competition = null, onClose }) {
+  if (daySheet && daySheet.container !== container) hideLeagueSheet();
+  if (!daySheet) daySheet = { container, sheet: null, tables, competitions: [], onCloseLeague: null };
+  daySheet.onCloseLeague = onClose;
+  if (competition) daySheet.competitions = [competition];
+  setLeague(daySheet, league);
+}
+
+export function hideLeagueSheet() {
+  if (!daySheet) return;
+  closeSheet(daySheet);
+  daySheet = null;
+}
+
+export function isLeagueSheetOpen() {
+  return Boolean(daySheet && daySheet.sheet);
 }
 
 // ---------------------------------------------------------------- order
@@ -99,7 +126,7 @@ function createView(container) {
     status: "loading",
     editing: false,
     sheet: null,
-    tables: new Map(), // key -> { status, data, at }
+    tables,
     onOpenLeague: null,
     onCloseLeague: null,
     destroy() {},
@@ -313,8 +340,9 @@ function closeSheet(self) {
 
 function drawSheetHead(self) {
   const sheet = self.sheet;
-  const competition = self.competitions?.find((c) => c.key === sheet.key) || null;
   const table = self.tables.get(sheet.key);
+  // Opened from an address, the sheet learns the name from the table itself.
+  const competition = self.competitions?.find((c) => c.key === sheet.key) || table?.data?.competition || null;
   const season = table?.data?.season;
   const text = el("span", "lvs-sheet-text");
   text.append(el("span", "lvs-sheet-name", competition ? competition.name : ""));

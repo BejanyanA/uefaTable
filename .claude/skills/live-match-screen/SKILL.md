@@ -190,6 +190,15 @@ number included, with its longer form.
   EURO / Nations League). The address is `live-standings?league=<key>`;
   opening from the list pushes history, so Back closes it and the list keeps
   its scroll place (`leagueListY`).
+- **From the Live list too** (owner, 2026-11-30): in the day's matches, a
+  competition that has a table (`hasStandings`) shows its logo and name as a
+  link (`.lv-group-open`) that opens the same sheet over the list
+  (`showLeagueSheet` in standingsView.js, address `live?league=<key>`, with
+  `date=` for another day). The right part of that heading (count and
+  chevron) still opens and closes the group. Back, Escape and the chevron
+  return to the list where it was left (`dayLeague`, `closeDayLeague` in
+  liveData.js, the same `backPending` guard as matches). Competitions we do
+  not feature have `hasStandings: false`, so their heading stays one button.
 - **Zones are worked out on the server** (`standingZone` in the provider's
   map.js) from the provider's descriptions: each competition's own words
   (`1/8` → round of 16, `Play Offs: 1/16` → knockout play-offs, "Promotion -

@@ -40,7 +40,10 @@ let view = null;
 // `matchLink(id, date | null)` gives that match's address for its link.
 // `onPickDate(date | null)` is called when the visitor chooses another day;
 // the caller puts it in the address and calls showDay again.
-export function showDay(container, { date = null, onPickDate, onOpenMatch, matchLink }) {
+// `onOpenLeague(key, date | null, competition)` opens a competition's table
+// (its name in the list is a link, `leagueLink(key, date | null)`), for
+// competitions that have one.
+export function showDay(container, { date = null, onPickDate, onOpenMatch, matchLink, onOpenLeague, leagueLink }) {
   if (!view || view.container !== container || !container.contains(view.root)) {
     hideDay();
     view = createView(container, onPickDate);
@@ -48,6 +51,8 @@ export function showDay(container, { date = null, onPickDate, onOpenMatch, match
   view.onPickDate = onPickDate;
   view.onOpenMatch = onOpenMatch;
   view.matchLink = matchLink;
+  view.onOpenLeague = onOpenLeague;
+  view.leagueLink = leagueLink;
   view.store.show(date);
 }
 
@@ -421,7 +426,11 @@ function drawGroup(self, group) {
   if (collapsed) section.classList.add("is-collapsed");
 
   // The heading is one button: tap it to open or close the competition.
-  const head = el("h3", "lv-group-head");
+  // A competition with a table (owner, 2026-11-30): its logo and name open
+  // the table, and only the part on the right (count and chevron) opens and
+  // closes the competition.
+  const withTable = Boolean(competition.hasStandings && self.onOpenLeague);
+  const head = el("h3", withTable ? "lv-group-head has-link" : "lv-group-head");
   const button = el("button", "lv-group-toggle");
   button.type = "button";
   button.setAttribute("aria-expanded", String(!collapsed));
@@ -450,9 +459,27 @@ function drawGroup(self, group) {
   chevron.setAttribute("aria-hidden", "true");
   chevron.innerHTML = '<path d="M6 9l6 6 6-6"/>';
 
-  button.append(logo(competition.logo, 20, "lv-group-logo"), names, count, sr, chevron);
   button.addEventListener("click", () => setCollapsed(self, key, !self.collapsed.has(key)));
-  head.append(button);
+  if (withTable) {
+    const data = self.store.state.data;
+    const date = data && data.date !== data.today ? data.date : null;
+    const open = el("a", "lv-group-open");
+    open.href = self.leagueLink ? self.leagueLink(key, date) : "#";
+    open.append(logo(competition.logo, 20, "lv-group-logo"), names);
+    open.addEventListener("click", (e) => {
+      // New tab or window: leave it to the browser.
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      self.onOpenLeague?.(key, date, competition);
+    });
+    // The button shows no words of its own: screen readers hear the
+    // competition's name, then the counts.
+    button.append(el("span", "lv-sr", competition.name), count, sr, chevron);
+    head.append(open, button);
+  } else {
+    button.append(logo(competition.logo, 20, "lv-group-logo"), names, count, sr, chevron);
+    head.append(button);
+  }
 
   const matches = el("ul", "lv-matches");
   matches.id = `lv-group-${key}`;
