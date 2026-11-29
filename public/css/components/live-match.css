@@ -740,6 +740,12 @@
   background: #000;
 }
 
+/* The away team's players are dark discs: their signs sit on a white
+   circle instead, so they stand out (owner, 2026-11-29). */
+.lvd-player--away .lvd-player-marks .lvd-mark {
+  background: #fff;
+}
+
 .lvd-player-marks svg.lv-ball.lvd-mark {
   padding: 0;
   background: none;
