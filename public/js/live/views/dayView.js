@@ -246,8 +246,11 @@ function visibleGroups(data, filter) {
 function drawDayBar(self, state, bar) {
   const data = state.data;
   // Today's button reads "Today" and its date also while the Live button is
-  // pressed (owner, 2026-11-30); it no longer turns into "Live".
-  const key = data ? `${data.date}|${data.today}|${data.range.from}|${data.range.to}|${currentLang}` : `none|${currentLang}`;
+  // pressed (owner, 2026-11-30); it no longer turns into "Live". With Live
+  // pressed no day looks picked: today, yesterday and tomorrow are just a
+  // little lighter than the rest.
+  const liveOn = Boolean(data) && self.filter === "live" && data.date === data.today;
+  const key = data ? `${data.date}|${data.today}|${data.range.from}|${data.range.to}|${currentLang}|${liveOn}` : `none|${currentLang}`;
   if (bar.dataset.key === key) return;
   bar.dataset.key = key;
   if (!data) { bar.replaceChildren(); return; }
@@ -273,7 +276,7 @@ function drawDayBar(self, state, bar) {
 
   // Every day the visitor may open, in one strip that scrolls sideways.
   // Only today is named; the others show their weekday.
-  const strip = el("div", "lv-days");
+  const strip = el("div", liveOn ? "lv-days is-live" : "lv-days");
   let current = null;
   const days = daysInRange(data.range);
   const todayIndex = days.indexOf(data.today);

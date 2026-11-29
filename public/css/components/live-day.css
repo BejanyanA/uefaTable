@@ -219,6 +219,16 @@
   color: rgba(255, 255, 255, 0.82);
 }
 
+/* With Live pressed no day looks picked: today is as light as yesterday
+   and tomorrow, and not underlined (owner, 2026-11-30). */
+.lv .lv-days.is-live .lv-day[aria-current="date"] {
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.lv .lv-days.is-live .lv-day[aria-current="date"]::after {
+  display: none;
+}
+
 .lv .lv-day[aria-current="date"] {
   color: var(--lv-text);
 }
