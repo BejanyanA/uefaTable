@@ -10,12 +10,14 @@
 }
 
 /* The section's name and Edit / Done, as an iOS list header. */
+/* The title and Sort start and end with the list below them (owner,
+   2026-11-30). */
 .lvs-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   min-height: 2.75rem;
-  padding: 0 1rem;
+  padding: 0;
 }
 
 .lvs-title {
@@ -30,8 +32,9 @@
 .lv .lvs-edit {
   min-width: 44px;
   min-height: 44px;
-  margin-right: -0.5rem;
-  padding: 0 0.5rem;
+  /* The word ends at the list's right edge; the tap area reaches left. */
+  padding: 0 0 0 0.5rem;
+  text-align: right;
   color: #0a84ff;
   font-size: 1.0625rem;
 }
