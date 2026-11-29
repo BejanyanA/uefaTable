@@ -502,7 +502,7 @@ function drawTable(data) {
     return cell;
   };
   headRow.append(
-    th("#", null, "lvd-table-rank"),
+    th("", null, "lvd-table-rank"),
     th("", null, "lvd-table-team"),
     th(t("live_col_played"), t("live_col_played_long"), "lvd-table-num"),
     th(t("live_col_gd"), t("live_col_gd_long"), "lvd-table-num"),
@@ -784,6 +784,10 @@ function drawPlayer(p, which) {
   const node = el("div", `lvd-player lvd-player--${which}`);
   node.style.setProperty("--x", `${p.x}%`);
   node.style.setProperty("--y", `${p.y}%`);
+  // Near the pitch's right edge the signs go to the disc's left, so they stay
+  // on the pitch: across on the standing pitch, along on the lying one.
+  if (p.x > 72) node.classList.add("is-right-tall");
+  if (p.y > 82) node.classList.add("is-right-wide");
   const disc = el("span", "lvd-player-disc", Number.isInteger(p.number) ? String(p.number) : "");
   const marks = el("span", "lvd-player-marks");
   appendMarks(marks, p, { withMinutes: false });

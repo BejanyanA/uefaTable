@@ -856,6 +856,14 @@
   background: #000;
 }
 
+/* Near the right edge the signs start at the disc's top left instead, and
+   run leftward, so none leaves the pitch. */
+.lvd-player.is-right-tall .lvd-player-marks {
+  left: auto;
+  right: 70%;
+  flex-direction: row-reverse;
+}
+
 /* The away team's players are dark discs: their signs sit on a white
    circle instead, so they stand out (owner, 2026-11-29). */
 .lvd-player--away .lvd-player-marks .lvd-mark {
@@ -1229,6 +1237,19 @@
   .lvd-player {
     left: var(--y);
     top: var(--x);
+  }
+
+  /* Lying down, "near the right edge" is the other axis. */
+  .lvd-player.is-right-tall .lvd-player-marks {
+    left: 70%;
+    right: auto;
+    flex-direction: row;
+  }
+
+  .lvd-player.is-right-wide .lvd-player-marks {
+    left: auto;
+    right: 70%;
+    flex-direction: row-reverse;
   }
 
   .lvd-head {
