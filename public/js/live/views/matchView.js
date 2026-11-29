@@ -110,6 +110,7 @@ function createView(container, id, preview) {
     destroy() {},
   };
 
+  root.dataset.tab = self.tab;
   drawTabs(self);
   listenForSwipes(self, body);
   self.store = createMatchStore({ api, id, onChange: (state) => draw(self, state) });
@@ -220,6 +221,8 @@ function pickTab(self, key, slide = null) {
   }
   self.slide = slide;
   self.tab = key;
+  // The teams and the score belong to Summary only (owner, 2026-11-29).
+  self.root.dataset.tab = key;
   for (const button of self.seg.children) {
     const selected = button.dataset.tab === key;
     button.setAttribute("aria-selected", String(selected));
