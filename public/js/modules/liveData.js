@@ -1,7 +1,6 @@
 import { langMap, currentLang } from "./LanguageManager.js";
 import { apiGet } from "../services/api.js";
 import { navigateTo } from "./router.js";
-import { IS_PRODUCTION } from "../services/config.js";
 
 const TAB_TO_ROUTE = { allGames: "live", standings: "live-standings", matches: "live-matches" };
 
@@ -211,12 +210,6 @@ async function enableHeaderTabs() {
 function disableHeaderTabs() {
    liveIsOpen = false;
    if (headerTabs) headerTabs.setEnabled(false);
-}
-
-// TEMPORARY (2026-11-29): ?tapdebug=1 on a non-production host shows what
-// phone taps reach (public/js/live/tapDebug.js). Remove with that file.
-if (!IS_PRODUCTION && new URLSearchParams(location.search).has("tapdebug")) {
-   import("../live/tapDebug.js").then((m) => m.startTapDebug());
 }
 
 export async function openLiveData(tab = "allGames", { date = null, match = null } = {}) {
