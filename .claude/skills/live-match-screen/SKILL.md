@@ -1,13 +1,16 @@
 ---
 name: live-match-screen
-description: How the Live match details screen of uefaresults.com works and what the owner decided about it - the sheet that rises when a match row is tapped and its chevron close, the Info / Summary / Lineups / Statistics / Table tabs and their ?tab= address, tab swipes, the small score bar, the Lineups pitch (photos, names, signs, goalkeepers, lines, edge to edge), substitutions and injuries, and the Table tab (All / Home / Away / Form, pinned header, sideways numbers, PTS band). Use this whenever you change or review public/js/live/views/matchView.js, live-match.css, the match routing in liveData.js, or anything a visitor sees after tapping a match, and when the owner mentions the match screen, the pitch, line-ups, player photos or names, the match table, tabs, swiping, the sheet or closing a match. Read it before touching that code: many details there are deliberate fixes.
+description: How the Live match details screen of uefaresults.com works and what the owner decided about it - the sheet that rises when a match row is tapped and its chevron close, the Info / Summary / Lineups / Statistics / Table tabs and their ?tab= address, tab swipes, the small score bar, the Lineups pitch (photos, names, signs, goalkeepers, lines, edge to edge), substitutions and injuries, the Table tab (All / Home / Away / Form, pinned header, sideways numbers, PTS band, zone lines and legend), and the Standings tab (competition list in the visitor's own order, each table in the same sheet). Use this whenever you change or review public/js/live/views/matchView.js, table.js, sheet.js, standingsView.js, live-match.css, live-standings.css, the match routing in liveData.js, or anything a visitor sees after tapping a match, and when the owner mentions the match screen, standings, league order, zone lines (Champions League / Europa League / relegation places), the pitch, line-ups, player photos or names, the match table, tabs, swiping, the sheet or closing a match. Read it before touching that code: many details there are deliberate fixes.
 ---
 
 # The Live match screen
 
 `public/js/live/views/matchView.js` draws it, `public/css/components/live-match.css`
 styles it, `public/js/modules/liveData.js` opens and closes it and keeps the
-address. Every rule below was asked for by the owner (dates in the code
+address. Two parts are shared with the Standings tab (section 6):
+`table.js` (`drawStandingsBlock`: the switch, the table, zone lines and the
+legend) and `sheet.js` (`leaveSheet` / `removeSheet`: the slide-down close).
+Change them once, check both screens. Every rule below was asked for by the owner (dates in the code
 comments) or fixes a bug found on an iPhone. Keep them unless the owner asks
 otherwise, and add new decisions here in the same change.
 
@@ -140,6 +143,11 @@ number included, with its longer form.
   edge bounce, momentum glide). Never go back to two native scrollers synced
   by scroll events (it lagged and drifted) or one two-axis scroller (it
   scrolled diagonally).
+- **Zone lines:** a row whose `zone` is set gets a 3px coloured line inside
+  its left edge (`.lvd-st-team-row.has-zone`, colour from `ZONE_COLORS` in
+  table.js) and the "All" view ends with a legend of the zones used (texts
+  `live_zone_*`, else the provider's label). Home / Away / Form show no lines
+  or legend: the places there are not the real ones.
 - The full table comes from `GET /live/v1/competitions/{key}/standings`,
   asked for when the tab first opens and again after 30 minutes.
 
@@ -150,7 +158,41 @@ number included, with its longer form.
 - **Statistics:** no crests on the card; iOS look on Apple devices, Material
   on Android (`deviceLook()`).
 
-## 6. Pitfalls already met
+## 6. Standings tab (`standingsView.js`, `live-standings.css`)
+
+- **A list of our competitions**, iOS grouped list: logo, name, country (or
+  "International"), chevron. Default order (owner, 2026-11-30): Champions
+  League, La Liga, Ligue 1, Premier League, then Serie A, Bundesliga,
+  Eredivisie, Europa League, World Cup, EURO, Confederations Cup, Nations
+  League (`FIRST`). A competition added to the API later goes to the end.
+- **The visitor's own order:** Edit / Done in the list header, a handle on
+  each row (pointer drag, `touch-action: none` on the handle only; arrow keys
+  for the keyboard), "Reset order" under the list while editing. Saved in
+  `localStorage` `lv-standings-order` on that device only (no account sync
+  yet).
+- **A tap opens the table in the same sheet as a match** (`lvs-sheet`, round
+  chevron, logo, name and season: "2026/27", or the year for World Cup /
+  EURO / Nations League). The address is `live-standings?league=<key>`;
+  opening from the list pushes history, so Back closes it and the list keeps
+  its scroll place (`leagueListY`).
+- **Zones are worked out on the server** (`standingZone` in the provider's
+  map.js) from the provider's descriptions: each competition's own words
+  (`1/8` → round of 16, `Play Offs: 1/16` → knockout play-offs, "Promotion -
+  Euro (1/8)", third-placed teams). A vague "Qualifying" or "Play-offs" takes
+  the competition of the zone above it. Changing the mapping means raising
+  `ZONES_VERSION`, or stored tables keep the old zones up to 30 minutes.
+  Checked per league 2026-11-30: La Liga, Premier League, Serie A, Bundesliga,
+  Ligue 1, Eredivisie, Champions League and Europa League phases, World Cup
+  and EURO groups. Confederations Cup has no table at the provider.
+- **Season:** without `?season=` the server asks the provider's current
+  season once a day per competition, so a finished World Cup still shows its
+  groups instead of an empty next season.
+
+## 7. Pitfalls already met
+
+- Every button and link in `.lv` has `touch-action: manipulation`. Without
+  it two quick taps (Edit then Done, a tab then another) zoom the page in
+  Safari.
 
 - A label clipped with `overflow: hidden` for its dots needs a line height
   above 1, or Armenian letters lose the part below the line.
@@ -173,4 +215,7 @@ number included, with its longer form.
    its number, both goalkeepers' names are inside the grass.
 5. On Table: header and numbers move together, nothing scrolls the page
    sideways.
-6. Then the `no-regressions` checks, including `npm test` and `npm run check`.
+6. On Standings: reorder, reload (the order stays), Reset order, open a
+   league and a group competition, check the lines against the league's
+   real rules, close with the chevron and with Back.
+7. Then the `no-regressions` checks, including `npm test` and `npm run check`.

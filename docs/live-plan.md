@@ -9,7 +9,7 @@ or approve it. Every step is first done on dev
 (https://dev.uefatable.pages.dev); production steps are listed separately and
 each needs your yes.
 
-**Last updated:** 2026-11-26
+**Last updated:** 2026-11-30
 
 ## Where we are
 
@@ -17,7 +17,7 @@ each needs your yes.
 | --- | --- | --- |
 | 0 | Preparation | Done |
 | 1 | Day view: the opening screen (current day, switch days, live and finished matches) | **On dev, waiting for you** |
-| 2 | Standings tab | Not started |
+| 2 | Standings tab | **On dev, waiting for you** |
 | 3 | Matches tab (fixtures and results per league) | Not started |
 | 4 | Match details (goals, cards, line-ups) | **On dev, waiting for you** |
 | 5 | Remove the widgets, new key | Not started |
@@ -254,11 +254,24 @@ and after. This stage also laid the groundwork every later stage reuses.
 
 - [x] Standings read from the provider into our shape and stored per
       competition and season (used by the table under a match's events)
-- [ ] `GET /live/v1/competitions/{key}/standings`, shape as in
-      `docs/live-api.md`
-- [ ] Standings table and league picker views
-- [ ] Group tables (Champions League, World Cup, EURO) as well as leagues
-- [ ] Widget code for this tab deleted
+- [x] `GET /live/v1/competitions/{key}/standings`, shape as in
+      `docs/live-api.md`, with home / away records and a `zone` per row
+- [x] Standings table and league picker views: a list of our competitions
+      (Champions League, La Liga, Ligue 1, Premier League first), each opens
+      its table in a sheet; All / Home / Away / Form like the match Table tab
+- [x] The visitor can reorder the list (Edit, drag or arrow keys, Reset
+      order); the order is kept on that device (`lv-standings-order`)
+- [x] Places marked per league with a coloured line and a legend
+      (Champions League, Europa League, Conference League, their
+      qualifying, knockout rounds, relegation and its play-off), checked for
+      all 12 competitions
+- [x] Group tables (Champions League league phase, World Cup, EURO, Nations
+      League) as well as leagues
+- [x] The current season asked from the provider once a day per competition
+- [x] Checked in the browser and on the iPhone simulator (2026-11-30)
+- [ ] Confederations Cup: the provider has no table for it, the sheet says so
+- [ ] Widget code for this tab deleted (no longer used, still in
+      `liveData.js`)
 - [ ] Checks and release as in stage 1, plus the custom-league tables, which
       share table styles
 

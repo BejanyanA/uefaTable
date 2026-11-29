@@ -38,6 +38,7 @@ The All tab shows every match of the day.
 | Day view, other days | every match of one calendar date | finished days 24 h, coming days 60 min | about 180 (a week each way) |
 | Fixtures and results of a league | one league, whole season | 60 min | 552 (23 leagues) |
 | Standings | one league | 30 min for our competitions, 60 min for others; others only when a match of theirs is opened | 576 (12 leagues), plus a few dozen for other competitions |
+| Current season of a competition | one featured competition | 24 h | 12 (12 competitions) |
 | Match details (events, line-ups, statistics) | one match, only when someone opens it | in play 2 min (score and events come from the live list meanwhile); 90 min before kick-off 5 min; further ahead 60 min; over 24 h | 1,200 (20 different matches followed through 2 hours each); a finished or future match costs about one call |
 | Missing players (injuries, suspensions) | one match, only when someone opens it | 60 min before kick-off, then 24 h | about 1 or 2 calls per opened match; a few hundred on a busy day |
 | Match details fetched ahead | one match of a featured competition, once, while it is in play (3 per live refresh at most) | then as above, only when someone opens it | about 80 (a full day of featured matches) |

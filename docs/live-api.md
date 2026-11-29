@@ -384,8 +384,11 @@ Only matches that appeared in a list can be opened; any other id answers
 
 ### `GET /live/v1/competitions/{key}/standings`
 
-Query: `season` (optional). Without it, the current season (one that starts
-in summer). A season is named by the year it starts in (`2026` for 2026/27).
+Query: `season` (optional). Without it, the season the provider calls current
+for that competition (looked up once a day; a World Cup or EURO keeps its
+tournament year until the next one starts). If that lookup fails, the season
+that starts in summer. A season is named by the year it starts in (`2026` for
+2026/27, `2026` for the 2026 World Cup).
 Match details carry `season`; a client showing a match's table passes it.
 
 A featured competition can be asked for at any time. Any other answers
@@ -429,8 +432,18 @@ then). A competition without a table also answers `not_found`.
 - `home`, `away` (may be `null`): the team's games at home and away only,
   for home and away tables. There are no points: a client counts them (3
   for a win, 1 for a draw) and orders by points, goal difference, goals for.
-- `zone` (optional, may be `null`): a key into `zones`, for the coloured
-  marker and the legend. Not sent yet.
+- `zone` (optional, may be `null`): where the place leads, one of
+  `champions_league`, `champions_league_qualifying`, `europa_league`,
+  `europa_league_qualifying`, `conference_league`,
+  `conference_league_qualifying`, `round_of_16`, `round_of_32`,
+  `quarter_finals`, `semi_finals`, `next_round`, `third_placed`,
+  `knockout_playoffs`, `playoffs`, `promotion`, `promotion_playoff`,
+  `relegation`, `relegation_playoff`, `other`. Clients draw a coloured line by
+  the rank and a legend under the table. A new value may be added later;
+  treat an unknown one like `other`.
+- `zones`: the zones the rows use, in table order, as `{ key, label }`.
+  `label` is the provider's own words, for a client with no text of its own
+  for that key.
 - `competition`: `null` for a competition we do not feature (the client
   already has it from the match).
 - `meta.refreshAfterSeconds`: 1800.
@@ -444,6 +457,8 @@ then). A competition without a table also answers `not_found`.
 
 ## Change log
 
+- 2026-11-30: standings rows gained `zone`, answers gained `zones`; without
+  `season` the provider's current season is used.
 - 2026-11-30: standings rows gained `home` and `away`.
 - 2026-11-29: `GET /live/v1/competitions/{key}/standings` built on dev;
   match details gained `season`.
