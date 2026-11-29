@@ -150,7 +150,7 @@ function createView(container, id, preview) {
   };
   const onResize = () => {
     onScroll();
-    if (self.tab === "table") alignStandingsHeads(self.panel);
+    for (const card of self.panel.querySelectorAll(".lvd-st-card")) card.lvdClamp?.();
   };
   document.addEventListener("scroll", onScroll, { passive: true, capture: true });
   window.addEventListener("resize", onResize);
@@ -227,7 +227,7 @@ function listenForSwipes(self, area) {
     const touch = e.touches.length === 1 ? e.touches[0] : null;
     const edge = touch && (touch.clientX < EDGE_PX || touch.clientX > window.innerWidth - EDGE_PX);
     // The tab row and the Table tab's numbers scroll sideways themselves.
-    start = touch && !edge && !e.target.closest(".lvd-seg, .lvd-st-scroll")
+    start = touch && !edge && !e.target.closest(".lvd-seg, .lvd-st-clip")
       ? { x: touch.clientX, y: touch.clientY, at: performance.now() }
       : null;
   }, { passive: true });
@@ -345,7 +345,6 @@ function draw(self, state) {
     self.panel.replaceChildren(...panel);
     fitNames(self.panel);
     fitPitchNames(self.panel);
-    alignStandingsHeads(self.panel);
     if (self.slide) {
       self.panel.classList.remove("is-from-right", "is-from-left");
       void self.panel.offsetWidth; // restart the slide
@@ -680,128 +679,149 @@ const STANDING_COLUMNS = [
 ];
 
 function drawStandingsTable(table, ids) {
-  const card = el("div", "lvd-card lvd-st-card");
-  const scroll = el("div", "lvd-st-scroll");
-  const grid = el("table", "lvd-st");
-  const th = (text, long, className) => {
-    const cell = el("th", className, text);
-    cell.scope = "col";
-    if (long) { cell.title = long; cell.setAttribute("aria-label", long); }
-    return cell;
-  };
-  const headRow = el("tr");
-  headRow.append(th(t("live_col_team"), null, "lvd-st-team"));
-  for (const c of STANDING_COLUMNS) headRow.append(th(t(c.label), t(c.long), `lvd-st-num${c.key === "points" ? " lvd-st-pts" : ""}`));
   const withForm = table.rows.some((r) => Array.isArray(r.form) && r.form.length > 0);
-  if (withForm) headRow.append(th(t("live_col_form"), t("live_col_form_long"), "lvd-st-form"));
-  const head = el("thead");
-  head.append(headRow);
-  // The header row is its own table, pinned under the score bar while the
-  // page scrolls (owner, 2026-11-29); it follows the numbers sideways, and
-  // alignStandingsHeads gives its columns the body's widths.
-  const headWrap = el("div", "lvd-st-headwrap");
-  headWrap.setAttribute("aria-hidden", "true");
-  const headGrid = el("table", "lvd-st lvd-st-head");
-  headGrid.append(head);
-  headWrap.append(headGrid);
-  followScroll(scroll, headWrap);
+  const columns = withForm ? [...STANDING_COLUMNS, { key: "form", label: "live_col_form", long: "live_col_form_long" }] : STANDING_COLUMNS;
+  const valueText = (r, key) => {
+    const value = r[key];
+    return key === "goalDifference" && value > 0 ? `+${value}` : String(value ?? "");
+  };
 
-  const body = el("tbody");
+  // What is drawn: the team column on the left; the numbers on the right in
+  // one strip that moves sideways as a whole, its header strip with it
+  // (owner, 2026-11-29). The page itself scrolls up and down as usual, and
+  // the header row stays pinned under the score bar.
+  const card = el("div", "lvd-card lvd-st-card");
+  const grid = el("div", "lvd-st-grid");
+  grid.setAttribute("aria-hidden", "true");
+
+  const headLeft = el("div", "lvd-st-hl lvd-st-th", t("live_col_team"));
+  const headClip = el("div", "lvd-st-clip lvd-st-hc");
+  const headStrip = el("div", "lvd-st-strip");
+  const headRow = el("div", "lvd-st-row lvd-st-headrow");
+  for (const c of columns) {
+    const cell = el("span", `lvd-st-c c-${c.key} lvd-st-th`, t(c.label));
+    cell.title = t(c.long);
+    headRow.append(cell);
+  }
+  headStrip.append(headRow);
+  headClip.append(headStrip);
+
+  const bodyLeft = el("div", "lvd-st-bl");
+  const bodyClip = el("div", "lvd-st-clip");
+  const bodyStrip = el("div", "lvd-st-strip");
   for (const r of table.rows) {
-    const row = el("tr", ids.has(r.team.id) ? "is-match" : null);
-    const team = el("td", "lvd-st-team");
+    const mine = ids.has(r.team.id) ? " is-match" : "";
+    const left = el("div", `lvd-st-row lvd-st-team-row${mine}`);
     const inner = el("span", "lvd-st-team-inner");
     inner.append(el("span", "lvd-st-rank", String(r.rank)), logo(r.team.logo, 20, "lvd-table-crest"), el("span", "lvd-st-name", r.team.name));
-    team.append(inner);
-    row.append(team);
-    for (const c of STANDING_COLUMNS) {
-      const value = r[c.key];
-      const text = c.key === "goalDifference" && value > 0 ? `+${value}` : String(value ?? "");
-      row.append(el("td", `lvd-st-num${c.key === "points" ? " lvd-st-pts" : ""}`, text));
-    }
-    if (withForm) {
-      const form = el("td", "lvd-st-form");
-      const marks = el("span", "lvd-st-form-marks");
-      // The latest five, oldest first, as the provider gives them.
-      for (const result of (r.form || []).slice(-5)) {
-        const mark = el("span", `lvd-st-result is-${result.toLowerCase()}`, t(`live_form_${result}`));
-        mark.title = t(`live_form_${result}_long`);
-        marks.append(mark);
+    left.append(inner);
+    bodyLeft.append(left);
+
+    const right = el("div", `lvd-st-row${mine}`);
+    for (const c of columns) {
+      if (c.key === "form") {
+        const marks = el("span", `lvd-st-c c-form lvd-st-form-marks`);
+        // The latest five, oldest first, as the provider gives them.
+        for (const result of (r.form || []).slice(-5)) {
+          const mark = el("span", `lvd-st-result is-${result.toLowerCase()}`, t(`live_form_${result}`));
+          mark.title = t(`live_form_${result}_long`);
+          marks.append(mark);
+        }
+        right.append(marks);
+      } else {
+        right.append(el("span", `lvd-st-c c-${c.key}`, valueText(r, c.key)));
       }
-      form.append(marks);
-      row.append(form);
     }
-    body.append(row);
+    bodyStrip.append(right);
   }
-  // Screen readers read the body table with its own (hidden) header row.
-  const srHead = head.cloneNode(true);
-  srHead.className = "lv-sr-head";
-  grid.append(srHead, body);
-  scroll.append(grid);
-  card.append(headWrap, scroll);
+  bodyClip.append(bodyStrip);
+  grid.append(headLeft, headClip, bodyLeft, bodyClip);
+
+  // What is read out: the same table as a real table, unseen.
+  const sr = el("table", "lv-sr");
+  const srHead = el("tr");
+  srHead.append(el("th", null, t("live_col_team")));
+  for (const c of columns) srHead.append(el("th", null, t(c.long)));
+  sr.append(srHead);
+  for (const r of table.rows) {
+    const row = el("tr");
+    row.append(el("td", null, `${r.rank} ${r.team.name}`));
+    for (const c of columns) {
+      row.append(el("td", null, c.key === "form" ? (r.form || []).map((x) => t(`live_form_${x}_long`)).join(", ") : valueText(r, c.key)));
+    }
+    sr.append(row);
+  }
+
+  card.append(grid, sr);
+  sideScroll(card, [headStrip, bodyStrip], [headClip, bodyClip]);
   return card;
 }
 
-// The page scrolls up and down, the numbers only sideways, so a swipe moves
-// one way at a time (owner, 2026-11-29). The pinned header follows the
-// numbers on every frame while they move: scroll events alone arrive late
-// on phones, and the header fell behind.
-function followScroll(scroll, headWrap) {
+// Sideways scrolling of the numbers, done here rather than by the browser:
+// the header strip and the rows get the very same position in the same
+// frame, so they never drift apart, and they stop at both ends (no rubber
+// band). The browser keeps the up-and-down scrolling of the page
+// (touch-action: pan-y), so a swipe moves one way only.
+function sideScroll(card, strips, clips) {
+  let x = 0;
+  let v = 0;
   let frame = 0;
-  let still = 0;
-  const step = () => {
-    const x = scroll.scrollLeft;
-    if (headWrap.scrollLeft !== x) {
-      headWrap.scrollLeft = x;
-      still = 0;
-    } else {
-      still += 1;
-    }
-    frame = still < 30 ? requestAnimationFrame(step) : 0;
+  let drag = null;
+  const max = () => Math.max(0, strips[1].scrollWidth - clips[1].clientWidth);
+  const put = (next) => {
+    x = Math.min(max(), Math.max(0, next));
+    for (const strip of strips) strip.style.transform = `translate3d(${-x}px, 0, 0)`;
   };
-  const start = () => {
-    headWrap.scrollLeft = scroll.scrollLeft;
-    still = 0;
-    if (!frame) frame = requestAnimationFrame(step);
+  const stop = () => {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
   };
-  for (const type of ["scroll", "touchstart", "touchmove", "touchend"]) {
-    scroll.addEventListener(type, start, { passive: true });
+  // A flick carries on and slows down, as native scrolling does.
+  const glide = () => {
+    let last = performance.now();
+    const step = (now) => {
+      const dt = Math.min(now - last, 32);
+      last = now;
+      v *= Math.pow(0.95, dt / 16);
+      put(x + v * dt);
+      frame = Math.abs(v) > 0.02 && x > 0 && x < max() ? requestAnimationFrame(step) : 0;
+    };
+    frame = requestAnimationFrame(step);
+  };
+  for (const clip of clips) {
+    clip.addEventListener("pointerdown", (e) => {
+      stop();
+      v = 0;
+      drag = { id: e.pointerId, from: e.clientX, start: x, lastX: e.clientX, lastT: e.timeStamp };
+      if (e.pointerType === "mouse") clip.setPointerCapture(e.pointerId);
+    });
+    clip.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const dt = e.timeStamp - drag.lastT;
+      if (dt > 0) v = 0.8 * ((drag.lastX - e.clientX) / dt) + 0.2 * v;
+      drag.lastX = e.clientX;
+      drag.lastT = e.timeStamp;
+      put(drag.start + (drag.from - e.clientX));
+    });
+    const end = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const idle = e.timeStamp - drag.lastT;
+      drag = null;
+      if (e.type === "pointerup" && idle < 80 && Math.abs(v) > 0.05) glide();
+    };
+    clip.addEventListener("pointerup", end);
+    clip.addEventListener("pointercancel", end);
+    // Trackpads and Shift + wheel on computers.
+    clip.addEventListener("wheel", (e) => {
+      const dx = e.deltaX || (e.shiftKey ? e.deltaY : 0);
+      if (!dx || Math.abs(dx) < Math.abs(e.deltaY) * (e.shiftKey ? 0 : 1)) return;
+      e.preventDefault();
+      stop();
+      put(x + dx);
+    }, { passive: false });
   }
-}
-
-// Give each pinned header cell the width of its column below (the wider of
-// the two), so the header and the rows line up.
-function alignStandingsHeads(root) {
-  for (const card of root.querySelectorAll(".lvd-st-card")) {
-    const headTable = card.querySelector(".lvd-st-head");
-    const bodyTable = card.querySelector(".lvd-st-scroll .lvd-st");
-    const firstRow = bodyTable?.tBodies[0]?.rows[0];
-    const heads = headTable?.rows[0]?.cells;
-    if (!firstRow || !heads) continue;
-    // Measure both as they lay out on their own...
-    for (const table of [headTable, bodyTable]) {
-      table.querySelector("colgroup")?.remove();
-      table.style.tableLayout = "auto";
-      table.style.width = "";
-    }
-    const widths = [...firstRow.cells].map((cell, i) => Math.ceil(Math.max(cell.getBoundingClientRect().width, heads[i]?.getBoundingClientRect().width || 0)));
-    const total = widths.reduce((a, b) => a + b, 0);
-    // Room to spare (wide screens): the team column takes it.
-    const spare = total < card.clientWidth;
-    // ...then give both the same fixed columns, the wider of the two.
-    for (const table of [headTable, bodyTable]) {
-      const cols = el("colgroup");
-      widths.forEach((w, i) => {
-        const col = el("col");
-        if (!(spare && i === 0)) col.style.width = `${w}px`;
-        cols.append(col);
-      });
-      table.prepend(cols);
-      table.style.tableLayout = "fixed";
-      table.style.width = `${Math.max(total, card.clientWidth)}px`;
-    }
-    card.querySelector(".lvd-st-headwrap").scrollLeft = card.querySelector(".lvd-st-scroll").scrollLeft;
-  }
+  // After a resize the end may have moved.
+  card.lvdClamp = () => put(x);
 }
 
 // ---- Info: when and where, as iOS lists it: a label and its value per row

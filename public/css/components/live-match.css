@@ -840,98 +840,140 @@
 
 /* ---------------------------------------------------------------- table tab */
 
-/* The competition's whole table. The team column stays put while the
-   numbers scroll sideways (as the Custom Leagues tables do on phones). */
-/* clip, not hidden: the pinned header inside must stay sticky. */
+/* The competition's whole table (owner, 2026-11-29). The team column stays
+   on the left; the numbers sit in one strip that slides sideways as a whole
+   (sideScroll in matchView.js), its header strip with it, so the two never
+   drift apart and stop at both ends. The header row stays pinned under the
+   score bar while the page scrolls. */
 .lvd-st-card {
   overflow: clip;
 }
 
-/* The header row, pinned right under the score bar while the page scrolls. */
-.lvd-st-headwrap {
-  position: sticky;
-  top: calc(var(--lv-sticky-top, 0px) + var(--lv-bar-h) + var(--lvd-mini-h) - var(--lvd-mini-lift));
-  z-index: 2;
-  overflow: hidden;
-  border-bottom: 0.5px solid var(--lv-line);
-  background: var(--lv-row-bg);
-  border-radius: var(--lv-radius) var(--lv-radius) 0 0;
-}
-
-.lvd-st-head {
-  table-layout: fixed;
-}
-
-.lvd-st-head th {
-  box-sizing: border-box;
-}
-
-.lvd-st-scroll .lvd-st td {
-  box-sizing: border-box;
-}
-
-/* The body's own copy of the header row is for screen readers only. */
-.lv-sr-head {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
-/* The first body row has no line above it: the header's edge is enough. */
-.lvd-st tbody tr:first-child td {
-  border-top: 0;
-}
-
-.lvd-st-scroll {
-  overflow-x: auto;
-  /* No rubber band sideways: at either end the numbers stay put, and the
-     pinned header with them (owner, 2026-11-29). */
-  overscroll-behavior-x: none;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.lvd-st-scroll::-webkit-scrollbar {
-  display: none;
-}
-
-.lvd-st {
-  min-width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
+.lvd-st-grid {
+  display: grid;
+  /* The names take what they need (more on wide screens), the numbers the
+     rest. */
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.lvd-st th {
-  padding: 0.625rem 0.5rem 0.5rem;
+/* The header row, pinned right under the score bar. */
+.lvd-st-hl,
+.lvd-st-hc {
+  position: sticky;
+  top: calc(var(--lv-sticky-top, 0px) + var(--lv-bar-h) + var(--lvd-mini-h) - var(--lvd-mini-lift));
+  z-index: 2;
+  border-bottom: 0.5px solid var(--lv-line);
+  background: var(--lv-row-bg);
+}
+
+.lvd-st-th {
   color: var(--lv-text-2);
   font-size: 0.75rem;
   font-weight: 600;
-  text-align: center;
 }
 
-.lvd-st td {
-  padding: 0.625rem 0.5rem;
-  border-top: 0.5px solid var(--lv-line);
-  text-align: center;
-}
-
-/* The team column: place, crest and the whole name, fixed at the left edge
-   (owner, 2026-11-29: names in full, the place close to the edge and to
-   the crest). */
-.lvd-st .lvd-st-team {
-  position: sticky;
-  left: 0;
-  z-index: 1;
+.lvd-st-hl {
+  display: flex;
+  align-items: center;
+  height: 2.25rem;
   padding-left: 0.375rem;
-  background: var(--lv-row-bg);
-  text-align: left;
+}
+
+.lvd-st-headrow {
+  height: 2.25rem;
+  border-top: 0;
+}
+
+/* The numbers' window: the browser keeps the up-and-down page scroll, the
+   sideways moves come to sideScroll. */
+.lvd-st-clip {
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.lvd-st-strip {
+  width: max-content;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* A line between the team column and the numbers. */
+.lvd-st-hl,
+.lvd-st-bl {
   box-shadow: 0.5px 0 0 var(--lv-line);
+}
+
+.lvd-st-bl {
+  position: relative;
+  z-index: 1;
+}
+
+.lvd-st-hl {
+  z-index: 3;
+}
+
+.lvd-st-row {
+  display: flex;
+  align-items: center;
+  height: 2.75rem;
+  border-top: 0.5px solid var(--lv-line);
+}
+
+.lvd-st-bl .lvd-st-row:first-child,
+.lvd-st-strip .lvd-st-row:first-child {
+  border-top: 0;
+}
+
+.lvd-st-team-row {
+  padding: 0 0.5rem 0 0.375rem;
+}
+
+/* The two teams of this match. */
+.lvd-st-row.is-match {
+  background: var(--lvd-row-2);
+}
+
+/* The columns, the same width in the header and in every row. */
+.lvd-st-c {
+  flex: none;
+  text-align: center;
+}
+
+.c-played,
+.c-goalsFor,
+.c-goalsAgainst {
+  width: 2.25rem;
+}
+
+.c-goalDifference,
+.c-points {
+  width: 2.75rem;
+}
+
+.c-won,
+.c-drawn,
+.c-lost {
+  width: 2rem;
+}
+
+.lvd-st-row .c-points {
+  font-weight: 700;
+}
+
+.lvd-st-headrow .c-points {
+  font-weight: 600;
+}
+
+.c-form {
+  display: flex;
+  justify-content: center;
+  gap: 0.1875rem;
+  width: 7.75rem;
+  padding-right: 0.5rem;
 }
 
 .lvd-st-team-inner {
@@ -957,27 +999,6 @@
   font-weight: 600;
 }
 
-.lvd-st .lvd-st-num {
-  min-width: 2rem;
-}
-
-.lvd-st .lvd-st-pts {
-  font-weight: 700;
-}
-
-.lvd-st th.lvd-st-pts {
-  font-weight: 600;
-}
-
-.lvd-st .lvd-st-form {
-  padding-right: 0.75rem;
-}
-
-.lvd-st-form-marks {
-  display: inline-flex;
-  gap: 0.1875rem;
-}
-
 .lvd-st-result {
   display: grid;
   place-items: center;
@@ -1000,18 +1021,6 @@
 
 .lvd-st-result.is-l {
   background: var(--lv-live);
-}
-
-/* The two teams of this match. */
-.lvd-st tr.is-match td {
-  background: var(--lvd-row-2);
-}
-
-/* Wide screens: everything fits, the names get the room left over. */
-@container lvd (min-width: 44rem) {
-  .lvd-st .lvd-st-team {
-    width: 100%;
-  }
 }
 
 /* ---------------------------------------------------------------- line-ups */
@@ -1832,7 +1841,8 @@
     display: none;
   }
 
-  .lvd-st-headwrap {
+  .lvd-st-hl,
+  .lvd-st-hc {
     top: var(--lv-sticky-top, 0px);
   }
 
