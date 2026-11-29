@@ -863,9 +863,11 @@
   font-size: 0.875rem;
 }
 
+/* As wide as the team crest above (18px), with the same gap after it, so
+   the numbers stand under the crest and the names under the team name. */
 .lvd-bench-number {
   flex: none;
-  width: 1.5rem;
+  width: 1.125rem;
   color: var(--lv-text-2);
   font-variant-numeric: tabular-nums;
   text-align: right;
