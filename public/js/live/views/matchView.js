@@ -528,10 +528,14 @@ function drawEvent(e) {
   } else {
     const note = e.type === "var"
       ? (e.detail ? t(`live_var_${e.detail}`) : t("live_var_check"))
-      : e.assist ? t("live_assist", { name: e.assist }) : look.note ? t(look.note) : null;
+      : look.note ? t(look.note) : null;
     lines = [e.player ? nameEl("lvd-event-main", e.player) : el("span", "lvd-event-main", t(look.label))];
-    if (note) lines.push(el("span", "lvd-event-sub", note));
-    label = [t(look.label), e.player, note && note !== t(look.label) ? note : null].filter(Boolean).join(", ");
+    // The passer's name alone under the scorer (no "Assist:" word, owner);
+    // screen readers still hear "Assist".
+    if (e.assist) lines.push(nameEl("lvd-event-sub", e.assist));
+    else if (note) lines.push(el("span", "lvd-event-sub", note));
+    const said = e.assist ? t("live_assist", { name: e.assist }) : note;
+    label = [t(look.label), e.player, said && said !== t(look.label) ? said : null].filter(Boolean).join(", ");
   }
   text.append(...lines);
   // A short line from the minute to the event, on the event's side.

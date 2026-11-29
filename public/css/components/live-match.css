@@ -520,17 +520,18 @@
   flex: none;
   width: 0.625rem;
   height: 1px;
-  background: rgba(235, 235, 245, 0.3);
 }
 
 /* A little room between the minute and the line, so an added "+2" never
-   touches it. */
+   touches it. The line fades: light at the minute, darker at the event. */
 .lvd-event--away .lvd-event-link {
   margin-left: 0.375rem;
+  background: linear-gradient(to right, rgba(235, 235, 245, 0.55), rgba(235, 235, 245, 0.08));
 }
 
 .lvd-event--home .lvd-event-link {
   margin-right: 0.375rem;
+  background: linear-gradient(to left, rgba(235, 235, 245, 0.55), rgba(235, 235, 245, 0.08));
 }
 
 /* A substitution line: the name shortens, the arrow keeps its place. */
