@@ -499,6 +499,9 @@ function drawEvent(e) {
   const iconClass = `lvd-event-icon ${look.className || ""}`.trim();
   const mark = look.icon === "ball" || look.icon === "missed"
     ? ball(iconClass, { missed: look.icon === "missed" })
+    // A card is drawn on its own size (no empty room at its sides), so it
+    // can stand as close to the minute as the ball does.
+    : look.icon === "card" ? icon(ICONS.card, iconClass, { viewBox: "7 4 10 16" })
     : look.icon ? icon(ICONS[look.icon], iconClass, { strokeWidth: 1.8 }) : null;
   const text = el("div", "lvd-event-text");
 

@@ -1139,3 +1139,21 @@
   width: 0.8125rem;
   height: 0.8125rem;
 }
+
+/* Cards: 9 by 14px, the ball's height. Their 20px place is kept (names stay
+   lined up), with only 3px on the side facing the minute, as the ball has. */
+.lvd .lvd-event-icon.is-yellow,
+.lvd .lvd-event-icon.is-red {
+  width: 0.5625rem;
+  height: 0.875rem;
+}
+
+.lvd .lvd-event--away .lvd-event-icon.is-yellow,
+.lvd .lvd-event--away .lvd-event-icon.is-red {
+  margin: 0 0.5rem 0 0.1875rem;
+}
+
+.lvd .lvd-event--home .lvd-event-icon.is-yellow,
+.lvd .lvd-event--home .lvd-event-icon.is-red {
+  margin: 0 0.1875rem 0 0.5rem;
+}
