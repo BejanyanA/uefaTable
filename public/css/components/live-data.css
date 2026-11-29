@@ -1363,19 +1363,12 @@ body.lv-sheet-open {
 
 /* Phones: the content's left and right edges line up with the Back button
    and the menu button in the bar above (owner, 2026-11-30). The bar has 8px
-   at each side (6px from 368px down); the card keeps the same and no side
+   at each side at every phone width; the card keeps the same and no side
    padding of its own. Live / All (with the match sheet) and Standings. */
 @media (max-width: 768px) {
   .liveDataPage[data-live-tab="allGames"] .liveWidgetCard,
   .liveDataPage[data-live-tab="standings"] .liveWidgetCard {
     margin-inline: 8px;
     padding-inline: 0;
-  }
-}
-
-@media (max-width: 368px) {
-  .liveDataPage[data-live-tab="allGames"] .liveWidgetCard,
-  .liveDataPage[data-live-tab="standings"] .liveWidgetCard {
-    margin-inline: 6px;
   }
 }

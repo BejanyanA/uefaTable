@@ -23,7 +23,9 @@ Also read `ios-mobile-style` (phones look like iOS), `corner-radius` and
 - **Tapping a row opens the match like an iOS sheet:** it rises from the
   bottom (`lvd-in`, 0.38s). While it is open, `body.live-match-open` hides
   the Live / Standings / Matches bar and the Back button. A round chevron
-  (`.lvd-close`, round on purpose) sits before the tabs and closes it.
+  (`.lvd-close`, round on purpose, the same grey glass,
+  blur and fine light rim as the Back and menu buttons in the Live bar) sits
+  before the tabs and closes it.
 - **The address carries the match:** `?match=<id>` (and `?date=` for another
   day). Opening from the list pushes one history entry (`fromList`), so the
   browser's Back closes it. Opened from a link, closing replaces the address
@@ -42,6 +44,11 @@ Also read `ios-mobile-style` (phones look like iOS), `corner-radius` and
   otherwise leave Live.
 - **A pitfall:** `animationend` bubbles from children; only trust it when
   `e.target === root`.
+
+- **Side edges on phones:** the content of Live / All, the match sheet and
+  Standings runs 8px from each screen edge, exactly under the Back button and
+  the menu button (`.liveWidgetCard` margin 8px, no side padding, in
+  live-data.css). Edge-to-edge parts (the pitch) still use the full width.
 
 ## 2. Tabs and the address
 

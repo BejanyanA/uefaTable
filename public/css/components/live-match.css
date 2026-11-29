@@ -69,19 +69,29 @@ body.live-match-open .liveDataPage {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: var(--lvd-seg-track);
-  color: var(--lv-text);
+  /* The same round glass button as Back and the menu button in the Live bar
+     (owner, 2026-11-30): grey glass, blur, a fine light rim. */
+  background: rgba(120, 120, 128, 0.24);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  backdrop-filter: blur(12px) saturate(180%);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.28);
+  color: #fff;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lvd-close:active {
+  background: rgba(120, 120, 128, 0.36);
 }
 
 .lvd-close-icon {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
 }
 
 @media (hover: hover) {
   .lvd-close:hover {
-    background: var(--lvd-seg-on);
+    background: rgba(120, 120, 128, 0.36);
   }
 }
 
