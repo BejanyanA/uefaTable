@@ -415,7 +415,9 @@ function drawScorers(match) {
         if (e.type === "own_goal") times.append(` (${t("live_og_short")})`);
       });
       times.setAttribute("aria-label", events.map((e) => eventMinute(e)).join(", "));
-      item.append(ball("lvd-scorer-icon"), label, times);
+      // The ball and the minutes next to the middle, the name outside: the
+      // minutes stay in one place however long the name is.
+      item.append(ball("lvd-scorer-icon"), times, label);
       list.append(item);
     }
     box.append(list);
