@@ -746,6 +746,12 @@
   background: #fff;
 }
 
+/* On white, a card gets a thin dark edge so a yellow one still shows. */
+.lvd-player--away .lvd-player-marks .lvd-mark-card rect {
+  stroke: rgba(0, 0, 0, 0.6);
+  stroke-width: 1.6;
+}
+
 .lvd-player-marks svg.lv-ball.lvd-mark {
   padding: 0;
   background: none;
