@@ -685,7 +685,8 @@ function drawPlayer(p, which) {
 function appendMarks(box, p, { withMinutes }) {
   for (let i = 0; i < (p.goals || 0); i++) box.append(ball("lvd-mark lvd-mark-goal"));
   for (let i = 0; i < (p.ownGoals || 0); i++) box.append(ball("lvd-mark lvd-mark-goal is-own"));
-  if (p.card) box.append(icon(ICONS.card, `lvd-mark lvd-mark-card is-${p.card}`));
+  // The card fills more of its small circle (a tighter drawing area).
+  if (p.card) box.append(icon(ICONS.card, `lvd-mark lvd-mark-card is-${p.card}`, { viewBox: "4 2 16 20" }));
   if (Number.isInteger(p.offAt)) {
     box.append(icon(ICONS.down, "lvd-mark lvd-mark-off", { strokeWidth: 2.6 }));
     if (withMinutes) box.append(el("span", "lvd-mark-min", `${p.offAt}'`));

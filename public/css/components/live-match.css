@@ -746,10 +746,15 @@
   background: #fff;
 }
 
-/* On white, a card gets a thin dark edge so a yellow one still shows. */
+/* On white, a card gets a light dark edge, and a yellow one a deeper,
+   fuller yellow, so it reads as yellow at once (owner, 2026-11-29). */
 .lvd-player--away .lvd-player-marks .lvd-mark-card rect {
-  stroke: rgba(0, 0, 0, 0.6);
-  stroke-width: 1.6;
+  stroke: rgba(0, 0, 0, 0.35);
+  stroke-width: 1.2;
+}
+
+.lvd-player--away .lvd-player-marks .lvd-mark-card.is-yellow {
+  color: #ffc400;
 }
 
 .lvd-player-marks svg.lv-ball.lvd-mark {
