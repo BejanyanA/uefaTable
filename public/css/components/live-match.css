@@ -56,6 +56,10 @@
   top: 100%;
   left: 0;
   right: 0;
+  /* As wide as the tab row above it, so on wide screens the names stay
+     close to the score. */
+  max-width: 30rem;
+  margin-inline: auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
