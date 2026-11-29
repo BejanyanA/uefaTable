@@ -112,6 +112,11 @@ Shapes and sizes:
   but taps go through them. Match rows could not be opened on phones until it
   was removed (2026-11-29). Test taps with real hit-testing
   (`document.elementFromPoint`) at phone size, not only by clicking in code.
+- **Exception, owner 2026-11-29: Android devices.** The match Statistics
+  follow the device: iOS on Apple devices (and anywhere else), Material 3 on
+  Android (`deviceLook()` in `public/js/live/views/dom.js` sets
+  `data-look="android"`; styles in `live-match.css`). Only the owner widens
+  this to other screens.
 - **Menus and popovers go on the page, not inside the header.** A blur
   inside an element that already has a blur (the site header) only sees that
   element, so the menu looks flat. Append floating panels to `document.body`

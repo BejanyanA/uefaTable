@@ -13,7 +13,7 @@ import {
 } from "../format.js";
 import { createMatchStore } from "../matchStore.js";
 import { activeTimeZone, TIMEZONE_EVENT } from "../settings.js";
-import { ball, el, icon, logo } from "./dom.js";
+import { ball, deviceLook, el, icon, logo } from "./dom.js";
 
 const t = (key, vars) => {
   const text = (langMap[currentLang] && langMap[currentLang][key]) || langMap.en[key] || key;
@@ -116,6 +116,9 @@ function createView(container, id, preview) {
   };
 
   root.dataset.tab = self.tab;
+  // Statistics follow the device: iOS on Apple devices, Material (Android)
+  // on Android (owner, 2026-11-29).
+  root.dataset.look = deviceLook();
   drawTabs(self);
   listenForSwipes(self, body);
   self.store = createMatchStore({ api, id, onChange: (state) => draw(self, state) });

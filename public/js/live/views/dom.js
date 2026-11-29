@@ -67,3 +67,14 @@ export function ball(className, { missed = false } = {}) {
     + (missed ? '<path d="M4.2 19.8L19.8 4.2" stroke="#ff453a" stroke-width="2.6" stroke-linecap="round"/>' : "");
   return svg;
 }
+
+// Which platform's look to follow: "android" on Android phones and tablets,
+// "apple" on iPhone, iPad and Mac, "other" elsewhere (drawn like Apple).
+export function deviceLook() {
+  const ua = navigator.userAgent || "";
+  const platform = navigator.userAgentData?.platform || "";
+  if (/android/i.test(platform) || /Android/i.test(ua)) return "android";
+  // iPadOS reports itself as a Mac; both are Apple.
+  if (/iPhone|iPad|iPod|Macintosh|Mac OS X/i.test(ua) || /macOS|iOS/i.test(platform)) return "apple";
+  return "other";
+}

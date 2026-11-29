@@ -1018,6 +1018,81 @@
   min-width: 0.25rem;
 }
 
+/* Android: the statistics in Material 3 (dark), as Android apps draw them
+   (owner, 2026-11-29). Apple devices and the rest keep the iOS look above.
+   Material's tonal surface and its blue primary (from the site's blue), the
+   side ahead as a filled value chip and a primary bar, the other in the
+   outline grey. Corners stay the site's radius. */
+.lvd[data-look="android"] .lvd-stats {
+  --md-primary: #a8c7fa;
+  --md-on-primary: #062e6f;
+  --md-surface: #1e1f22;
+  --md-on-surface: #e3e3e3;
+  --md-on-surface-variant: #c4c7c5;
+  --md-track: #3c3e42;
+  --md-outline: #8e918f;
+  padding: 0.75rem 1rem 1rem;
+  background: var(--md-surface);
+  font-family: Roboto, "Google Sans", system-ui, sans-serif;
+}
+
+.lvd[data-look="android"] .lvd-stat {
+  row-gap: 0.5rem;
+  padding: 0.75rem 0;
+}
+
+.lvd[data-look="android"] .lvd-stat-label {
+  color: var(--md-on-surface-variant);
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0.016em;
+}
+
+.lvd[data-look="android"] .lvd-stat-value {
+  min-width: 2.5rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--lv-radius);
+  color: var(--md-on-surface);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-align: center;
+}
+
+.lvd[data-look="android"] .lvd-stat-value:first-child {
+  justify-self: start;
+}
+
+.lvd[data-look="android"] .lvd-stat-value:nth-child(3) {
+  justify-self: end;
+}
+
+.lvd[data-look="android"] .lvd-stat-value.is-lead {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+}
+
+.lvd[data-look="android"] .lvd-stat-bars {
+  gap: 0.5rem;
+}
+
+.lvd[data-look="android"] .lvd-bar-track {
+  height: 0.25rem;
+  background: var(--md-track);
+}
+
+.lvd[data-look="android"] .lvd-bar-fill {
+  background: var(--md-outline);
+}
+
+.lvd[data-look="android"] .lvd-bar-fill.is-lead {
+  background: var(--md-primary);
+}
+
+.lvd[data-look="android"] .lvd-stat--split .lvd-stat-bars {
+  gap: 0.375rem;
+  height: 0.375rem;
+}
+
 /* ---------------------------------------------------------------- loading */
 
 .lvd-skel-head {
