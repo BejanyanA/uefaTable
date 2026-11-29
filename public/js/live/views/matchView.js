@@ -1367,11 +1367,10 @@ function fitPitchNames(root) {
   if (!pitch) return;
   const box = pitch.getBoundingClientRect();
   if (box.width === 0) return;
-  // The lines are 2 units in from the edge: of 68 across a standing pitch,
-  // of 105 along a lying one.
-  const inset = box.width * (box.width > box.height ? 2 / 105 : 2 / 68);
-  const sideLeft = box.left + inset;
-  const sideRight = box.right - inset;
+  // A name may reach the edge of the grass (past the side line) in a
+  // crowded row, rather than be cut.
+  const sideLeft = box.left + 3;
+  const sideRight = box.right - 3;
   const players = [...pitch.querySelectorAll(".lvd-player")].map((node) => {
     const disc = node.querySelector(".lvd-player-disc").getBoundingClientRect();
     return { label: node.querySelector(".lvd-player-name"), x: disc.left + disc.width / 2, y: disc.top + disc.height / 2 };
@@ -1390,6 +1389,7 @@ function fitPitchNames(root) {
     nameNode.textContent = label.dataset.full || nameNode.textContent;
     label.style.transform = "";
     label.style.maxWidth = "";
+    label.classList.remove("is-tight");
     let left = sideLeft;
     let right = sideRight;
     for (const q of players) {
@@ -1408,6 +1408,8 @@ function fitPitchNames(root) {
       if (textWidth(label) <= room) break;
       if (next && next.length < nameNode.textContent.length) nameNode.textContent = next;
     }
+    // Still too long: a size smaller before any dots.
+    if (textWidth(label) > room) label.classList.add("is-tight");
     // Centred under the photo; moved inward if it sticks out of its share.
     const rect = label.getBoundingClientRect();
     if (rect.right > right) label.style.transform = `translateX(${Math.floor(right - rect.right)}px)`;

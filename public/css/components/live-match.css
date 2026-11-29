@@ -1355,6 +1355,11 @@ body.live-match-open .liveDataPage {
 }
 
 /* The shirt number before the name (owner, 2026-11-29). */
+/* A name in a crowded row (five across): a size smaller before it is cut. */
+.lvd-player-name.is-tight {
+  font-size: 0.625rem;
+}
+
 .lvd-player-num {
   margin-right: 0.25em;
   color: rgba(255, 255, 255, 0.7);
