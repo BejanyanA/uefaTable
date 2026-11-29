@@ -850,13 +850,29 @@
   transform: translateX(-50%);
 }
 
-/* "2" beside the ball for two goals, instead of two balls. */
+/* Two goals or more: one ball with the count on it, in a small red badge
+   at its corner (owner, 2026-11-29). */
+.lvd-mark-goals {
+  position: relative;
+  display: inline-flex;
+}
+
 .lvd-mark-count {
+  position: absolute;
+  right: -0.25rem;
+  bottom: -0.25rem;
+  display: grid;
+  place-items: center;
+  min-width: 0.6875rem;
+  height: 0.6875rem;
+  padding: 0 0.125rem;
+  border-radius: var(--lv-radius);
+  background: #ff3b30;
   color: #fff;
-  font-size: 0.625rem;
+  font-size: 0.5rem;
   font-weight: 700;
   line-height: 1;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  font-variant-numeric: tabular-nums;
 }
 
 /* The signs on the pitch sit on a small black circle (owner, 2026-11-29:

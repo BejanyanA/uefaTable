@@ -798,8 +798,11 @@ function appendMarks(box, p, { withMinutes }) {
   // One ball, and a small count when there are more (owner, 2026-11-29).
   const goals = (count, className) => {
     if (!count) return;
-    box.append(ball(className));
-    if (count > 1) box.append(el("span", "lvd-mark-count", String(count)));
+    if (count === 1) { box.append(ball(className)); return; }
+    // More than one: the count sits on the ball, in a small red badge.
+    const holder = el("span", "lvd-mark-goals");
+    holder.append(ball(className), el("span", "lvd-mark-count", String(count)));
+    box.append(holder);
   };
   goals(p.goals || 0, "lvd-mark lvd-mark-goal");
   goals(p.ownGoals || 0, "lvd-mark lvd-mark-goal is-own");
