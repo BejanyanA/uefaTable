@@ -849,6 +849,11 @@ body.live-match-open .liveDataPage {
   text-align: left;
 }
 
+/* "Team" over the names, past the crest (owner, 2026-11-30). */
+.lvd-table th.lvd-table-team {
+  padding-left: calc(0.25rem + 20px + 0.5rem);
+}
+
 .lvd-table-team-inner {
   display: flex;
   align-items: center;
@@ -972,12 +977,6 @@ body.live-match-open .liveDataPage {
   min-width: max-content;
 }
 
-/* A line between the team column and the numbers. */
-.lvd-st-hl,
-.lvd-st-bl {
-  box-shadow: 0.5px 0 0 var(--lv-line);
-}
-
 .lvd-st-bl {
   position: relative;
   z-index: 1;
@@ -1067,8 +1066,21 @@ body.live-match-open .liveDataPage {
   text-align: center;
 }
 
-.lvd-st-team-inner .lvd-table-crest {
+.lvd-st-team-inner .lvd-table-crest,
+.lvd-st-crest-space {
   margin-right: 0.25rem;
+}
+
+/* The header's text is smaller (0.75rem against 0.875rem): its "#" column
+   is made as wide as the rows' two digits. */
+.lvd-st-hl .lvd-st-rank {
+  min-width: calc(2ch * 7 / 6);
+}
+
+/* Where the crest is in the rows, so "Team" starts over the names. */
+.lvd-st-crest-space {
+  flex: none;
+  width: 20px;
 }
 
 .lvd-st-name {

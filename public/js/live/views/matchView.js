@@ -665,8 +665,8 @@ function drawTable(data) {
     return cell;
   };
   headRow.append(
-    th("", null, "lvd-table-rank"),
-    th("", null, "lvd-table-team"),
+    th(t("live_col_rank"), t("live_col_rank_long"), "lvd-table-rank"),
+    th(t("live_col_team"), null, "lvd-table-team"),
     th(t("live_col_played"), t("live_col_played_long"), "lvd-table-num"),
     th(t("live_col_gd"), t("live_col_gd_long"), "lvd-table-num"),
     th(t("live_col_pts"), t("live_col_pts_long"), "lvd-table-num lvd-table-pts"),
@@ -810,10 +810,10 @@ function tableView(table, view) {
   return { ...table, rows: rows.map((r, i) => ({ ...r, rank: i + 1 })) };
 }
 
-// The form table: the last five results, then their points.
+// The form table: the last five results only (owner, 2026-11-30); it is
+// still ordered by the points they bring.
 const FORM_COLUMNS = [
   { key: "form", label: "live_col_form", long: "live_col_form_long" },
-  { key: "points", label: "live_col_pts", long: "live_col_pts_long" },
 ];
 
 // P, GD and PTS first, in view next to the names; the rest are reached by
@@ -844,7 +844,13 @@ function drawStandingsTable(table, ids, columns) {
   const grid = el("div", "lvd-st-grid");
   grid.setAttribute("aria-hidden", "true");
 
-  const headLeft = el("div", "lvd-st-hl lvd-st-th", t("live_col_team"));
+  // "#" over the places and "Team" over the names (owner, 2026-11-30): the
+  // same layout as a row, with an empty space where the crest is.
+  const headLeft = el("div", "lvd-st-hl lvd-st-th");
+  const headInner = el("span", "lvd-st-team-inner");
+  const crestSpace = el("span", "lvd-st-crest-space");
+  headInner.append(el("span", "lvd-st-rank", t("live_col_rank")), crestSpace, el("span", null, t("live_col_team")));
+  headLeft.append(headInner);
   const headClip = el("div", "lvd-st-clip lvd-st-hc");
   const headStrip = el("div", "lvd-st-strip");
   const headRow = el("div", "lvd-st-row lvd-st-headrow");
@@ -890,7 +896,7 @@ function drawStandingsTable(table, ids, columns) {
   // What is read out: the same table as a real table, unseen.
   const sr = el("table", "lv-sr");
   const srHead = el("tr");
-  srHead.append(el("th", null, t("live_col_team")));
+  srHead.append(el("th", null, `${t("live_col_rank_long")}, ${t("live_col_team")}`));
   for (const c of columns) srHead.append(el("th", null, t(c.long)));
   sr.append(srHead);
   for (const r of table.rows) {
