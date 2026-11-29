@@ -743,15 +743,17 @@ function drawLineups(data) {
     column.setAttribute("aria-label", match[which].team.name);
     const list = el("ul", "lvd-bench-list");
     for (const p of lineups[which]?.substitutes || []) {
+      // The photo with its signs on the corners, as on the pitch; under the
+      // name, the shirt number and the position (owner, 2026-11-29).
       const item = el("li", "lvd-bench-player");
-      item.append(
-        face(p.photo),
-        el("span", "lvd-bench-number", Number.isInteger(p.number) ? String(p.number) : ""),
-        el("span", "lvd-bench-name", p.name),
-      );
-      const marks = el("span", "lvd-bench-marks");
-      appendMarks(marks, p, { withMinutes: true });
-      item.append(marks);
+      const photo = face(p.photo);
+      cornerMarks(photo, p);
+      const text = el("span", "lvd-bench-text");
+      text.append(el("span", "lvd-bench-name", p.name));
+      const meta = [Number.isInteger(p.number) ? String(p.number) : "", p.position ? t(`live_pos_${p.position}`) : ""]
+        .filter(Boolean).join(" · ");
+      if (meta) text.append(el("span", "lvd-bench-meta", meta));
+      item.append(photo, text);
       list.append(item);
     }
     column.append(list);
@@ -1016,17 +1018,7 @@ function drawPlayer(p, which) {
   node.style.setProperty("--x", `${p.x}%`);
   node.style.setProperty("--y", `${p.y}%`);
   const disc = face(p.photo, { className: "lvd-player-disc" });
-  // Signs at the photo's corners, never over it (owner, 2026-11-29): goals
-  // at the top right, a card at the top left, coming on or off at the
-  // bottom right.
-  const corner = (where, marks) => {
-    const box = el("span", `lvd-player-marks lvd-player-marks--${where}`);
-    appendMarks(box, marks, { withMinutes: false });
-    if (box.childNodes.length > 0) disc.append(box);
-  };
-  corner("goals", { goals: p.goals, ownGoals: p.ownGoals });
-  corner("card", { card: p.card });
-  corner("subs", { offAt: p.offAt, onAt: p.onAt });
+  cornerMarks(disc, p);
   // The shirt number before the name.
   const label = el("span", "lvd-player-name");
   if (Number.isInteger(p.number)) label.append(el("span", "lvd-player-num", String(p.number)));
@@ -1038,6 +1030,19 @@ function drawPlayer(p, which) {
   node.append(disc, label);
   node.title = p.name;
   return node;
+}
+
+// Signs on a player's photo corners (owner, 2026-11-29): goals at the top
+// right, a card at the top left, coming on or off at the bottom right.
+function cornerMarks(photo, p) {
+  const corner = (where, marks) => {
+    const box = el("span", `lvd-player-marks lvd-player-marks--${where}`);
+    appendMarks(box, marks, { withMinutes: false });
+    if (box.childNodes.length > 0) photo.append(box);
+  };
+  corner("goals", { goals: p.goals, ownGoals: p.ownGoals });
+  corner("card", { card: p.card });
+  corner("subs", { offAt: p.offAt, onAt: p.onAt });
 }
 
 // Small signs of what a player did: goals, a card, coming on or off.
