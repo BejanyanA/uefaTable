@@ -1125,6 +1125,9 @@ api-sports-widget .standings-table tbody tr:nth-child(2) td:first-child::after {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+    /* Taller than the letters: the clip that makes the dots must not cut off
+       what hangs below the line (Armenian ղ, յ, ց, ք). */
+    line-height: 1.35;
   }
 }
 
