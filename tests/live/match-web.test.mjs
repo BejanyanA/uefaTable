@@ -110,3 +110,9 @@ test("the store says how many tries in a row failed", async () => {
   assert.equal(store.state.failures, 0);
   store.stop();
 });
+
+test("an event minute in two parts, for small added time", async () => {
+  const { eventMinuteParts } = await import("../../public/js/live/format.js");
+  assert.deepEqual(eventMinuteParts({ minute: 90, addedTime: 2 }), { minute: "90'", added: "+2" });
+  assert.deepEqual(eventMinuteParts({ minute: 67, addedTime: null }), { minute: "67'", added: "" });
+});

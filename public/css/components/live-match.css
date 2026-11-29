@@ -451,15 +451,26 @@
   white-space: nowrap;
 }
 
-/* Player names a size smaller (owner, 2026-11-29). */
+/* Player names smaller (owner, 2026-11-29). */
 .lvd-event-main {
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
 .lvd-event-sub {
   color: var(--lv-text-2);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
+}
+
+/* Added time: small, red, at the top right of the minute ("90" "+2"), the
+   red the match list uses for it. */
+.lvd-event-added {
+  margin-left: 0.0625rem;
+  color: var(--lv-live);
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 0;
+  vertical-align: 0.5em;
 }
 
 .lvd-arrow {

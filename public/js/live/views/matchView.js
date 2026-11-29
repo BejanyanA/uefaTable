@@ -8,7 +8,7 @@
 import { langMap, currentLang } from "../../modules/LanguageManager.js";
 import * as api from "../api.js";
 import {
-  dateParts, eventMinute, kickoffDateTime, kickoffTime, localDate, matchStatus,
+  dateParts, eventMinute, eventMinuteParts, kickoffDateTime, kickoffTime, localDate, matchStatus,
   scoreText, statShares, statText, updatedAgo,
 } from "../format.js";
 import { createMatchStore } from "../matchStore.js";
@@ -218,6 +218,9 @@ function pickTab(self, key, slide = null) {
   }
   self.slide = slide;
   self.tab = key;
+  // Every tab starts at its top, not where the last one was left.
+  document.body.scrollTo({ top: 0, behavior: "instant" });
+  window.scrollTo({ top: 0, behavior: "instant" });
   // The teams and the score belong to Summary only (owner, 2026-11-29).
   self.root.dataset.tab = key;
   for (const button of self.seg.children) {
@@ -522,7 +525,11 @@ function drawEvent(e) {
   if (e.type === "substitution") what.append(text);
   else what.append(mark, text);
 
-  const minute = el("span", "lvd-event-min", eventMinute(e));
+  // Added time as a small red "+2" at the top right of the minute's last
+  // digit ("90" then "+2", in the place of the minute mark).
+  const parts = eventMinuteParts(e);
+  const minute = el("span", "lvd-event-min", parts.added ? parts.minute.replace(/'$/, "") : parts.minute);
+  if (parts.added) minute.append(el("sup", "lvd-event-added", parts.added));
   item.setAttribute("aria-label", `${eventMinute(e)} ${label}`);
   // The minute sits in the middle: home events to its left, away to its right.
   const empty = el("div", "lvd-event-what");

@@ -122,6 +122,14 @@ export function updatedAgo(updatedAtIso, now) {
   return { key: "live_updated_min", n: minutes };
 }
 
+// The same in two parts, so added time can be drawn small:
+// { minute: "90'", added: "+2" } (added is "" without added time).
+export function eventMinuteParts(event) {
+  if (!Number.isInteger(event.minute)) return { minute: "", added: "" };
+  const added = Number.isInteger(event.addedTime) && event.addedTime > 0 ? `+${event.addedTime}` : "";
+  return { minute: `${event.minute}'`, added };
+}
+
 // When an event happened: "67'", "90+2'".
 export function eventMinute(event) {
   if (!Number.isInteger(event.minute)) return "";
