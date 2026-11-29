@@ -59,18 +59,19 @@ body.live-match-open .liveDataPage {
 
 /* The chevron that takes the match down, before the tabs: the round iOS
    button (round on purpose, like the Back button; corner-radius skill). */
-.lvd-close {
+.lv .lvd-close {
   flex: none;
   display: grid;
   place-items: center;
   width: 36px;
   height: 36px;
-  margin-right: 0.5rem;
   padding: 0;
   border: 0;
   border-radius: 50%;
   /* The same round glass button as Back and the menu button in the Live bar
-     (owner, 2026-11-30): grey glass, blur, a fine light rim. */
+     (owner, 2026-11-30): grey glass, blur, a fine light rim. ".lv ." because
+     the general ".lv button" rule (live-day.css) clears backgrounds and
+     margins and would otherwise win. */
   background: rgba(120, 120, 128, 0.24);
   -webkit-backdrop-filter: blur(12px) saturate(180%);
   backdrop-filter: blur(12px) saturate(180%);
@@ -80,7 +81,7 @@ body.live-match-open .liveDataPage {
   -webkit-tap-highlight-color: transparent;
 }
 
-.lvd-close:active {
+.lv .lvd-close:active {
   background: rgba(120, 120, 128, 0.36);
 }
 
@@ -90,7 +91,7 @@ body.live-match-open .liveDataPage {
 }
 
 @media (hover: hover) {
-  .lvd-close:hover {
+  .lv .lvd-close:hover {
     background: rgba(120, 120, 128, 0.36);
   }
 }
