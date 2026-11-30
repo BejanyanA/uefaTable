@@ -218,10 +218,81 @@
    opened competition's tabs (owner, 2026-11-30): Overview, Matches, Table,
    Player stats, Team stats. Drawn by competitionTabs.js. */
 
-/* The tab row, at the top of the sheet's content (the match screen's
-   segmented track, .lvd-seg-track in live-match.css). */
-.lvc-tabs {
-  margin: 0 0 1rem;
+/* The tab row: pinned right under the sheet's header while the content
+   scrolls, no track, the selected tab underlined like the selected day of
+   the Live list (owner, 2026-11-30). The page's frosted top band grows to
+   sit behind it (live-data.css). Its row still scrolls sideways and fades at
+   its ends when the words do not fit (fadeRowEnds). */
+.lvs-sheet {
+  --lvc-tabs-h: 2.75rem;
+}
+
+.lvd-seg-track.lvc-tabs {
+  position: sticky;
+  top: calc(var(--lv-sticky-top, 0px) + var(--lv-bar-h));
+  z-index: 19;
+  height: var(--lvc-tabs-h);
+  margin: 0 0 0.75rem;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.lvc-tabs > .lvd-seg {
+  height: 100%;
+  gap: 0;
+  border-radius: 0;
+}
+
+.lv .lvc-tabs .lvd-seg-button,
+.lv .lvc-tabs .lvd-seg-button[aria-selected="true"] {
+  position: relative;
+  height: 100%;
+  padding: 0 0.75rem;
+  border-radius: 0;
+  background: none;
+  color: var(--lv-text-2);
+  font-weight: 600;
+}
+
+.lv .lvc-tabs .lvd-seg-button[aria-selected="true"] {
+  color: var(--lv-text);
+}
+
+.lv .lvc-tabs .lvd-seg-button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.25rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--lv-accent);
+}
+
+@media (hover: hover) {
+  .lv .lvc-tabs .lvd-seg-button[aria-selected="false"]:hover {
+    background: none;
+    color: var(--lv-text);
+  }
+}
+
+/* The table's pinned header row sits under the pinned tab row. */
+.lvs-sheet .lvd-st-hl,
+.lvs-sheet .lvd-st-hc {
+  top: calc(var(--lv-sticky-top, 0px) + var(--lv-bar-h) + var(--lvc-tabs-h));
+}
+
+/* A phone on its side: the header scrolls away, so does the tab row. */
+@media (max-height: 30rem) {
+  .lvd-seg-track.lvc-tabs {
+    position: static;
+  }
+
+  .lvs-sheet .lvd-st-hl,
+  .lvs-sheet .lvd-st-hc {
+    top: var(--lv-sticky-top, 0px);
+  }
 }
 
 /* Matches: a row to step from round to round. */

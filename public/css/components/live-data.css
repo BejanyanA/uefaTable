@@ -38,9 +38,16 @@ body.live-open::before {
   height: calc(var(--lv-sticky-top) + 3.5rem);
 }
 
+/* An opened competition: the band also sits behind its pinned tab row
+   (2.75rem, .lvc-tabs in live-standings.css). */
+.liveDataPage:has(.lvs-sheet:not(.is-leaving))::before {
+  height: calc(var(--lv-sticky-top) + 3.5rem + 2.75rem);
+}
+
 /* A phone on its side lets the day row scroll away: the band stops above it. */
 @media (max-height: 30rem) {
-  .liveDataPage[data-live-tab="allGames"]::before {
+  .liveDataPage[data-live-tab="allGames"]::before,
+  .liveDataPage:has(.lvs-sheet:not(.is-leaving))::before {
     height: var(--lv-sticky-top);
   }
 }

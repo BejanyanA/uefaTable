@@ -42,7 +42,9 @@ export function leaveSheet(root, back) {
   const bar = root.querySelector(".lvd-bar");
   const body = root.querySelector(".lvd-body");
   const rect = root.getBoundingClientRect();
-  const barTop = bar.getBoundingClientRect().top;
+  // The rows pinned on screen: the header, and a competition's tab row.
+  const pinned = [bar, ...root.querySelectorAll(".lvc-tabs")];
+  const pinnedTops = pinned.map((x) => x.getBoundingClientRect().top);
   const bodyTop = body.getBoundingClientRect().top;
   const top = Math.max(0, rect.top);
   // Pinned rows inside (the Table tab's header) keep today's offset when the
@@ -63,10 +65,12 @@ export function leaveSheet(root, back) {
   const now = root.getBoundingClientRect();
   if (Math.abs(now.top - top) > 0.5) root.style.top = `${2 * top - now.top}px`;
   if (Math.abs(now.left - rect.left) > 0.5) root.style.left = `${2 * rect.left - now.left}px`;
-  bar.style.position = "relative";
-  bar.style.top = "0px";
+  for (const x of pinned) {
+    x.style.position = "relative";
+    x.style.top = "0px";
+  }
   root.scrollTop = Math.max(0, body.getBoundingClientRect().top - bodyTop);
-  bar.style.transform = `translateY(${barTop - bar.getBoundingClientRect().top}px)`;
+  pinned.forEach((x, i) => { x.style.transform = `translateY(${pinnedTops[i] - x.getBoundingClientRect().top}px)`; });
   root.querySelector("#lvd-panel")?.removeAttribute("id");
   root.classList.add("is-leaving");
   back();
