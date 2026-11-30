@@ -1090,7 +1090,7 @@ body.live-match-open .liveDataPage {
   display: grid;
   gap: 0.5rem;
   /* A little space under the table (owner, 2026-11-30: lower). */
-  margin: 1rem 0 1rem;
+  margin: 1.5rem 0 1rem;
   padding: 0;
   list-style: none;
   color: var(--lv-text-2);
