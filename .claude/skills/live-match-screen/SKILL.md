@@ -213,7 +213,10 @@ number included, with its longer form.
   selected tab in the Live list's blue (owner, 2026-11-30); the frosted top
   band grows 2.75rem behind it (live-data.css), the table's pinned header sits
   under it, and `leaveSheet` freezes it like the header. It scrolls and fades
-  at its ends when the words do not fit; swipeable
+  at its ends when the words do not fit. Pulled down from the top of the
+  page it closes like the chevron (`watchPullDown` in sheet.js: a quarter of
+  the screen or a quick flick, else it springs back; the slide-down starts
+  where the finger let go, `--lvd-drag`). Swipeable
   (`watchSwipes` in sheet.js), the open one in `?tab=` (none for Table).
   Overview and Matches show once `GET .../matches` answers; Player stats only
   when `GET .../players` has rankings; Team stats are worked out on the page
