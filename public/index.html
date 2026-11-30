@@ -123,7 +123,7 @@
   <link rel="stylesheet" href="css/components/dropdown.css">
   <link rel="stylesheet" href="css/components/checkbox-lists.css">
   <link rel="stylesheet" href="css/components/instances.css">
-  <link rel="stylesheet" href="css/components/standings.css">
+  <link rel="stylesheet" href="css/components/standings.css?v=2">
   <link rel="stylesheet" href="css/components/matches.css">
   <link rel="stylesheet" href="css/components/delete-modal.css">
   <link rel="stylesheet" href="css/components/edit-modal.css">
@@ -138,7 +138,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" media="print"
     onload="this.media='all'">
   <link rel="stylesheet" href="css/components/homepage-options.css">
-  <link rel="stylesheet" href="css/components/live-data.css?v=33">
+  <link rel="stylesheet" href="css/components/live-data.css?v=34">
 
   <link rel="stylesheet" href="css/components/live-day.css?v=40">
   <link rel="stylesheet" href="css/components/live-match.css?v=116">
@@ -536,7 +536,7 @@
         </div>
 
         <div id="leaguesWidgetContainer">
-          <!-- widget stays here forever -->
+          <!-- The Live screens (public/js/live) draw here. -->
         </div>
       </div>
     </div>
@@ -869,52 +869,7 @@
       // -------- Footer year ----------
       const yearEl = document.getElementById("year");
       if (yearEl) yearEl.textContent = new Date().getFullYear();
-
-
-
-      // -------- Live route reload fix (widgets) ----------
-      if (isLiveRoute()) {
-        requestAnimationFrame(() => {
-          setTimeout(() => {
-            loadApiSportsWidgetsOnce().then(remountApiSportsWidgets);
-          }, 0);
-        });
-      }
     });
-
-    // Only the Standings and Matches tabs still use the API-Sports widget;
-    // the Live tab (the day view) is drawn by the site itself.
-    function isLiveRoute() {
-      const routeSlug = location.pathname.split("/").filter(Boolean).pop() || "";
-      return routeSlug === "live-standings" || routeSlug === "live-matches"
-        || location.pathname.includes("liveData");
-    }
-
-    function loadApiSportsWidgetsOnce() {
-      if (window.__apiSportsLoaded) return window.__apiSportsLoadedPromise;
-
-      window.__apiSportsLoadedPromise = new Promise((resolve, reject) => {
-        const s = document.createElement("script");
-        s.type = "module";
-        s.src = "https://widgets.api-sports.io/3.1.0/widgets.js";
-        s.onload = () => resolve();
-        s.onerror = reject;
-        document.body.appendChild(s);
-      });
-
-      window.__apiSportsLoaded = true;
-      return window.__apiSportsLoadedPromise;
-    }
-
-    function remountApiSportsWidgets() {
-      const container = document.getElementById("wg-api-football"); // ensure this is correct
-      if (!container) return;
-
-      const widget = container.querySelector("api-sports-widget");
-      if (!widget) return;
-
-      widget.replaceWith(widget.cloneNode(true));
-    }
   </script>
 
   <noscript>

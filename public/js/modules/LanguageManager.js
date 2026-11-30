@@ -35,7 +35,6 @@ function changeLang(lang, opts = {}) {
 
   // Live Translation
   liveDataTranslation();
-  translateEmptyResults();
 
   // Homepage Card
   hompageCardTranslations();
@@ -494,98 +493,11 @@ function liveDataTranslation() {
     element.textContent = liveMatches;
   });
 
-  const { live_all_games: liveAllGames = "All" } = langMap[currentLang] || {};
-  document.querySelectorAll('api-sports-widget button.btn-widget-link[data-action="all"]').forEach(element => {
-    element.textContent = liveAllGames;
-  });
-
-  const { live_direct_games: liveDirectGames = "Live" } = langMap[currentLang] || {};
-  document.querySelectorAll('api-sports-widget button.btn-widget-link[data-action="live"]').forEach(element => {
-    element.textContent = liveDirectGames;
-  });
-
-  const { live_home_games: liveHomeGames = "Home" } = langMap[currentLang] || {};
-  document.querySelectorAll('api-sports-widget button.btn-widget-link[data-action="home"]').forEach(element => {
-    element.textContent = liveHomeGames;
-  });
-
-  const { live_away_games: liveAwayGames = "Away" } = langMap[currentLang] || {};
-  document.querySelectorAll('api-sports-widget button.btn-widget-link[data-action="away"]').forEach(element => {
-    element.textContent = liveAwayGames;
-  });
-
-
-  const { live_finished_games: liveFinishedGames = "Finished" } = langMap[currentLang] || {};
-  document.querySelectorAll('api-sports-widget button.btn-widget-link[data-action="finished"]').forEach(element => {
-    element.textContent = liveFinishedGames;
-  });
-
-  const { live_scheduled_games: liveScheduledGames = "Scheduled" } = langMap[currentLang] || {};
-  document.querySelectorAll('api-sports-widget button.btn-widget-link[data-action="scheduled"]').forEach(element => {
-    element.textContent = liveScheduledGames;
-  });
-
   const { liveTitleFootball: allAboutFootball = "All About Football" } = langMap[currentLang] || {};
   document.querySelectorAll("#liveTitleFootball").forEach(element => {
     element.textContent = allAboutFootball;
   });
 }
-
-// Live empty results
-//
-// Two different "empty" states need two different messages:
-//
-//   • `.widgetUnavailable` - our OWN element, injected by watchWidgetHost() only
-//     when the widget genuinely failed to load (stuck / never mounted, e.g. the
-//     API subscription ended). -> "Data is currently unavailable".
-//
-//   • the widget's OWN `.empty-result` inside <standing-component> /
-//     <games-component> - the widget loaded fine but there are simply no
-//     standings/matches for the current selection (e.g. a league with no
-//     fixtures today / off-season). This is NOT a failure, so it must NOT say
-//     "unavailable"; it shows "No standings/matches available for this league".
-function translateEmptyResults() {
-  const t = langMap[currentLang] || {};
-  const unavailable =
-    t.live_subscription_expired || "Data is currently unavailable";
-  const noStandings =
-    t.live_empty_standings || "No standings available for this league";
-  const noMatches =
-    t.live_empty_matches || "No matches available for this league";
-
-  // NOTE: setting `.textContent` replaces child nodes and emits a childList
-  // mutation EVEN WHEN the value is unchanged. Because this runs from a
-  // document.body MutationObserver, an unconditional write re-triggers the
-  // observer -> writes again -> infinite microtask loop that freezes the UI.
-  // Only write when the value actually changes.
-  const setText = (el, target) => {
-    if (el.textContent !== target) el.textContent = target;
-  };
-
-  // Genuine load failure (our element).
-  document
-    .querySelectorAll(".widgetUnavailable")
-    .forEach((el) => setText(el, unavailable));
-
-  // Widget loaded, just no data for this selection. `:not(.widgetUnavailable)`
-  // guards against our own element (which also carries `.empty-result`).
-  document
-    .querySelectorAll("standing-component .empty-result:not(.widgetUnavailable)")
-    .forEach((el) => setText(el, noStandings));
-  document
-    .querySelectorAll("games-component .empty-result:not(.widgetUnavailable)")
-    .forEach((el) => setText(el, noMatches));
-}
-
-const observer = new MutationObserver(() => {
-  translateEmptyResults();
-});
-
-observer.observe(document.body, {
-  childList: true,
-  subtree: true
-});
-
 
 // Homepage Cards
 function hompageCardTranslations() {
@@ -687,9 +599,3 @@ window.currentLang = currentLang;
 // Immediately apply
 changeLang(currentLang, { silent: true });
 window.__APP_BOOTING__ = false;
-
-window.addEventListener("lang:changed", () => {
-  translateWidgetActionButtons();
-  requestAnimationFrame(translateWidgetActionButtons);
-  setTimeout(translateWidgetActionButtons, 200);
-});

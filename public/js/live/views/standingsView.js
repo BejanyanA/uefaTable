@@ -3,7 +3,8 @@
 // from the bottom, as a match does, with its tabs (Overview, Matches, Table,
 // Player stats, Team stats). One view for both tabs (MODES): Standings lists
 // the competitions with a table and opens on Table; Matches lists them all
-// (cups too) and opens on Matches. Each tab keeps its own order.
+// (cups too) and shows only Matches and Player stats (owner, 2026-12-01).
+// Each tab keeps its own order.
 //
 // The default order is Champions League, La Liga, Ligue 1, Premier League,
 // then the others in the site's order. "Sort" lets the visitor drag them
@@ -26,7 +27,7 @@ import { drawStandingsBlock } from "./table.js";
 // What differs between the two tabs that use this view.
 const MODES = {
   standings: { orderKey: "lv-standings-order", route: "live-standings", lists: (c) => c.hasStandings, firstTab: "table" },
-  matches: { orderKey: "lv-matches-order", route: "live-matches", lists: () => true, firstTab: "matches" },
+  matches: { orderKey: "lv-matches-order", route: "live-matches", lists: () => true, firstTab: "matches", tabs: ["matches", "players"] },
 };
 const FIRST = ["champions-league", "la-liga", "ligue-1", "premier-league"];
 // A table is asked for again after this long (the API's own pace).
@@ -369,6 +370,8 @@ function setLeague(self, key, tab = null) {
     if (next) pickTab(self, next, step > 0 ? "from-right" : "from-left");
   });
   drawSheetHead(self);
+  // Asked for in the Matches tab too, which has no Table tab: the season line
+  // under the name comes from it.
   load(self, tables, key, api.fetchStandings, REFRESH_MS);
   load(self, seasons, key, api.fetchCompetitionMatches, REFRESH_MS);
   load(self, leaders, key, api.fetchCompetitionPlayers, 6 * 60 * 60 * 1000);
@@ -388,15 +391,17 @@ function shownTabs(self) {
     if (got.status === "none") return true;
     return got.status === "ready" && !has(got.data);
   };
+  const allowed = self.settings?.tabs;
   const shown = TABS.filter((x) => {
+    if (allowed && !allowed.includes(x.key)) return false;
     // A cup without a table (Copa del Rey) has no Table tab.
     if (x.key === "table") return !empty(tables);
     if (x.key === "overview" || x.key === "matches") return !empty(seasons);
     if (x.key === "players") return !empty(leaders, hasPlayers);
     return !empty(tables, hasTeamStats);
   }).map((x) => x.key);
-  // Nothing at all: the table's place, which says so.
-  return shown.length > 0 ? shown : ["table"];
+  // Nothing at all: the first tab's place, which says so.
+  return shown.length > 0 ? shown : [self.firstTab];
 }
 
 function drawTabs(self) {
