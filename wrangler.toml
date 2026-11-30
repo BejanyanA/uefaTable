@@ -10,6 +10,11 @@ custom_domain = true
 [observability.logs]
 enabled = true
 
+# Which live data provider the /live endpoints use. Its key is a secret:
+#   npx wrangler@4.168.0 secret put LIVE_PROVIDER_KEY --config wrangler.toml
+[vars]
+LIVE_PROVIDER = "api-sports"
+
 
 [[d1_databases]]
 binding = "core_data"
