@@ -128,12 +128,15 @@ async function stored(env, ctx, { key, freshFor, fetcher, wait, now, mayRefresh 
       }
     })();
 
+    // The fetch always finishes, even if the visitor who started it leaves
+    // (a first fetch of some rankings takes many seconds); otherwise its
+    // claim would hold and nothing be stored (seen 2026-11-30).
+    ctx?.waitUntil?.(refreshing);
     if (!have) {
       const fresh = await refreshing;
       if (fresh) return fresh;
       throw new LiveError("unavailable", 503);
     }
-    ctx?.waitUntil?.(refreshing);
     if (!wait) return { ...have, stale: tooOld };
     const fresh = await Promise.race([refreshing, new Promise((r) => setTimeout(() => r(null), WAIT_FOR_FRESH_MS))]);
     return fresh || { ...have, stale: tooOld };

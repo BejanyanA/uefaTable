@@ -485,13 +485,23 @@ function seasonText(season, competition) {
 
 // Fetch one part of a competition (table, matches, rankings) unless a copy
 // fresh enough is here; redraw the sheet when it arrives.
-function load(self, map, key, fetcher, maxAge) {
+// The first fetch of a part can take the server many seconds (it asks the
+// provider then): while it says "unavailable" the loading rows stay and it
+// is asked again a few times before an error shows.
+const RETRY_MS = [2500, 4000, 6000];
+
+function load(self, map, key, fetcher, maxAge, attempt = 0) {
   const have = map.get(key);
   const fresh = have && have.status === "ready" && Date.now() - have.at < (have.refresh || maxAge);
-  if (have && (have.status === "loading" || fresh)) return;
+  if (have && ((have.status === "loading" && attempt === 0) || fresh)) return;
   if (!have || have.status !== "ready") map.set(key, { status: "loading", data: null, at: 0 });
   fetcher(key, null).then((result) => {
     const before = map.get(key);
+    const again = !result.ok && result.error !== "not_found" && !before?.data && attempt < RETRY_MS.length;
+    if (again) {
+      setTimeout(() => load(self, map, key, fetcher, maxAge, attempt + 1), RETRY_MS[attempt]);
+      return;
+    }
     if (result.ok) {
       const refresh = Number.isFinite(result.meta?.refreshAfterSeconds) ? result.meta.refreshAfterSeconds * 1000 : null;
       map.set(key, { status: "ready", data: result.data, at: Date.now(), refresh });
@@ -540,7 +550,7 @@ function drawTab(self) {
   if (!got || got.status === "loading") return [skeletonRows()];
   if (got.status === "none") return [message(t(sheet.tab === "table" ? "live_no_table" : "live_comp_no_matches"))];
   if (got.status === "error") {
-    return [message(t("live_error"), t("live_retry"), () => {
+    return [message(t("live_load_error"), t("live_retry"), () => {
       part.delete(key);
       load(self, part, key, part === tables ? api.fetchStandings : part === leaders ? api.fetchCompetitionPlayers : api.fetchCompetitionMatches, REFRESH_MS);
       drawSheet(self);
