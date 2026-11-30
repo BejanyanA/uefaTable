@@ -17,7 +17,7 @@ import {
   drawMatchesTab, drawOverviewTab, drawPlayersTab, drawTeamsTab, hasPlayers, hasTeamStats, warmPlayerPhotos,
 } from "./competitionTabs.js";
 import { el, fadeRowEnds, icon, logo, showInRow } from "./dom.js";
-import { enterSheet, leaveSheet, removeSheet, watchSwipes } from "./sheet.js";
+import { enterSheet, leaveSheet, removeSheet, watchPullDown, watchSwipes } from "./sheet.js";
 import { drawStandingsBlock } from "./table.js";
 
 const t = (key, vars) => {
@@ -338,7 +338,10 @@ function setLeague(self, key, tab = null) {
   close.type = "button";
   close.setAttribute("aria-label", t("live_close"));
   close.append(icon('<path d="M6 9.5l6 6 6-6"/>', "lvd-close-icon", { strokeWidth: 2.4 }));
-  close.addEventListener("click", () => leaveSheet(root, () => self.onCloseLeague?.()));
+  const leave = () => leaveSheet(root, () => self.onCloseLeague?.());
+  close.addEventListener("click", leave);
+  // Pulled down from the top, it closes as the chevron does.
+  watchPullDown(root, leave);
   const title = el("div", "lvs-sheet-title");
   bar.append(close, title);
   const body = el("div", "lvd-body");

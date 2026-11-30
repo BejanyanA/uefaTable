@@ -48,6 +48,11 @@
 }
 
 @keyframes lvd-out {
+  /* From where a pull let it go (watchPullDown in sheet.js), else from its place. */
+  from {
+    transform: translateY(var(--lvd-drag, 0px));
+  }
+
   to {
     transform: translateY(100vh);
   }

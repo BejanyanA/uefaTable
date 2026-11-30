@@ -26,6 +26,69 @@ export function removeSheet(root) {
   setTimeout(drop, 400);
 }
 
+// Pull a sheet down to close it, as an iOS sheet (owner, 2026-11-30): while
+// the page is at its top, a finger moving clearly down drags the sheet with
+// it; let go after a quarter of the screen, or with a quick flick, and
+// `close()` runs (the chevron's way out, which slides on from where the
+// finger left it); otherwise the sheet springs back.
+const PULL_CLOSE_SHARE = 0.25;
+const PULL_FLICK_SPEED = 0.6; // px per ms
+const PULL_FLICK_MIN_PX = 60;
+const PULL_START_PX = 8;
+
+export function watchPullDown(root, close) {
+  let drag = null;
+  const atTop = () => (document.body.scrollTop || document.documentElement.scrollTop || window.scrollY || 0) <= 0;
+  root.addEventListener("touchstart", (e) => {
+    drag = null;
+    if (e.touches.length !== 1 || root.classList.contains("is-leaving") || !atTop()) return;
+    const t = e.touches[0];
+    const at = performance.now();
+    drag = { x: t.clientX, y: t.clientY, dy: 0, active: false, lastY: t.clientY, lastAt: at, speed: 0 };
+  }, { passive: true });
+  root.addEventListener("touchmove", (e) => {
+    if (!drag || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - drag.x;
+    const dy = t.clientY - drag.y;
+    if (!drag.active) {
+      // Sideways (a tab swipe, the table's numbers) or up: not a pull.
+      if (Math.abs(dx) > PULL_START_PX || dy < -PULL_START_PX) { drag = null; return; }
+      if (dy < PULL_START_PX || Math.abs(dx) > dy || !atTop()) return;
+      drag.active = true;
+      root.style.transition = "none";
+    }
+    // The page must not bounce or scroll while the sheet follows the finger.
+    e.preventDefault();
+    const now = performance.now();
+    drag.speed = (t.clientY - drag.lastY) / Math.max(1, now - drag.lastAt);
+    drag.lastY = t.clientY;
+    drag.lastAt = now;
+    drag.dy = Math.max(0, dy - PULL_START_PX);
+    root.style.transform = `translateY(${drag.dy}px)`;
+  }, { passive: false });
+  const end = () => {
+    const done = drag;
+    drag = null;
+    if (!done || !done.active) return;
+    const far = done.dy > window.innerHeight * PULL_CLOSE_SHARE;
+    const flick = done.dy > PULL_FLICK_MIN_PX && done.speed > PULL_FLICK_SPEED;
+    if (far || flick) {
+      // The slide down starts where the finger let go (--lvd-drag, lvd-out).
+      root.style.transform = "";
+      root.style.transition = "";
+      root.style.setProperty("--lvd-drag", `${done.dy}px`);
+      close();
+      return;
+    }
+    root.style.transition = "transform 0.25s cubic-bezier(0.2, 0.85, 0.25, 1)";
+    root.style.transform = "";
+    root.addEventListener("transitionend", () => { root.style.transition = ""; }, { once: true });
+  };
+  root.addEventListener("touchend", end, { passive: true });
+  root.addEventListener("touchcancel", end, { passive: true });
+}
+
 // The chevron: `back()` closes the sheet at once (the list it came from is
 // back underneath and takes taps straight away), while the sheet slides
 // down over it like an iOS sheet.
