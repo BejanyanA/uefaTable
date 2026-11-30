@@ -9,27 +9,16 @@
 // DOM only; text through textContent. The address (?league=) is kept by
 // ../../modules/liveData.js, which calls showStandings() for every change.
 
-import { langMap, currentLang } from "../../modules/LanguageManager.js";
+import { currentLang } from "../../modules/LanguageManager.js";
+import { countryName as country, t } from "../texts.js";
 import * as api from "../api.js";
-import { countryKey } from "../format.js";
 import { activeTimeZone } from "../settings.js";
 import {
   drawMatchesTab, drawOverviewTab, drawPlayersTab, drawTeamsTab, hasPlayers, hasTeamStats, warmPlayerPhotos,
 } from "./competitionTabs.js";
-import { el, fadeRowEnds, icon, logo, showInRow } from "./dom.js";
+import { el, fadeRowEnds, icon, logo, message, showInRow, skeletonRows } from "./dom.js";
 import { enterSheet, leaveSheet, removeSheet, watchPullDown, watchSwipes } from "./sheet.js";
 import { drawStandingsBlock } from "./table.js";
-
-const t = (key, vars) => {
-  const text = (langMap[currentLang] && langMap[currentLang][key]) || langMap.en[key] || key;
-  return vars ? text.replace(/\{(\w+)\}/g, (_, name) => (name in vars ? vars[name] : "")) : text;
-};
-
-// A country name in the visitor's language, or the API's name.
-const country = (name) => {
-  const key = countryKey(name);
-  return (langMap[currentLang] && langMap[currentLang][key]) || langMap.en[key] || name;
-};
 
 const ORDER_KEY = "lv-standings-order";
 const FIRST = ["champions-league", "la-liga", "ligue-1", "premier-league"];
@@ -190,7 +179,7 @@ function drawList(self) {
   const out = [head];
 
   if (self.status === "loading") {
-    out.push(skeletonRows());
+    out.push(skeletonRows(6, t("live_loading")));
   } else if (self.status === "error") {
     out.push(message(t("live_error"), t("live_retry"), () => self.reload()));
   } else {
@@ -551,7 +540,7 @@ function drawTab(self) {
   const key = sheet.key;
   const part = sheet.tab === "players" ? leaders : sheet.tab === "table" || sheet.tab === "teams" ? tables : seasons;
   const got = part.get(key);
-  if (!got || got.status === "loading") return [skeletonRows()];
+  if (!got || got.status === "loading") return [skeletonRows(6, t("live_loading"))];
   if (got.status === "none") return [message(t(sheet.tab === "table" ? "live_no_table" : "live_comp_no_matches"))];
   if (got.status === "error") {
     return [message(t("live_load_error"), t("live_retry"), () => {
@@ -613,22 +602,4 @@ function chevronRight() {
   return icon('<path d="M9 6l6 6-6 6"/>', "lvs-chevron", { strokeWidth: 2.2 });
 }
 
-function skeletonRows() {
-  const box = el("div", "lvd-skel");
-  box.setAttribute("aria-busy", "true");
-  box.setAttribute("aria-label", t("live_loading"));
-  for (let i = 0; i < 6; i++) box.append(el("div", "lv-skel-row"));
-  return box;
-}
 
-function message(text, actionLabel, onAction) {
-  const box = el("div", "lv-message lvd-message");
-  box.append(el("p", null, text));
-  if (actionLabel) {
-    const button = el("button", "lv-button", actionLabel);
-    button.type = "button";
-    button.addEventListener("click", onAction);
-    box.append(button);
-  }
-  return box;
-}

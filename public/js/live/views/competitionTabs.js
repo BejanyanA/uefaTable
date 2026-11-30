@@ -3,15 +3,11 @@
 // owns the sheet and its tab row and calls these; they only draw. DOM only;
 // text through textContent. Styles: live-standings.css (.lvc-*).
 
-import { langMap, currentLang } from "../../modules/LanguageManager.js";
+import { currentLang } from "../../modules/LanguageManager.js";
+import { t } from "../texts.js";
 import { dateParts, localDate, roundName } from "../format.js";
-import { el, fadeRowEnds, icon, logo, showInRow } from "./dom.js";
+import { el, icon, logo, message, segmented } from "./dom.js";
 import { buildRow } from "./matchRow.js";
-
-const t = (key, vars) => {
-  const text = (langMap[currentLang] && langMap[currentLang][key]) || langMap.en[key] || key;
-  return vars ? text.replace(/\{(\w+)\}/g, (_, name) => (name in vars ? vars[name] : "")) : text;
-};
 
 // ---------------------------------------------------------------- matches
 
@@ -76,7 +72,7 @@ export function drawPlayersTab({ data, view, onView }) {
   const views = PLAYER_VIEWS.filter((v) => Array.isArray(data[v.key]) && data[v.key].length > 0);
   const shown = views.find((v) => v.key === view) || views[0];
   const nodes = [];
-  if (views.length > 1) nodes.push(segmented(views.map((v) => ({ key: v.key, label: t(v.label) })), shown.key, onView));
+  if (views.length > 1) nodes.push(segmented(views.map((v) => ({ key: v.key, label: t(v.label) })), shown.key, onView, { label: t("live_comp_players") }));
   const list = el("ol", "lvd-card lvc-leaders");
   list.setAttribute("aria-label", t(shown.label));
   data[shown.key].forEach((x, i) => list.append(leaderRow(x, shown.value(x), i < EAGER_PHOTOS)));
@@ -213,32 +209,7 @@ function sectionHead(text, onAll) {
   return head;
 }
 
-// An iOS segmented control whose row fades at its ends when it scrolls (as
-// the Table's All / Home / Away / Form).
-function segmented(options, current, onPick) {
-  const track = el("div", "lvd-seg-track lvd-views");
-  const bar = el("div", "lvd-seg");
-  bar.setAttribute("role", "group");
-  let pressed = null;
-  for (const option of options) {
-    const button = el("button", "lvd-seg-button", option.label);
-    button.type = "button";
-    button.setAttribute("aria-pressed", String(option.key === current));
-    if (option.key === current) pressed = button;
-    button.addEventListener("click", () => { if (option.key !== current) onPick?.(option.key); });
-    bar.append(button);
-  }
-  track.append(bar);
-  fadeRowEnds(bar);
-  if (pressed) requestAnimationFrame(() => showInRow(bar, pressed, "instant"));
-  return track;
-}
 
-function message(text) {
-  const box = el("div", "lv-message lvd-message");
-  box.append(el("p", null, text));
-  return box;
-}
 
 // Fetch the photos of the first rows of each ranking while the visitor is
 // still on another tab, so Player stats opens with them (as the line-ups

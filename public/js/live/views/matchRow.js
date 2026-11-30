@@ -2,15 +2,11 @@
 // time or status, the two teams with crests and red cards, the score. The
 // whole row is a link that opens the match. Styles: live-day.css (.lv-match).
 
-import { langMap, currentLang } from "../../modules/LanguageManager.js";
+import { currentLang } from "../../modules/LanguageManager.js";
+import { t } from "../texts.js";
 import * as api from "../api.js";
 import { kickoffTime, localDate, matchStatus, redCards, scoreText, shortDate } from "../format.js";
 import { el, logo } from "./dom.js";
-
-const t = (key, vars) => {
-  const text = (langMap[currentLang] && langMap[currentLang][key]) || langMap.en[key] || key;
-  return vars ? text.replace(/\{(\w+)\}/g, (_, name) => (name in vars ? vars[name] : "")) : text;
-};
 
 // How long a row stays highlighted after its score changes.
 const FLASH_MS = 2200;

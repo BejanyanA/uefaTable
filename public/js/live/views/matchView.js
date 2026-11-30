@@ -5,7 +5,8 @@
 // by ../matchStore.js; how values read is in ../format.js. Text reaches the
 // page through textContent, never innerHTML: names are outside data.
 
-import { langMap, currentLang } from "../../modules/LanguageManager.js";
+import { currentLang } from "../../modules/LanguageManager.js";
+import { t } from "../texts.js";
 import * as api from "../api.js";
 import {
   dateParts, eventMinute, eventMinuteParts, familyName, initialName, kickoffDateTime, kickoffTime, localDate, matchStatus,
@@ -13,14 +14,9 @@ import {
 } from "../format.js";
 import { createMatchStore } from "../matchStore.js";
 import { activeTimeZone, TIMEZONE_EVENT } from "../settings.js";
-import { ball, deviceLook, el, fadeRowEnds, icon, logo, showInRow } from "./dom.js";
+import { ball, deviceLook, el, fadeRowEnds, icon, logo, message, showInRow, skeletonRows } from "./dom.js";
 import { enterSheet, leaveSheet, removeSheet, watchPullDown, watchSwipes } from "./sheet.js";
 import { drawStandingsBlock } from "./table.js";
-
-const t = (key, vars) => {
-  const text = (langMap[currentLang] && langMap[currentLang][key]) || langMap.en[key] || key;
-  return vars ? text.replace(/\{(\w+)\}/g, (_, name) => (name in vars ? vars[name] : "")) : text;
-};
 
 // Info first, but a match opens on Summary (owner, 2026-11-29).
 // `address`: the tab's word in the page address (?tab=), so a refresh or a
@@ -208,7 +204,6 @@ function createView(container, id, preview, { tab = null, onTab = null } = {}) {
   return self;
 }
 
-
 // ---------------------------------------------------------------- tabs
 
 function drawTabs(self) {
@@ -295,7 +290,7 @@ function draw(self, state) {
     drawMini(self, preview ? preview.match : null);
     if (self.drawn.panel !== "skeleton") {
       self.drawn.panel = "skeleton";
-      self.panel.replaceChildren(skeletonRows());
+      self.panel.replaceChildren(skeletonRows(5, t("live_loading")));
     }
     return;
   }
@@ -655,7 +650,7 @@ function ensureStandings(self, data) {
 
 function drawStandings(self, data) {
   const s = self.standings;
-  if (s.status === "idle" || s.status === "loading") return [skeletonRows()];
+  if (s.status === "idle" || s.status === "loading") return [skeletonRows(5, t("live_loading"))];
   if (s.status === "none") return [message(t("live_no_table"))];
   if (s.status === "error") {
     return [message(t("live_error"), t("live_retry"), () => {
@@ -1279,20 +1274,4 @@ function skeletonHead() {
   return box;
 }
 
-function skeletonRows() {
-  const box = el("div", "lvd-skel");
-  for (let i = 0; i < 5; i++) box.append(el("div", "lv-skel-row"));
-  return box;
-}
 
-function message(text, actionLabel, onAction) {
-  const box = el("div", "lv-message lvd-message");
-  box.append(el("p", null, text));
-  if (actionLabel) {
-    const button = el("button", "lv-button", actionLabel);
-    button.type = "button";
-    button.addEventListener("click", onAction);
-    box.append(button);
-  }
-  return box;
-}

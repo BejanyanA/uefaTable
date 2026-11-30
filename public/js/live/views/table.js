@@ -4,14 +4,8 @@
 // that leads somewhere (champions_league, relegation, ...) and a legend
 // under it. DOM only; text through textContent.
 
-import { langMap, currentLang } from "../../modules/LanguageManager.js";
-import { el, fadeRowEnds, logo, showInRow } from "./dom.js";
-
-const t = (key, vars) => {
-  const text = (langMap[currentLang] && langMap[currentLang][key]) || langMap.en[key] || key;
-  return vars ? text.replace(/\{(\w+)\}/g, (_, name) => (name in vars ? vars[name] : "")) : text;
-};
-const has = (key) => Boolean((langMap[currentLang] && langMap[currentLang][key]) || langMap.en[key]);
+import { has, t } from "../texts.js";
+import { el, logo, segmented } from "./dom.js";
 
 // `data`: { tables, zones } from the API. `highlight`: team ids drawn
 // lighter (a match's two teams). `view`: "all", "home", "away" or "form";
@@ -111,28 +105,7 @@ const TABLE_VIEWS = [
 ];
 
 function drawTableViews(current, views, onView) {
-  // The track draws the grey; the row inside scrolls and fades at its ends
-  // when the words do not fit (a narrow phone, Armenian), as the tabs do.
-  const track = el("div", "lvd-seg-track lvd-views");
-  const bar = el("div", "lvd-seg");
-  bar.setAttribute("role", "group");
-  bar.setAttribute("aria-label", t("live_table_tab"));
-  let pressed = null;
-  for (const view of views) {
-    const button = el("button", "lvd-seg-button", t(view.label));
-    button.type = "button";
-    button.setAttribute("aria-pressed", String(view.key === current));
-    if (view.key === current) pressed = button;
-    button.addEventListener("click", () => {
-      if (current !== view.key) onView?.(view.key);
-    });
-    bar.append(button);
-  }
-  track.append(bar);
-  fadeRowEnds(bar);
-  // The block is redrawn on every choice: put the chosen one back in view.
-  if (pressed) requestAnimationFrame(() => showInRow(bar, pressed, "instant"));
-  return track;
+  return segmented(views.map((v) => ({ key: v.key, label: t(v.label) })), current, onView, { label: t("live_table_tab") });
 }
 
 // One table as a view shows it. Home and away tables count their own points

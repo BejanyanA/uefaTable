@@ -5,29 +5,19 @@
 // by ../store.js; how values read is in ../format.js. Text reaches the page
 // through textContent, never innerHTML: team names are outside data.
 
-import { langMap, currentLang } from "../../modules/LanguageManager.js";
+import { currentLang } from "../../modules/LanguageManager.js";
+import { countryName as country, t } from "../texts.js";
 import * as api from "../api.js";
-import { countryKey, dateParts, daysInRange, isInPlay, updatedAgo } from "../format.js";
+import { dateParts, daysInRange, isInPlay, updatedAgo } from "../format.js";
 import { activeTimeZone, TIMEZONE_EVENT } from "../settings.js";
 import { createDayStore } from "../store.js";
-import { el, logo } from "./dom.js";
+import { el, logo, message, skeletonRows } from "./dom.js";
 import { buildRow, updateRow } from "./matchRow.js";
 
 const SKELETON_ROWS = 9;
 // Competitions the visitor closed, remembered on this device.
 const COLLAPSED_KEY = "live_collapsed_v1";
 const MAX_COLLAPSED = 200;
-
-const t = (key, vars) => {
-  const text = (langMap[currentLang] && langMap[currentLang][key]) || langMap.en[key] || key;
-  return vars ? text.replace(/\{(\w+)\}/g, (_, name) => (name in vars ? vars[name] : "")) : text;
-};
-
-// A country name in the visitor's language, or the API's name.
-const country = (name) => {
-  const key = countryKey(name);
-  return (langMap[currentLang] && langMap[currentLang][key]) || langMap.en[key] || name;
-};
 
 let view = null;
 
@@ -158,13 +148,13 @@ function draw(self, state, change, parts) {
   if (state.status === "loading") {
     self.rows.clear();
     self.drawnKey = "";
-    list.replaceChildren(skeleton());
+    list.replaceChildren(skeletonRows(SKELETON_ROWS, t("live_loading"), { className: "lv-skeleton", head: true }));
     return;
   }
   if (state.status === "error") {
     self.rows.clear();
     self.drawnKey = "";
-    list.replaceChildren(message(t("live_error"), t("live_retry"), () => self.store.retry()));
+    list.replaceChildren(message(t("live_error"), t("live_retry"), () => self.store.retry(), { className: "lv-message" }));
     return;
   }
 
@@ -178,7 +168,7 @@ function draw(self, state, change, parts) {
     self.rows.clear();
     self.groups.clear();
     if (groups.length === 0) {
-      list.replaceChildren(message(t(self.filter === "live" ? "live_no_live_matches" : "live_no_matches"), null, null, { art: true }));
+      list.replaceChildren(message(t(self.filter === "live" ? "live_no_live_matches" : "live_no_matches"), null, null, { className: "lv-message", picture: emptyArt() }));
     } else {
       list.replaceChildren(...groups.map((group) => drawGroup(self, group)));
     }
@@ -505,14 +495,6 @@ function drawRow(self, match, competition) {
   });
 }
 
-function skeleton() {
-  const box = el("div", "lv-skeleton");
-  box.setAttribute("aria-busy", "true");
-  box.setAttribute("aria-label", t("live_loading"));
-  box.append(el("div", "lv-skel-head"));
-  for (let i = 0; i < SKELETON_ROWS; i++) box.append(el("div", "lv-skel-row"));
-  return box;
-}
 
 // A small, empty football pitch, drawn in code (no image to download, under
 // 1 KB). Shown when a day or the Live filter has
@@ -543,19 +525,9 @@ const EMPTY_ART = `<svg viewBox="0 0 200 128" role="presentation" aria-hidden="t
   <circle cx="100" cy="64" r="1.8" fill="#fff" fill-opacity=".8"/>
 </svg>`;
 
-function message(text, actionLabel, onAction, { art = false } = {}) {
-  const box = el("div", "lv-message");
-  if (art) {
-    const picture = el("div", "lv-empty-art");
-    picture.innerHTML = EMPTY_ART; // fixed drawing above, no outside data
-    box.append(picture);
-  }
-  box.append(el("p", null, text));
-  if (actionLabel) {
-    const button = el("button", "lv-button", actionLabel);
-    button.type = "button";
-    button.addEventListener("click", onAction);
-    box.append(button);
-  }
-  return box;
+function emptyArt() {
+  const picture = el("div", "lv-empty-art");
+  picture.innerHTML = EMPTY_ART; // fixed drawing above, no outside data
+  return picture;
 }
+

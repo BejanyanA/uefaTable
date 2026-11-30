@@ -106,3 +106,57 @@ export function showInRow(row, button, behavior = "smooth") {
   if (left < row.scrollLeft + ROW_EDGE_PX) row.scrollTo({ left: Math.max(0, left - ROW_EDGE_PX), behavior });
   else if (right > row.scrollLeft + row.clientWidth - ROW_EDGE_PX) row.scrollTo({ left: right - row.clientWidth + ROW_EDGE_PX, behavior });
 }
+
+// A short message in place of content ("No matches", "Could not load the
+// data"), with a button when `actionLabel` is given. `picture`: a node shown
+// above the words (the day list's empty pitch). One for every Live view.
+export function message(text, actionLabel = null, onAction = null, { className = "lv-message lvd-message", picture = null } = {}) {
+  const box = el("div", className);
+  if (picture) box.append(picture);
+  box.append(el("p", null, text));
+  if (actionLabel) {
+    const button = el("button", "lv-button", actionLabel);
+    button.type = "button";
+    button.addEventListener("click", onAction);
+    box.append(button);
+  }
+  return box;
+}
+
+// Grey rows standing in for content that is loading. `label`: what screen
+// readers hear ("Loading matches"); `head`: a heading row first (the day
+// list's look).
+export function skeletonRows(count, label, { className = "lvd-skel", head = false } = {}) {
+  const box = el("div", className);
+  box.setAttribute("aria-busy", "true");
+  if (label) box.setAttribute("aria-label", label);
+  if (head) box.append(el("div", "lv-skel-head"));
+  for (let i = 0; i < count; i++) box.append(el("div", "lv-skel-row"));
+  return box;
+}
+
+// An iOS segmented switch (the Table's All / Home / Away / Form, Player
+// stats' Goals / Assists / ...): a grey track whose row scrolls and fades at
+// its ends when the words do not fit, the chosen one kept in sight.
+// `options`: [{ key, label }]; `onPick(key)` for a new choice; `label`: what
+// screen readers hear for the group. Styles: .lvd-seg-track, .lvd-views.
+export function segmented(options, current, onPick, { label = null } = {}) {
+  const track = el("div", "lvd-seg-track lvd-views");
+  const bar = el("div", "lvd-seg");
+  bar.setAttribute("role", "group");
+  if (label) bar.setAttribute("aria-label", label);
+  let pressed = null;
+  for (const option of options) {
+    const button = el("button", "lvd-seg-button", option.label);
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(option.key === current));
+    if (option.key === current) pressed = button;
+    button.addEventListener("click", () => { if (option.key !== current) onPick?.(option.key); });
+    bar.append(button);
+  }
+  track.append(bar);
+  fadeRowEnds(bar);
+  // The block is redrawn on every choice: put the chosen one back in view.
+  if (pressed) requestAnimationFrame(() => showInRow(bar, pressed, "instant"));
+  return track;
+}

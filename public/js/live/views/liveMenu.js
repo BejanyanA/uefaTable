@@ -3,12 +3,10 @@
 //
 // DOM only. The setting itself lives in ../settings.js.
 
-import { langMap, currentLang } from "../../modules/LanguageManager.js";
+import { t } from "../texts.js";
 import {
   allTimeZones, chosenTimeZone, describeTimeZone, deviceTimeZone, setTimeZone,
 } from "../settings.js";
-
-const t = (key) => (langMap[currentLang] && langMap[currentLang][key]) || langMap.en[key] || key;
 
 const ICONS = {
   star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
