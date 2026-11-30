@@ -52,7 +52,8 @@ export function drawMatchesTab({ data, round, onRound, timeZone, matchLink, onOp
       list = el("ul", "lv-matches lvc-matches");
       nodes.push(list);
     }
-    const row = buildRow(match, { href: matchLink(match.id), timeZone, showDate: true, onOpen: () => onOpenMatch(match) });
+    // No date on the row: the day heading above says it (owner, 2026-11-30).
+    const row = buildRow(match, { href: matchLink(match.id), timeZone, onOpen: () => onOpenMatch(match) });
     list.append(row.node);
   }
   return nodes;
