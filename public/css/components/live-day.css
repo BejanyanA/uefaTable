@@ -422,6 +422,19 @@
   font-weight: 700;
 }
 
+/* The day above the time, in lists that run over several days (a
+   competition's rounds, matchRow.js showDate). */
+.lv-when[data-date]::before {
+  content: attr(data-date);
+  display: block;
+  margin-bottom: 0.125rem;
+  overflow: hidden;
+  color: var(--lv-text-2);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+
 /* The ":last-child" form is needed: the block rules below style a group's
    last row separately and would otherwise win for the last (or only) match. */
 /* Added time ("+9"): smaller, in the red of the bar the block starts with. */

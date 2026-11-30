@@ -52,7 +52,7 @@ export function drawMatchesTab({ data, round, onRound, timeZone, matchLink, onOp
       list = el("ul", "lv-matches lvc-matches");
       nodes.push(list);
     }
-    const row = buildRow(match, { href: matchLink(match.id), timeZone, onOpen: () => onOpenMatch(match) });
+    const row = buildRow(match, { href: matchLink(match.id), timeZone, showDate: true, onOpen: () => onOpenMatch(match) });
     list.append(row.node);
   }
   return nodes;
@@ -172,7 +172,7 @@ export function drawOverviewTab({ table, matches, players, timeZone, matchLink, 
   if (current) {
     nodes.push(sectionHead(roundName(current.name, t), () => onTab("matches")));
     const list = el("ul", "lv-matches lvc-matches");
-    for (const match of current.matches.slice(0, 5)) list.append(buildRow(match, { href: matchLink(match.id), timeZone, onOpen: () => onOpenMatch(match) }).node);
+    for (const match of current.matches.slice(0, 5)) list.append(buildRow(match, { href: matchLink(match.id), timeZone, showDate: true, onOpen: () => onOpenMatch(match) }).node);
     nodes.push(list);
   }
 
