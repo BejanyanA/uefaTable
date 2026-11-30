@@ -972,8 +972,8 @@ api-sports-widget .standings-table tbody tr:nth-child(2) td:first-child::after {
 }
 
 /* Small phones (368px or less): every tab keeps its word (also in Armenian,
-   whose words are long); the icons give way, and the text shrinks a little
-   with the bar when it must. */
+   whose words are long); only the selected tab keeps its icon, smaller, and
+   the text shrinks a little with the bar when it must. */
 @container (max-width: 23rem) {
   .liveHeaderTabs {
     gap: 4px;
@@ -991,7 +991,17 @@ api-sports-widget .standings-table tbody tr:nth-child(2) td:first-child::after {
     font-size: min(12.5px, 3.75cqi);
   }
 
-  .liveHeaderTab svg,
+  .liveHeaderTab {
+    gap: 3px;
+  }
+
+  /* The selected tab keeps its icon (the red live mark on Live), a little
+     smaller (owner, 2026-11-30); the others show only their word. */
+  .liveHeaderTab.active svg {
+    width: 14px;
+    height: 14px;
+  }
+
   .liveHeaderTab:not(.active) svg {
     display: none;
   }
