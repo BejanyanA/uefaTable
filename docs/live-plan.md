@@ -277,7 +277,11 @@ and after. This stage also laid the groundwork every later stage reuses.
 
 ## Stage 3: Matches tab
 
-- [ ] `GET /live/v1/competitions/{key}/matches`, grouped by round
+- [x] `GET /live/v1/competitions/{key}/matches`, grouped by round (built for
+      an opened competition's Matches tab, 2026-11-30)
+- [x] `GET /live/v1/competitions/{key}/players` (top scorers, assists, cards)
+- [x] An opened competition has Overview, Matches, Table, Player stats and
+      Team stats tabs, in the Standings tab and from the Live list
 - [ ] Round list view, reusing the match row from stage 1
 - [ ] League menu with the 23 competitions in the current order
 - [ ] Widget code for this tab deleted
