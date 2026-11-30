@@ -21,8 +21,15 @@ test("rounds come in the order they are played; the current one is chosen", () =
 
   // A match in play wins.
   assert.equal(roundsOf([...list, match("d", "R1", -1, "live")], now).currentRound, "R1");
-  // Just played (under a day ago) and the next more than a day away: the round just played.
-  assert.equal(roundsOf([match("e", "R5", -5, "finished"), match("f", "R6", 72, "scheduled")], now).currentRound, "R5");
+  // A round just played is not shown first: the next one is.
+  assert.equal(roundsOf([match("e", "R5", -5, "finished"), match("f", "R6", 72, "scheduled")], now).currentRound, "R6");
+  // One match of a played round moved to later (La Liga, 2026-11-30): the next round.
+  const r14 = Array.from({ length: 9 }, (_, i) => match(`p${i}`, "R14", -50 + i, "finished"));
+  const r15 = Array.from({ length: 10 }, (_, i) => match(`n${i}`, "R15", 120 + i, "scheduled"));
+  assert.equal(roundsOf([...r14, match("late", "R14", 30, "scheduled"), ...r15], now).currentRound, "R15");
+  // A round under way (3 played, 7 to come) stays.
+  const r3 = [...Array.from({ length: 3 }, (_, i) => match(`d${i}`, "R3", -5 + i, "finished")), ...Array.from({ length: 7 }, (_, i) => match(`u${i}`, "R3", 2 + i, "scheduled"))];
+  assert.equal(roundsOf([...r3, ...Array.from({ length: 10 }, (_, i) => match(`v${i}`, "R4", 170 + i, "scheduled"))], now).currentRound, "R3");
   // All over: the last round.
   assert.equal(roundsOf([match("g", "R1", -100, "finished"), match("h", "R2", -50, "finished")], now).currentRound, "R2");
   assert.deepEqual(roundsOf([], now), { rounds: [], currentRound: null });

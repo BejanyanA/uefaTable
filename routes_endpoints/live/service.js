@@ -589,10 +589,7 @@ async function competitionSeason(env, ctx, key, season, now, quota) {
 }
 
 // Every match of the season, grouped by round in the order they are played
-// (by each round's middle match).
-// `currentRound`: the round with a match in play; else the one just played
-// if it ended in the last day and the next is more than a day away; else the
-// round of the next match; else the last round.
+// (by each round's middle match), and the round to show first.
 export function roundsOf(matches, now) {
   const sorted = [...matches].sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff) || String(a.id).localeCompare(String(b.id)));
   const rounds = [];
@@ -610,14 +607,15 @@ export function roundsOf(matches, now) {
   // later (rearranged, postponed) does not move the whole round.
   const middle = (r) => Date.parse(r.matches[Math.floor((r.matches.length - 1) / 2)].kickoff);
   rounds.sort((a, b) => middle(a) - middle(b));
+  // The round shown first: the one with a match in play; else the first
+  // round with at least half of its matches still to come (a round with only
+  // a postponed match left is over for the visitor, owner 2026-11-30); else
+  // the first with anything left; else the last.
   const live = sorted.find(isInPlay);
-  const next = sorted.find((m) => !isOver(m) && !isInPlay(m) && Date.parse(m.kickoff) >= now - 3 * HOUR);
-  const done = [...sorted].reverse().find(isOver);
-  let current = null;
-  if (live) current = live.round;
-  else if (next && done && now - Date.parse(done.kickoff) < 26 * HOUR && Date.parse(next.kickoff) - now > 24 * HOUR) current = done.round;
-  else if (next) current = next.round;
-  else if (sorted.length > 0) current = sorted[sorted.length - 1].round;
+  const left = (r) => r.matches.filter((m) => !isOver(m)).length;
+  const ahead = rounds.find((r) => left(r) > 0 && left(r) * 2 >= r.matches.length);
+  const any = rounds.find((r) => left(r) > 0);
+  const current = live ? live.round : (ahead || any || rounds[rounds.length - 1])?.name;
   return { rounds, currentRound: current || null };
 }
 

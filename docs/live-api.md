@@ -486,9 +486,10 @@ not, grouped by round in the order they are played:
 
 - Matches are the list shape of `GET /live/v1/matches` (no `events`); their
   ids open with `GET /live/v1/matches/{id}`.
-- `currentRound`: the round with a match in play; else the round just played
-  if it ended less than a day ago and the next is more than a day away; else
-  the round of the next match; else the last round.
+- `currentRound`: the round with a match in play; else the first round with
+  at least half of its matches still to come (a round with only a postponed
+  match left counts as played); else the first with anything left; else the
+  last round.
 - `meta.refreshAfterSeconds`: 300 around a match of it, 1800 when one is due
   within a day, 21600 otherwise.
 - `not_found` for a competition without matches this season.
