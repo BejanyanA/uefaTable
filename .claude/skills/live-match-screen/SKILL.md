@@ -26,6 +26,9 @@ Also read `ios-mobile-style` (phones look like iOS), `corner-radius` and
   (`.lvd-close`, round on purpose, the same grey glass,
   blur and fine light rim as the Back and menu buttons in the Live bar) sits
   before the tabs and closes it.
+- **Pulling it down closes it** like the chevron (`watchPullDown` in
+  sheet.js, also on a competition's sheet): only from the top of the page,
+  a quarter of the screen or a quick flick, else it springs back.
 - **The address carries the match:** `?match=<id>` (and `?date=` for another
   day). Opening from the list pushes one history entry (`fromList`), so the
   browser's Back closes it. Opened from a link, closing replaces the address

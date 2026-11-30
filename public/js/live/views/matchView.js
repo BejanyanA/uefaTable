@@ -14,7 +14,7 @@ import {
 import { createMatchStore } from "../matchStore.js";
 import { activeTimeZone, TIMEZONE_EVENT } from "../settings.js";
 import { ball, deviceLook, el, fadeRowEnds, icon, logo, showInRow } from "./dom.js";
-import { enterSheet, leaveSheet, removeSheet, watchSwipes } from "./sheet.js";
+import { enterSheet, leaveSheet, removeSheet, watchPullDown, watchSwipes } from "./sheet.js";
 import { drawStandingsBlock } from "./table.js";
 
 const t = (key, vars) => {
@@ -114,7 +114,10 @@ function createView(container, id, preview, { tab = null, onTab = null } = {}) {
   close.type = "button";
   close.setAttribute("aria-label", t("live_close"));
   close.append(icon('<path d="M6 9.5l6 6 6-6"/>', "lvd-close-icon", { strokeWidth: 2.4 }));
-  close.addEventListener("click", () => leaveSheet(root, () => document.getElementById("btnBackFromLive")?.click()));
+  const leave = () => leaveSheet(root, () => document.getElementById("btnBackFromLive")?.click());
+  close.addEventListener("click", leave);
+  // Pulled down from the top, it closes as the chevron does (owner, 2026-11-30).
+  watchPullDown(root, leave);
   // The grey track holds the scrolling tab row, so the row's ends can fade
   // without fading the track (fadeRowEnds in dom.js).
   const track = el("div", "lvd-seg-track");
