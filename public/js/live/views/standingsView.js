@@ -371,25 +371,32 @@ function setLeague(self, key, tab = null) {
   drawSheet(self);
 }
 
-// The tabs that have something to show now. Overview and Matches wait for
-// the matches; Player stats for the rankings; Team stats for the table.
+// The tabs to show. All of them from the start, so the row does not wait
+// for the slowest answer (the player rankings can take seconds the first
+// time); a tab goes only once its part has come back with nothing (owner,
+// 2026-11-30). Overview and Matches need the matches; Player stats the
+// rankings; Team stats the table.
 function shownTabs(self) {
   const key = self.sheet.key;
-  const ready = (map) => map.get(key)?.status === "ready";
+  const empty = (map, has = () => true) => {
+    const got = map.get(key);
+    if (!got) return false;
+    if (got.status === "none") return true;
+    return got.status === "ready" && !has(got.data);
+  };
   return TABS.filter((x) => {
     if (x.key === "table") return true;
-    if (x.key === "overview" || x.key === "matches") return ready(seasons);
-    if (x.key === "players") return ready(leaders) && hasPlayers(leaders.get(key).data);
-    return ready(tables) && hasTeamStats(tables.get(key).data);
+    if (x.key === "overview" || x.key === "matches") return !empty(seasons);
+    if (x.key === "players") return !empty(leaders, hasPlayers);
+    return !empty(tables, hasTeamStats);
   }).map((x) => x.key);
 }
 
 function drawTabs(self) {
   const sheet = self.sheet;
   const shown = shownTabs(self);
-  // A tab asked for (the address) that turns out to have nothing: the table.
-  const settled = [seasons, leaders, tables].every((map) => ["ready", "none", "error"].includes(map.get(sheet.key)?.status));
-  if (!shown.includes(sheet.tab) && settled) {
+  // The open tab turns out to have nothing: the table.
+  if (!shown.includes(sheet.tab)) {
     sheet.tab = "table";
     self.onTab?.(null);
   }
