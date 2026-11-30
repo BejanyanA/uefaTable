@@ -1134,6 +1134,8 @@ body.live-match-open .liveDataPage {
   flex: 1 0 auto;
   padding-right: 0.75rem;
   text-align: left;
+  /* Hidden at the end of the sideways scroll (sideScroll in table.js). */
+  opacity: var(--lvd-name-alpha, 1);
 }
 
 .c-played,

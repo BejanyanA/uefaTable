@@ -263,9 +263,16 @@ function sideScroll(card, area, strips, clip) {
   let frame = 0;
   let drag = null;
   const max = () => Math.max(0, strips[1].scrollWidth - clip.clientWidth);
+  // The names fade out over the last stretch: at the end the strip stops
+  // with its last column at the edge, and the end of a long name would still
+  // show between the crests and the numbers (owner, 2026-11-30).
+  const NAME_FADE_PX = 60;
   const put = (next) => {
-    x = Math.min(max(), Math.max(0, next));
+    const end = max();
+    x = Math.min(end, Math.max(0, next));
     for (const strip of strips) strip.style.transform = `translate3d(${-x}px, 0, 0)`;
+    const fade = Math.min(NAME_FADE_PX, end);
+    card.style.setProperty("--lvd-name-alpha", fade > 0 ? String(Math.min(1, Math.max(0, (end - x) / fade))) : "1");
   };
   const stop = () => {
     if (frame) cancelAnimationFrame(frame);
