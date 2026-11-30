@@ -12,8 +12,12 @@
 import { langMap, currentLang } from "../../modules/LanguageManager.js";
 import * as api from "../api.js";
 import { countryKey } from "../format.js";
-import { el, icon, logo } from "./dom.js";
-import { enterSheet, leaveSheet, removeSheet } from "./sheet.js";
+import { activeTimeZone } from "../settings.js";
+import {
+  drawMatchesTab, drawOverviewTab, drawPlayersTab, drawTeamsTab, hasPlayers, hasTeamStats,
+} from "./competitionTabs.js";
+import { el, fadeRowEnds, icon, logo, showInRow } from "./dom.js";
+import { enterSheet, leaveSheet, removeSheet, watchSwipes } from "./sheet.js";
 import { drawStandingsBlock } from "./table.js";
 
 const t = (key, vars) => {
@@ -33,19 +37,36 @@ const FIRST = ["champions-league", "la-liga", "ligue-1", "premier-league"];
 const REFRESH_MS = 30 * 60 * 1000;
 
 let view = null;
-// Tables already fetched, shared by the Standings tab and the sheets opened
-// from the Live list: key -> { status, data, at }.
+// What has been fetched, shared by the Standings tab and the sheets opened
+// from the Live list: key -> { status, data, at, refresh }.
 const tables = new Map();
+const seasons = new Map(); // a competition's matches by round
+const leaders = new Map(); // its player rankings
+
+// The tabs of an opened competition (owner, 2026-11-30). The table opens
+// first; Player stats and Team stats only show when there is something to
+// show. `address`: the word in ?tab=, none for the table.
+const TABS = [
+  { key: "overview", label: "live_comp_overview", address: "overview" },
+  { key: "matches", label: "live_comp_matches", address: "matches" },
+  { key: "table", label: "live_table_tab", address: null },
+  { key: "players", label: "live_comp_players", address: "players" },
+  { key: "teams", label: "live_comp_teams", address: "teams" },
+];
+const tabByAddress = (word) => TABS.find((x) => x.address && x.address === word)?.key || "table";
+// The handlers a sheet needs from its page: onCloseLeague, onTab(word),
+// matchLink(id), onOpenMatch(match, competition).
+const HANDLERS = ["onCloseLeague", "onTab", "matchLink", "onOpenMatch"];
 
 // Show the list, and the sheet of `league` (a competition key) or none.
-export function showStandings(container, { league = null, onOpenLeague, onCloseLeague }) {
+export function showStandings(container, { league = null, tab = null, onOpenLeague, ...handlers }) {
   if (!view || view.container !== container || !container.contains(view.root)) {
     hideStandings();
     view = createView(container);
   }
   view.onOpenLeague = onOpenLeague;
-  view.onCloseLeague = onCloseLeague;
-  setLeague(view, league);
+  for (const name of HANDLERS) view[name] = handlers[name] || null;
+  setLeague(view, league, tab);
 }
 
 export function hideStandings() {
@@ -64,12 +85,13 @@ export function isLeagueOpen() {
 // tapped. `competition` (optional) gives the name and logo at once.
 let daySheet = null;
 
-export function showLeagueSheet(container, { league, competition = null, onClose }) {
+export function showLeagueSheet(container, { league, tab = null, competition = null, onClose, ...handlers }) {
   if (daySheet && daySheet.container !== container) hideLeagueSheet();
-  if (!daySheet) daySheet = { container, sheet: null, tables, competitions: [], onCloseLeague: null };
+  if (!daySheet) daySheet = { container, sheet: null, tables, competitions: [] };
   daySheet.onCloseLeague = onClose;
+  for (const name of HANDLERS.slice(1)) daySheet[name] = handlers[name] || null;
   if (competition) daySheet.competitions = [competition];
-  setLeague(daySheet, league);
+  setLeague(daySheet, league, tab);
 }
 
 export function hideLeagueSheet() {
@@ -300,8 +322,12 @@ function dragToReorder(self, list, item, handle) {
 
 // ---------------------------------------------------------------- sheet
 
-function setLeague(self, key) {
-  if ((self.sheet?.key || null) === (key || null)) return;
+function setLeague(self, key, tab = null) {
+  if ((self.sheet?.key || null) === (key || null)) {
+    // The same competition, another tab from the address (Back, Forward).
+    if (self.sheet && tabByAddress(tab) !== self.sheet.tab) pickTab(self, tabByAddress(tab), null, false);
+    return;
+  }
   closeSheet(self);
   if (!key) return;
 
@@ -316,18 +342,91 @@ function setLeague(self, key) {
   const title = el("div", "lvs-sheet-title");
   bar.append(close, title);
   const body = el("div", "lvd-body");
+  // The competition's tabs, as the match screen's: a grey track whose row
+  // scrolls and fades at its ends when the words do not fit.
+  const track = el("div", "lvd-seg-track lvc-tabs");
+  const seg = el("div", "lvd-seg");
+  seg.setAttribute("role", "tablist");
+  track.append(seg);
+  fadeRowEnds(seg);
   const panel = el("div", "lvd-panel");
-  body.append(panel);
+  panel.setAttribute("role", "tabpanel");
+  body.append(track, panel);
   root.append(bar, body);
   self.container.append(root);
   enterSheet(root);
   self.container.classList.add("lv-has-match");
   document.body.classList.add("live-match-open");
 
-  self.sheet = { key, root, title, panel, view: "all" };
+  self.sheet = { key, root, title, seg, panel, view: "all", tab: tabByAddress(tab), round: null, playersView: null, slide: null };
+  watchSwipes(body, (step) => {
+    const shown = shownTabs(self);
+    const next = shown[shown.indexOf(self.sheet?.tab) + step];
+    if (next) pickTab(self, next, step > 0 ? "from-right" : "from-left");
+  });
   drawSheetHead(self);
-  loadTable(self, key);
+  load(self, tables, key, api.fetchStandings, REFRESH_MS);
+  load(self, seasons, key, api.fetchCompetitionMatches, REFRESH_MS);
+  load(self, leaders, key, api.fetchCompetitionPlayers, 6 * 60 * 60 * 1000);
   drawSheet(self);
+}
+
+// The tabs that have something to show now. Overview and Matches wait for
+// the matches; Player stats for the rankings; Team stats for the table.
+function shownTabs(self) {
+  const key = self.sheet.key;
+  const ready = (map) => map.get(key)?.status === "ready";
+  return TABS.filter((x) => {
+    if (x.key === "table") return true;
+    if (x.key === "overview" || x.key === "matches") return ready(seasons);
+    if (x.key === "players") return ready(leaders) && hasPlayers(leaders.get(key).data);
+    return ready(tables) && hasTeamStats(tables.get(key).data);
+  }).map((x) => x.key);
+}
+
+function drawTabs(self) {
+  const sheet = self.sheet;
+  const shown = shownTabs(self);
+  // A tab asked for (the address) that turns out to have nothing: the table.
+  const settled = [seasons, leaders, tables].every((map) => ["ready", "none", "error"].includes(map.get(sheet.key)?.status));
+  if (!shown.includes(sheet.tab) && settled) {
+    sheet.tab = "table";
+    self.onTab?.(null);
+  }
+  const words = shown.join(",") + "|" + sheet.tab + "|" + currentLang;
+  if (sheet.drawnTabs === words) return;
+  sheet.drawnTabs = words;
+  sheet.seg.replaceChildren(...shown.map((key) => {
+    const tab = TABS.find((x) => x.key === key);
+    const button = el("button", "lvd-seg-button", t(tab.label));
+    button.type = "button";
+    button.setAttribute("role", "tab");
+    button.dataset.tab = key;
+    button.setAttribute("aria-selected", String(key === sheet.tab));
+    button.tabIndex = key === sheet.tab ? 0 : -1;
+    button.addEventListener("click", () => pickTab(self, key));
+    return button;
+  }));
+  const open = sheet.seg.querySelector('[aria-selected="true"]');
+  if (open) requestAnimationFrame(() => showInRow(sheet.seg, open, "instant"));
+}
+
+function pickTab(self, key, slide = null, toAddress = true) {
+  const sheet = self.sheet;
+  if (!sheet || sheet.tab === key) return;
+  if (!slide) {
+    const shown = shownTabs(self);
+    slide = shown.indexOf(key) > shown.indexOf(sheet.tab) ? "from-right" : "from-left";
+  }
+  sheet.tab = key;
+  sheet.slide = slide;
+  if (toAddress) self.onTab?.(TABS.find((x) => x.key === key)?.address || null);
+  // Every tab starts at its top.
+  document.body.scrollTo({ top: 0, behavior: "instant" });
+  window.scrollTo({ top: 0, behavior: "instant" });
+  drawSheet(self);
+  const open = sheet.seg.querySelector('[aria-selected="true"]');
+  if (open) showInRow(sheet.seg, open);
 }
 
 function closeSheet(self) {
@@ -377,43 +476,105 @@ function seasonText(season, competition) {
   return competition && competition.kind === "national" ? String(season) : `${season}/${String((season + 1) % 100).padStart(2, "0")}`;
 }
 
-function loadTable(self, key) {
-  const have = self.tables.get(key);
-  if (have && (have.status === "loading" || (have.status === "ready" && Date.now() - have.at < REFRESH_MS))) return;
-  if (!have || have.status !== "ready") self.tables.set(key, { status: "loading", data: null, at: 0 });
-  api.fetchStandings(key, null).then((result) => {
-    const before = self.tables.get(key);
-    if (result.ok) self.tables.set(key, { status: "ready", data: result.data, at: Date.now() });
-    else if (result.error === "not_found") self.tables.set(key, { status: "none", data: null, at: Date.now() });
-    else if (!before?.data) self.tables.set(key, { status: "error", data: null, at: Date.now() });
+// Fetch one part of a competition (table, matches, rankings) unless a copy
+// fresh enough is here; redraw the sheet when it arrives.
+function load(self, map, key, fetcher, maxAge) {
+  const have = map.get(key);
+  const fresh = have && have.status === "ready" && Date.now() - have.at < (have.refresh || maxAge);
+  if (have && (have.status === "loading" || fresh)) return;
+  if (!have || have.status !== "ready") map.set(key, { status: "loading", data: null, at: 0 });
+  fetcher(key, null).then((result) => {
+    const before = map.get(key);
+    if (result.ok) {
+      const refresh = Number.isFinite(result.meta?.refreshAfterSeconds) ? result.meta.refreshAfterSeconds * 1000 : null;
+      map.set(key, { status: "ready", data: result.data, at: Date.now(), refresh });
+    } else if (result.error === "not_found") map.set(key, { status: "none", data: null, at: Date.now() });
+    else if (!before?.data) map.set(key, { status: "error", data: null, at: Date.now() });
     if (self.sheet && self.sheet.key === key) {
-      drawSheetHead(self);
-      drawSheet(self);
+      if (map === tables) drawSheetHead(self);
+      // Only the tab that shows this part is drawn again (the table keeps
+      // its sideways place when the rankings arrive); the tab row always.
+      if (USES[self.sheet.tab].includes(map)) drawSheet(self);
+      else drawTabs(self);
     }
   });
 }
 
+// Which parts each tab shows.
+const USES = {
+  overview: [seasons, tables, leaders],
+  matches: [seasons],
+  table: [tables],
+  players: [leaders],
+  teams: [tables, seasons],
+};
+
 function drawSheet(self) {
   const sheet = self.sheet;
-  const table = self.tables.get(sheet.key);
-  if (!table || table.status === "loading") {
-    sheet.panel.replaceChildren(skeletonRows());
-    return;
+  drawTabs(self);
+  sheet.root.dataset.tab = sheet.tab;
+  const slide = sheet.slide;
+  sheet.slide = null;
+  const nodes = drawTab(self);
+  sheet.panel.replaceChildren(...nodes);
+  // The new tab's content slides in from the side it came from.
+  sheet.panel.classList.remove("is-from-right", "is-from-left");
+  if (slide) {
+    void sheet.panel.offsetWidth;
+    sheet.panel.classList.add(`is-${slide}`);
   }
-  if (table.status === "none") {
-    sheet.panel.replaceChildren(message(t("live_no_table")));
-    return;
-  }
-  if (table.status === "error") {
-    sheet.panel.replaceChildren(message(t("live_error"), t("live_retry"), () => {
-      self.tables.delete(sheet.key);
-      loadTable(self, sheet.key);
+}
+
+function drawTab(self) {
+  const sheet = self.sheet;
+  const key = sheet.key;
+  const part = sheet.tab === "players" ? leaders : sheet.tab === "table" || sheet.tab === "teams" ? tables : seasons;
+  const got = part.get(key);
+  if (!got || got.status === "loading") return [skeletonRows()];
+  if (got.status === "none") return [message(t(sheet.tab === "table" ? "live_no_table" : "live_comp_no_matches"))];
+  if (got.status === "error") {
+    return [message(t("live_error"), t("live_retry"), () => {
+      part.delete(key);
+      load(self, part, key, part === tables ? api.fetchStandings : part === leaders ? api.fetchCompetitionPlayers : api.fetchCompetitionMatches, REFRESH_MS);
       drawSheet(self);
-    }));
-    return;
+    })];
+  }
+  const timeZone = activeTimeZone();
+  const competition = self.competitions?.find((c) => c.key === key) || tables.get(key)?.data?.competition || null;
+  const matchLink = (id) => (self.matchLink ? self.matchLink(id) : "#");
+  const onOpenMatch = (match) => self.onOpenMatch?.(match, competition);
+
+  if (sheet.tab === "matches") {
+    return drawMatchesTab({
+      data: got.data, round: sheet.round, timeZone, matchLink, onOpenMatch,
+      onRound: (name) => { sheet.round = name; drawSheet(self); },
+    });
+  }
+  if (sheet.tab === "players") {
+    const { nodes, view: shown } = drawPlayersTab({
+      data: got.data,
+      view: sheet.playersView,
+      onView: (next) => {
+        sheet.playersView = next;
+        drawSheet(self);
+        sheet.panel.querySelector('.lvd-views [aria-pressed="true"]')?.focus({ preventScroll: true });
+      },
+    });
+    sheet.playersView = shown;
+    return nodes;
+  }
+  if (sheet.tab === "teams") return drawTeamsTab({ table: got.data, matches: seasons.get(key)?.data || null });
+  if (sheet.tab === "overview") {
+    return drawOverviewTab({
+      table: tables.get(key)?.data || null,
+      matches: got.data,
+      players: leaders.get(key)?.status === "ready" ? leaders.get(key).data : null,
+      timeZone, matchLink, onOpenMatch,
+      onTab: (next) => pickTab(self, next),
+    });
   }
   const { nodes, view: shown } = drawStandingsBlock({
-    data: table.data,
+    data: got.data,
     view: sheet.view,
     onView: (next) => {
       sheet.view = next;
@@ -422,7 +583,7 @@ function drawSheet(self) {
     },
   });
   sheet.view = shown;
-  sheet.panel.replaceChildren(...nodes);
+  return nodes;
 }
 
 // ---------------------------------------------------------------- small parts

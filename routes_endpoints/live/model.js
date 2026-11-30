@@ -290,3 +290,20 @@ export function makeMissingPlayer({ id = null, name, photo = null, status = "out
     detail: detail || null,
   };
 }
+
+// One line of a competition's player rankings (top scorers, assists, cards):
+// the player, their team, and their numbers in that competition.
+export function makeLeader({ rank, player, team, played = null, goals = null, assists = null, penalties = null, yellowCards = null, redCards = null }) {
+  const n = (v) => (Number.isInteger(v) ? v : null);
+  return {
+    rank: n(rank),
+    player: { id: player?.id || null, name: String(player?.name ?? ""), photo: player?.photo || null },
+    team,
+    played: n(played),
+    goals: n(goals),
+    assists: n(assists),
+    penalties: n(penalties),
+    yellowCards: n(yellowCards),
+    redCards: n(redCards),
+  };
+}

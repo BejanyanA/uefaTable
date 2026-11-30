@@ -23,12 +23,12 @@ export async function read(env, key) {
   }
 }
 
-// True if a stored day or the live list holds this match id. Asked only
+// True if a stored day, the live list or a competition's season holds this match id. Asked only
 // before the first fetch of a match's details, so nobody can make us call the
 // provider for ids we never listed. The search runs inside the database.
 export async function listsMatch(env, id) {
   const row = await env.core_data
-    .prepare(`SELECT 1 AS found FROM live_cache WHERE (key LIKE 'date:%' OR key = 'live') AND instr(body, ?) > 0 LIMIT 1`)
+    .prepare(`SELECT 1 AS found FROM live_cache WHERE (key LIKE 'date:%' OR key = 'live' OR key LIKE 'matches:%') AND instr(body, ?) > 0 LIMIT 1`)
     .bind(`"id":${JSON.stringify(String(id))}`).first();
   return Boolean(row);
 }

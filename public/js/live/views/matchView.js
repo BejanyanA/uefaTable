@@ -14,7 +14,7 @@ import {
 import { createMatchStore } from "../matchStore.js";
 import { activeTimeZone, TIMEZONE_EVENT } from "../settings.js";
 import { ball, deviceLook, el, fadeRowEnds, icon, logo, showInRow } from "./dom.js";
-import { enterSheet, leaveSheet, removeSheet } from "./sheet.js";
+import { enterSheet, leaveSheet, removeSheet, watchSwipes } from "./sheet.js";
 import { drawStandingsBlock } from "./table.js";
 
 const t = (key, vars) => {
@@ -237,54 +237,13 @@ function drawTabs(self) {
   if (open) requestAnimationFrame(() => showInRow(self.seg, open));
 }
 
-// A swipe left or right on the content changes tab, as in iOS apps. Only a
-// clear sideways move counts, so scrolling up and down is never taken for
-// one; the tab row scrolls on its own, and swipes from the screen's edges are
-// left to the browser (back and forward).
-// Short swipes count too (owner, 2026-11-30): a quick flick of 20px, or a
-// slower move of 30px within a second.
-const SWIPE_FLICK_PX = 20;
-const SWIPE_FLICK_SPEED = 0.2; // px per ms
-const SWIPE_MIN_PX = 30;
-const SWIPE_MAX_MS = 1000;
-const EDGE_PX = 24;
-
+// A swipe left or right on the content changes tab (watchSwipes, sheet.js).
 function listenForSwipes(self, area) {
-  let start = null;
-  area.addEventListener("touchstart", (e) => {
-    const touch = e.touches.length === 1 ? e.touches[0] : null;
-    const edge = touch && (touch.clientX < EDGE_PX || touch.clientX > window.innerWidth - EDGE_PX);
-    // The tab row and the Table tab's numbers scroll sideways themselves.
-    start = touch && !edge && !e.target.closest(".lvd-seg, .lvd-st-grid")
-      ? { x: touch.clientX, y: touch.clientY, at: performance.now() }
-      : null;
-  }, { passive: true });
-  // Where the finger last was: iOS may cancel a quick flick instead of
-  // ending it, and the flick still counts.
-  area.addEventListener("touchmove", (e) => {
-    if (start && e.touches.length === 1) start.last = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-  }, { passive: true });
-  const finish = (point) => {
-    if (!start || !point) { start = null; return; }
-    const dx = point.x - start.x;
-    const dy = point.y - start.y;
-    const ms = Math.max(1, performance.now() - start.at);
-    start = null;
-    const across = Math.abs(dx);
-    // Clearly more sideways than up or down.
-    if (across < Math.abs(dy) * 1.2) return;
-    const flick = across >= SWIPE_FLICK_PX && across / ms >= SWIPE_FLICK_SPEED;
-    const swipe = across >= SWIPE_MIN_PX && ms < SWIPE_MAX_MS;
-    if (!flick && !swipe) return;
+  watchSwipes(area, (step) => {
     const index = TABS.findIndex((tab) => tab.key === self.tab);
-    const next = TABS[index + (dx < 0 ? 1 : -1)];
-    if (next) pickTab(self, next.key, dx < 0 ? "from-right" : "from-left");
-  };
-  area.addEventListener("touchend", (e) => {
-    const touch = e.changedTouches[0];
-    finish(touch && { x: touch.clientX, y: touch.clientY });
-  }, { passive: true });
-  area.addEventListener("touchcancel", () => finish(start && start.last), { passive: true });
+    const next = TABS[index + step];
+    if (next) pickTab(self, next.key, step > 0 ? "from-right" : "from-left");
+  });
 }
 
 function pickTab(self, key, slide = null) {

@@ -214,6 +214,182 @@
   display: none;
 }
 
+/* ---------------------------------------------------------------- an
+   opened competition's tabs (owner, 2026-11-30): Overview, Matches, Table,
+   Player stats, Team stats. Drawn by competitionTabs.js. */
+
+/* The tab row, at the top of the sheet's content (the match screen's
+   segmented track, .lvd-seg-track in live-match.css). */
+.lvc-tabs {
+  margin: 0 0 1rem;
+}
+
+/* Matches: a row to step from round to round. */
+.lvc-rounds {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin: 0 0 0.25rem;
+  border-radius: var(--lv-radius);
+  background: var(--lv-row-bg);
+}
+
+.lv .lvc-round-step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  color: #0a84ff;
+}
+
+.lv .lvc-round-step:disabled {
+  color: var(--lv-text-2);
+  opacity: 0.35;
+  cursor: default;
+}
+
+.lvc-round-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.lvc-round-name {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lvc-day {
+  margin-top: 1rem;
+}
+
+.lv .lvc-matches {
+  margin: 0 0 0.5rem;
+  padding: 0;
+}
+
+/* A section of the overview: its title and "See all" on one line. */
+.lvc-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.lvc-section-head .lvd-section-title {
+  margin-bottom: 0.5rem;
+}
+
+.lv .lvc-see-all {
+  flex: none;
+  min-height: 44px;
+  padding: 0 0 0 0.5rem;
+  color: #0a84ff;
+  font-size: 0.9375rem;
+}
+
+/* A ranking (players, teams): place, photo or crest, name and team, number. */
+.lv .lvc-leaders {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+}
+
+.lvc-leader {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.375rem 1rem 0.375rem 0.75rem;
+}
+
+.lvc-leader + .lvc-leader {
+  border-top: 0.5px solid var(--lv-line);
+}
+
+.lvc-leader--team {
+  min-height: 2.75rem;
+}
+
+.lvc-rank {
+  flex: none;
+  width: 1.25rem;
+  color: var(--lv-text-2);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.lvc-photo {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--lv-surface-2);
+}
+
+.lvc-photo.is-missing {
+  visibility: hidden;
+}
+
+.lvc-crest {
+  flex: none;
+  object-fit: contain;
+}
+
+.lvc-who {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lvc-name,
+.lvc-team span {
+  overflow: hidden;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lvc-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.lvc-team {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  color: var(--lv-text-2);
+  font-size: 0.8125rem;
+}
+
+.lvc-team-logo {
+  flex: none;
+  object-fit: contain;
+}
+
+.lvc-value {
+  flex: none;
+  min-width: 1.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lvs-list.is-sorting .lvs-row {
     transition: none;

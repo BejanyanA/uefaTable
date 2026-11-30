@@ -67,8 +67,9 @@ function liveAddress({ date = null, match = null, tab = null, league = null } = 
    if (match) params.set("match", match);
    // A competition's table opened from the list (?league=la-liga).
    else if (league) params.set("league", league);
-   // The match's open tab (?tab=table): a refresh opens it again.
-   if (match && tab) params.set("tab", tab);
+   // The match's or the competition's open tab (?tab=table): a refresh
+   // opens it again.
+   if ((match || league) && tab) params.set("tab", tab);
    const query = params.toString();
    return query ? `live?${query}` : "live";
 }
@@ -112,7 +113,7 @@ async function showDayView(date, matchId = null, matchTab = null, league = null)
       },
    });
    const matchKey = MATCH_RE.test(matchId || "") ? matchId : null;
-   await showDayLeague(container, matchKey ? null : league, day);
+   await showDayLeague(container, matchKey ? null : league, day, matchKey ? null : matchTab);
    await showMatchView(container, matchKey, day, matchTab);
    preloadMatchView();
 }
@@ -153,7 +154,7 @@ async function showMatchView(container, matchId, date, matchTab = null) {
 // ---------- a competition's table over the day's list (owner, 2026-11-30) ----------
 let dayLeague = null; // { key, date, fromList, competition }
 
-async function showDayLeague(container, league, date) {
+async function showDayLeague(container, league, date, tab = null) {
    const key = LEAGUE_RE.test(league || "") ? league : null;
    if (!key) {
       if (standingsModule && standingsModule.isLeagueSheetOpen()) {
@@ -175,7 +176,19 @@ async function showDayLeague(container, league, date) {
    standingsModule = standingsModule || await import("../live/views/standingsView.js");
    if (currentTab !== "allGames" || !dayLeague || dayLeague.key !== key) return;
    const wasOpen = standingsModule.isLeagueSheetOpen();
-   standingsModule.showLeagueSheet(container, { league: key, competition: dayLeague.competition, onClose: closeDayLeague });
+   standingsModule.showLeagueSheet(container, {
+      league: key,
+      tab: TAB_RE.test(tab || "") ? tab : null,
+      competition: dayLeague.competition,
+      onClose: closeDayLeague,
+      // Its open tab in the address, without a new history entry.
+      onTab: (word) => {
+         if (!dayLeague || backPending) return;
+         const path = `/${currentLang}/${liveAddress({ date: dayLeague.date, league: dayLeague.key, tab: word })}`;
+         if (path !== location.pathname + location.search) history.replaceState(history.state, "", path);
+      },
+      ...COMPETITION_MATCHES,
+   });
    if (!wasOpen) scrollToY(0);
 }
 
@@ -265,7 +278,7 @@ let openLeague = null; // { key, fromList }
 let leagueListY = 0;
 const LEAGUE_RE = /^[A-Za-z0-9_-]{1,40}$/;
 
-async function showStandingsView(league) {
+async function showStandingsView(league, tab = null) {
    const container = document.getElementById("leaguesWidgetContainer");
    if (!container) return;
    standingsModule = standingsModule || await import("../live/views/standingsView.js");
@@ -273,7 +286,7 @@ async function showStandingsView(league) {
    const key = LEAGUE_RE.test(league || "") ? league : null;
    const wasOpen = standingsModule.isLeagueOpen();
    if (key && (!openLeague || openLeague.key !== key)) openLeague = { key, fromList: false };
-   standingsModule.showStandings(container, { league: key, ...LEAGUE_HANDLERS });
+   standingsModule.showStandings(container, { league: key, tab: TAB_RE.test(tab || "") ? tab : null, ...LEAGUE_HANDLERS });
    if (key && !wasOpen) scrollToY(0);
    if (!key) {
       if (wasOpen && openLeague && openLeague.fromList) {
@@ -318,7 +331,36 @@ function openLeagueFromList(next) {
    navigateTo(`live-standings?league=${encodeURIComponent(next)}`);
 }
 
-const LEAGUE_HANDLERS = { onOpenLeague: openLeagueFromList, onCloseLeague: closeLeague };
+// A match tapped inside a competition (its Matches or Overview tab) opens
+// on the Live tab like any match; Back and the chevron come back to the
+// competition (owner, 2026-11-30).
+function openMatchFromCompetition(match, competition) {
+   const open = () => {
+      if (!liveIsOpen) return;
+      openMatch = { id: match.id, date: null, fromList: true, preview: { match, competition } };
+      navigateTo(liveAddress({ match: match.id }));
+   };
+   if (backPending) backPending.then = open;
+   else open();
+}
+
+const COMPETITION_MATCHES = {
+   matchLink: (id) => `/${currentLang}/${liveAddress({ match: id })}`,
+   onOpenMatch: openMatchFromCompetition,
+};
+
+const LEAGUE_HANDLERS = {
+   onOpenLeague: openLeagueFromList,
+   onCloseLeague: closeLeague,
+   onTab: (word) => {
+      if (!openLeague || backPending) return;
+      const query = new URLSearchParams({ league: openLeague.key });
+      if (word) query.set("tab", word);
+      const path = `/${currentLang}/live-standings?${query}`;
+      if (path !== location.pathname + location.search) history.replaceState(history.state, "", path);
+   },
+   ...COMPETITION_MATCHES,
+};
 
 function hideStandingsView() {
    openLeague = null;
@@ -427,7 +469,7 @@ export async function openLiveData(tab = "allGames", { date = null, match = null
       document.querySelectorAll(".liveTabBtn").forEach((btn) => {
          btn.classList.toggle("active", btn.dataset.tab === tab);
       });
-      await showStandingsView(league);
+      await showStandingsView(league, matchTab);
       return;
    }
 

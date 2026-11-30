@@ -199,3 +199,21 @@ export function familyName(name) {
 export function countryKey(name) {
   return `live_country_${String(name).toLowerCase().replace(/[^a-z]+/g, "_")}`;
 }
+
+// A round's name from the API ("Regular Season - 14", "League Stage - 6",
+// "Group Stage - 2", "Quarter-finals") in the visitor's words, through `t`
+// (the view's text function). Names we do not know stay as they are.
+const ROUND_NAMES = [
+  [/^regular season\s*-\s*(\d+)$/i, "live_round_matchday"],
+  [/^league stage\s*-\s*(\d+)$/i, "live_round_league_phase"],
+  [/^group stage\s*-\s*(\d+)$/i, "live_round_group_stage"],
+];
+
+export function roundName(name, t) {
+  const text = String(name || "");
+  for (const [re, key] of ROUND_NAMES) {
+    const m = re.exec(text.trim());
+    if (m) return t(key, { n: m[1] });
+  }
+  return text;
+}

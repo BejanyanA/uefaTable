@@ -463,15 +463,72 @@ also answers `not_found`.
   already has it from the match).
 - `meta.refreshAfterSeconds`: 1800.
 
-### Still a sketch
+### `GET /live/v1/competitions/{key}/matches`
 
-- `GET /live/v1/competitions/{key}/matches?season=` - fixtures and results of
-  one competition, grouped by round.
+Query: `season` (optional), as for the standings. Which competitions may be
+asked for, also as for the standings. Every match of the season, played or
+not, grouped by round in the order they are played:
+
+```json
+{
+  "success": true,
+  "data": {
+    "competition": { "key": "premier-league", "name": "Premier League", "...": "..." },
+    "season": 2026,
+    "currentRound": "Regular Season - 14",
+    "rounds": [
+      { "name": "Regular Season - 1", "matches": [ { "id": "m_1", "competition": "premier-league", "round": "Regular Season - 1", "kickoff": "2026-08-15T14:00:00Z", "phase": "finished", "home": { }, "away": { } } ] }
+    ]
+  },
+  "meta": { "updatedAt": "...", "refreshAfterSeconds": 1800, "stale": false }
+}
+```
+
+- Matches are the list shape of `GET /live/v1/matches` (no `events`); their
+  ids open with `GET /live/v1/matches/{id}`.
+- `currentRound`: the round with a match in play; else the round just played
+  if it ended less than a day ago and the next is more than a day away; else
+  the round of the next match; else the last round.
+- `meta.refreshAfterSeconds`: 300 around a match of it, 1800 when one is due
+  within a day, 21600 otherwise.
+- `not_found` for a competition without matches this season.
+
+### `GET /live/v1/competitions/{key}/players`
+
+Query and access as above. The competition's player rankings, each up to 20
+lines, best first:
+
+```json
+{
+  "data": {
+    "competition": { "key": "premier-league", "...": "..." },
+    "season": 2026,
+    "scorers": [
+      { "rank": 1, "player": { "id": "p_1100", "name": "E. Haaland", "photo": "https://..." },
+        "team": { "id": "t_50", "name": "Manchester City", "logo": "https://..." },
+        "played": 13, "goals": 14, "assists": 2, "penalties": 3, "yellowCards": 1, "redCards": 0 }
+    ],
+    "assists": [ ],
+    "yellowCards": [ ],
+    "redCards": [ ]
+  }
+}
+```
+
+- Any number may be `null` when the provider does not have it.
+- `redCards` counts straight reds and second yellows.
+- `not_found` when the provider has no rankings for it (a client hides its
+  player tab then).
+- `meta.refreshAfterSeconds`: 21600 for our competitions, 43200 for others.
+
+### Still a sketch
 - Follows and alerts, signed-in only. What a user follows is stored by the API
   so the website and the apps agree.
 
 ## Change log
 
+- 2026-11-30: `GET /live/v1/competitions/{key}/matches` and
+  `GET /live/v1/competitions/{key}/players` built on dev.
 - 2026-11-30: `hasStandings` is now set for competitions we do not feature,
   and their tables can be asked for; new zones `continental*`,
   `championship_round`, `relegation_round`, and `name` on zones.

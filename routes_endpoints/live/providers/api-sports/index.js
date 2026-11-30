@@ -5,7 +5,7 @@
 // allowance: { matches, competitions, quota }.
 
 import { ProviderError, request } from "./client.js";
-import { currentSeasonOf, fixtureRef, mapFixtures, mapMatchDetails, mapMissing, mapStandings } from "./map.js";
+import { currentSeasonOf, fixtureRef, mapFixtures, mapLeaders, mapMatchDetails, mapMissing, mapStandings } from "./map.js";
 import { competitionRef } from "./competitions.js";
 
 export { ProviderError };
@@ -56,6 +56,34 @@ export async function getStandings(env, { competition, season }) {
   const { items, quota } = await request(env, "/standings", { league: ref, season });
   const standings = mapStandings(items);
   return { standings: standings.tables.length > 0 ? standings : null, quota };
+}
+
+// Every match of one competition and season (all rounds, played or not):
+// { matches, competitions }.
+export async function getCompetitionMatches(env, { competition, season }) {
+  const ref = competitionRef(competition);
+  if (!ref || !Number.isInteger(season)) return { matches: [], competitions: {}, quota: null };
+  return fixtures(env, { league: ref, season, timezone: "UTC" });
+}
+
+// A competition's player rankings for a season: { scorers, assists,
+// yellowCards, redCards }, each a list of leaders (up to 20). Four calls.
+const RANKINGS = [
+  ["scorers", "/players/topscorers"],
+  ["assists", "/players/topassists"],
+  ["yellowCards", "/players/topyellowcards"],
+  ["redCards", "/players/topredcards"],
+];
+
+export async function getTopPlayers(env, { competition, season }) {
+  const ref = competitionRef(competition);
+  if (!ref || !Number.isInteger(season)) return { players: null, quota: null };
+  const answers = await Promise.all(RANKINGS.map(([, path]) => request(env, path, { league: ref, season })));
+  const players = {};
+  RANKINGS.forEach(([name], i) => { players[name] = mapLeaders(answers[i].items, ref); });
+  // The lowest allowance left among the four answers.
+  const quota = answers.map((a) => a.quota).filter(Boolean).sort((a, b) => a.remainingToday - b.remainingToday)[0] || null;
+  return { players, quota };
 }
 
 // The season a competition is in now, as the provider counts it (a

@@ -5,7 +5,7 @@
 import { featuredCompetition } from "../../competitions.js";
 import {
   DECIDED_BY, EVENT, MISSING_REASON, PERIOD, PHASE, POSITION, STANDING_ZONE, STAT_FORMAT, STATS, VAR_DECISION,
-  makeCompetition, makeEvent, makeLineup, makeLineupPlayer, makeMatch, makeMissingPlayer, makeSide, makeStanding, makeTeam,
+  makeCompetition, makeEvent, makeLeader, makeLineup, makeLineupPlayer, makeMatch, makeMissingPlayer, makeSide, makeStanding, makeTeam,
 } from "../../model.js";
 import { competitionKey } from "./competitions.js";
 
@@ -564,6 +564,33 @@ export function mapMissing(items) {
         detail,
       }),
     });
+  }
+  return out;
+}
+
+// A ranking of players (/players/topscorers, topassists, topyellowcards,
+// topredcards) -> our leaders, in their order. Their numbers are for the
+// competition asked for (its own line in `statistics`).
+export function mapLeaders(items, leagueRef) {
+  if (!Array.isArray(items)) return [];
+  const out = [];
+  for (const item of items) {
+    const p = item?.player;
+    if (!p || !p.name) continue;
+    const stats = (Array.isArray(item.statistics) ? item.statistics : []);
+    const st = stats.find((x) => x?.league?.id === leagueRef) || stats[0] || {};
+    const team = st.team ? makeTeam({ id: `t_${st.team.id}`, name: st.team.name, logo: st.team.logo }) : null;
+    out.push(makeLeader({
+      rank: out.length + 1,
+      player: { id: playerId(p.id), name: p.name, photo: p.photo || playerPhoto(p.id) },
+      team,
+      played: st.games?.appearences ?? st.games?.appearances,
+      goals: st.goals?.total,
+      assists: st.goals?.assists,
+      penalties: st.penalty?.scored,
+      yellowCards: st.cards?.yellow,
+      redCards: (st.cards?.red ?? 0) + (st.cards?.yellowred ?? 0),
+    }));
   }
   return out;
 }

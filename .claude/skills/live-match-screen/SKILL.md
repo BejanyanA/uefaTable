@@ -207,6 +207,21 @@ number included, with its longer form.
   the cup's `name`; `championship_round` / `relegation_round` for a split
   league. A provider description read differently means raising
   `ZONES_VERSION` (map.js) and the number in `loadStandings` (service.js).
+- **An opened competition has tabs** (owner, 2026-11-30): Overview, Matches,
+  Table (opens first), Player stats, Team stats, in the match screen's
+  segmented track (`.lvc-tabs`, fades at its ends), swipeable
+  (`watchSwipes` in sheet.js), the open one in `?tab=` (none for Table).
+  Overview and Matches show once `GET .../matches` answers; Player stats only
+  when `GET .../players` has rankings; Team stats are worked out on the page
+  from the table and the matches (most goals, fewest conceded, wins, clean
+  sheets, fewest games without scoring). All three parts are fetched when the
+  sheet opens and kept in shared maps (`tables`, `seasons`, `leaders`); a part
+  arriving redraws only the tab that shows it (`USES`). Matches: one round at
+  a time with a stepper, the API's `currentRound` first, a day heading per
+  day, rows from `matchRow.js` (shared with the Live list). A match tapped
+  there opens on the Live tab; Back comes back to the competition. Round
+  names go through `roundName` (format.js): "Regular Season - 14" -> "Matchday
+  14". Tab contents are drawn in `competitionTabs.js`.
 - **Zones are worked out on the server** (`standingZone` in the provider's
   map.js) from the provider's descriptions: each competition's own words
   (`1/8` → round of 16, `Play Offs: 1/16` → knockout play-offs, "Promotion -

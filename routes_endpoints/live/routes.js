@@ -12,7 +12,9 @@
 
 import { jsonResponse } from "../../utils/helper.js";
 import { isValidDate, isValidTimeZone } from "./day.js";
-import { LiveError, getCompetitionStandings, getCompetitions, getDay, getLive, getMatch } from "./service.js";
+import {
+  LiveError, getCompetitionMatches, getCompetitionPlayers, getCompetitionStandings, getCompetitions, getDay, getLive, getMatch,
+} from "./service.js";
 
 const PREFIX = "/live/v1";
 
@@ -58,14 +60,17 @@ export async function handleLive(request, env, ctx) {
     const one = /^\/matches\/([A-Za-z0-9_-]{1,40})$/.exec(path);
     if (one) return ok(await getMatch(env, ctx, { id: one[1], now }));
 
-    // A competition's whole table: /competitions/{key}/standings?season=2026.
-    const table = /^\/competitions\/([A-Za-z0-9_-]{1,40})\/standings$/.exec(path);
-    if (table) {
+    // A competition's season: /competitions/{key}/standings|matches|players?season=2026.
+    const part = /^\/competitions\/([A-Za-z0-9_-]{1,40})\/(standings|matches|players)$/.exec(path);
+    if (part) {
       const raw = url.searchParams.get("season");
       const season = raw === null ? null : Number(raw);
       const thisYear = new Date(now).getUTCFullYear();
       if (raw !== null && (!/^\d{4}$/.test(raw) || season < 2000 || season > thisYear + 1)) return fail("bad_request", 400);
-      return ok(await getCompetitionStandings(env, ctx, { key: table[1], season, now }));
+      const args = { key: part[1], season, now };
+      if (part[2] === "standings") return ok(await getCompetitionStandings(env, ctx, args));
+      if (part[2] === "matches") return ok(await getCompetitionMatches(env, ctx, args));
+      return ok(await getCompetitionPlayers(env, ctx, args));
     }
 
     return fail("not_found", 404);

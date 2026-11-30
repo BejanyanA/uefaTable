@@ -36,7 +36,8 @@ The All tab shows every match of the day.
 | Live scores | every match in play, all leagues | 15 s, only while a match is in play | 2,400 (10 hours of football) |
 | Day view, the current day | every match of one calendar date | 10 min | 288 (two dates, see below) |
 | Day view, other days | every match of one calendar date | finished days 24 h, coming days 60 min | about 180 (a week each way) |
-| Fixtures and results of a league | one league, whole season | 60 min | 552 (23 leagues) |
+| Fixtures and results of a league (a competition's Matches tab) | one league, whole season | 5 min around one of its matches, 30 min when one is due within a day, 6 h otherwise; only when someone opens the competition | about 15 per competition on a match day; a few hundred at most |
+| Player rankings (a competition's Player stats tab) | one league: 4 calls (scorers, assists, yellow, red cards) | 6 h for our competitions, 12 h for others; only when someone opens the tab | 16 a day per competition opened; a few hundred at most |
 | Standings | one league | 30 min for our competitions, 60 min for others; others only when someone opens one of their matches or taps their name in the day's list (and only competitions a day list showed with a table) | 576 (12 leagues), plus a few dozen to a few hundred for other competitions on a busy day |
 | Current season of a competition | one featured competition | 24 h | 12 (12 competitions) |
 | Match details (events, line-ups, statistics) | one match, only when someone opens it | in play 2 min (score and events come from the live list meanwhile); 90 min before kick-off 5 min; further ahead 60 min; over 24 h | 1,200 (20 different matches followed through 2 hours each); a finished or future match costs about one call |

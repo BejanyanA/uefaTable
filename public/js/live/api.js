@@ -64,6 +64,16 @@ export function fetchStandings(key, season) {
   return get(`/live/v1/competitions/${encodeURIComponent(key)}/standings`, { season });
 }
 
+// A competition's season of matches, by round.
+export function fetchCompetitionMatches(key, season) {
+  return get(`/live/v1/competitions/${encodeURIComponent(key)}/matches`, { season });
+}
+
+// A competition's player rankings (scorers, assists, cards).
+export function fetchCompetitionPlayers(key, season) {
+  return get(`/live/v1/competitions/${encodeURIComponent(key)}/players`, { season });
+}
+
 // Start fetching a match the visitor is about to open.
 export function prefetchMatch(id) {
   const hit = recent.get(id);

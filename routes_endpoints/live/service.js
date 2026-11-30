@@ -552,19 +552,16 @@ async function seasonNow(env, ctx, key, now, quota) {
 }
 
 export async function getCompetitionStandings(env, ctx, { key, season, now }) {
-  const featured = featuredIndex(key) >= 0;
   const quota = await readQuota(env, now);
   // Any other competition: one the day lists showed with a table (its season
   // is known from its matches), or one whose table is already stored.
-  const known = featured ? null : await knownTable(env, key);
-  const year = Number.isInteger(season) ? season : known ? known.season : await seasonNow(env, ctx, key, now, quota);
-  if (!featured && !known && !(await cache.read(env, `standings:${key}:${year}`))) throw new LiveError("not_found", 404);
+  const { year, competition } = await competitionSeason(env, ctx, key, season, now, quota);
   const copy = await loadStandings(env, ctx, key, year, now, quota);
   const standings = copy.value.standings;
   if (!standings || standings.tables.length === 0) throw new LiveError("not_found", 404);
   return {
     data: {
-      competition: featuredCompetition(key) || known?.competition || null,
+      competition,
       season: Number.isInteger(standings.season) ? standings.season : year,
       tables: standings.tables,
       // The zones the rows use, in order: { key, label } (label: the
@@ -573,6 +570,117 @@ export async function getCompetitionStandings(env, ctx, { key, season, now }) {
     },
     meta: meta({ fetchedAt: copy.fetchedAt, stale: copy.stale, refreshAfterSeconds: STANDINGS_REFRESH_SECONDS }),
   };
+}
+
+// ---------------------------------------------------------------- a competition's season
+
+// Which competitions may be asked for (as for their table): ours, any a day
+// list showed with a table, or one whose table is already stored. Gives the
+// season to use and what we know of the competition.
+async function competitionSeason(env, ctx, key, season, now, quota) {
+  const featured = featuredIndex(key) >= 0;
+  const known = featured ? null : await knownTable(env, key);
+  const year = Number.isInteger(season) ? season : known ? known.season : await seasonNow(env, ctx, key, now, quota);
+  if (!featured && !known && !(await cache.read(env, `standings:${key}:${year}`))) throw new LiveError("not_found", 404);
+  return { year, competition: featuredCompetition(key) || known?.competition || null };
+}
+
+// Every match of the season, grouped by round in the order they are played
+// (by each round's middle match).
+// `currentRound`: the round with a match in play; else the one just played
+// if it ended in the last day and the next is more than a day away; else the
+// round of the next match; else the last round.
+export function roundsOf(matches, now) {
+  const sorted = [...matches].sort((a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff) || String(a.id).localeCompare(String(b.id)));
+  const rounds = [];
+  const byName = new Map();
+  for (const m of sorted) {
+    const name = m.round || "";
+    if (!byName.has(name)) {
+      const round = { name: name || null, matches: [] };
+      byName.set(name, round);
+      rounds.push(round);
+    }
+    byName.get(name).matches.push(m);
+  }
+  // A round's place: its middle match, so one match moved far earlier or
+  // later (rearranged, postponed) does not move the whole round.
+  const middle = (r) => Date.parse(r.matches[Math.floor((r.matches.length - 1) / 2)].kickoff);
+  rounds.sort((a, b) => middle(a) - middle(b));
+  const live = sorted.find(isInPlay);
+  const next = sorted.find((m) => !isOver(m) && !isInPlay(m) && Date.parse(m.kickoff) >= now - 3 * HOUR);
+  const done = [...sorted].reverse().find(isOver);
+  let current = null;
+  if (live) current = live.round;
+  else if (next && done && now - Date.parse(done.kickoff) < 26 * HOUR && Date.parse(next.kickoff) - now > 24 * HOUR) current = done.round;
+  else if (next) current = next.round;
+  else if (sorted.length > 0) current = sorted[sorted.length - 1].round;
+  return { rounds, currentRound: current || null };
+}
+
+function matchesFreshFor(have, now, slow) {
+  const list = have?.matches || [];
+  const soon = list.some((m) => isInPlay(m) || (!isOver(m) && Math.abs(Date.parse(m.kickoff) - now) < 3 * HOUR));
+  if (soon) return 5 * MINUTE * slow;
+  const today = list.some((m) => !isOver(m) && Date.parse(m.kickoff) - now < 24 * HOUR && Date.parse(m.kickoff) > now - 3 * HOUR);
+  return (today ? 30 * MINUTE : 6 * HOUR) * slow;
+}
+
+// GET /competitions/{key}/matches: the season's matches by round.
+export async function getCompetitionMatches(env, ctx, { key, season, now }) {
+  const quota = await readQuota(env, now);
+  const { year, competition } = await competitionSeason(env, ctx, key, season, now, quota);
+  const share = usedShare(quota);
+  const slow = share >= SLOW_AT ? 2 : 1;
+  const copy = await stored(env, ctx, {
+    key: `matches:${key}:${year}`,
+    freshFor: (have) => matchesFreshFor(have, now, slow),
+    wait: false,
+    now,
+    mayRefresh: share < STOP_AT,
+    fetcher: async () => {
+      const { matches, quota: left } = await getProvider(env).getCompetitionMatches(env, { competition: key, season: year });
+      await recordQuota(env, left, Date.now());
+      return { matches: matches.map((m) => ({ ...m, events: undefined })) };
+    },
+  });
+  const matches = copy.value.matches || [];
+  if (matches.length === 0) throw new LiveError("not_found", 404);
+  const { rounds, currentRound } = roundsOf(matches, now);
+  const fresh = matchesFreshFor(copy.value, now, slow);
+  return {
+    data: { competition, season: year, currentRound, rounds },
+    meta: meta({ fetchedAt: copy.fetchedAt, stale: copy.stale, refreshAfterSeconds: Math.round(fresh / SECOND) }),
+  };
+}
+
+// GET /competitions/{key}/players: top scorers, assists and cards. Four
+// provider calls per copy, so kept for hours.
+const PLAYERS_FRESH = { featured: 6 * HOUR, other: 12 * HOUR };
+
+export async function getCompetitionPlayers(env, ctx, { key, season, now }) {
+  const quota = await readQuota(env, now);
+  const { year, competition } = await competitionSeason(env, ctx, key, season, now, quota);
+  const share = usedShare(quota);
+  const slow = share >= SLOW_AT ? 2 : 1;
+  const fresh = (featuredIndex(key) >= 0 ? PLAYERS_FRESH.featured : PLAYERS_FRESH.other) * slow;
+  const copy = await stored(env, ctx, {
+    key: `players:${key}:${year}`,
+    freshFor: () => fresh,
+    wait: false,
+    now,
+    mayRefresh: share < STOP_AT,
+    fetcher: async () => {
+      const { players, quota: left } = await getProvider(env).getTopPlayers(env, { competition: key, season: year });
+      await recordQuota(env, left, Date.now());
+      return { players };
+    },
+  });
+  const players = copy.value.players || {};
+  const list = (name) => (Array.isArray(players[name]) ? players[name] : []);
+  const data = { competition, season: year, scorers: list("scorers"), assists: list("assists"), yellowCards: list("yellowCards"), redCards: list("redCards") };
+  if (!data.scorers.length && !data.assists.length && !data.yellowCards.length && !data.redCards.length) throw new LiveError("not_found", 404);
+  return { data, meta: meta({ fetchedAt: copy.fetchedAt, stale: copy.stale, refreshAfterSeconds: Math.round(fresh / SECOND) }) };
 }
 
 // One match with all its events, line-ups and statistics. Fetched only when
