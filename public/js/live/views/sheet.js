@@ -6,12 +6,17 @@
 // page (live-data.css, .liveDataPage::before), or its chevron and title pass
 // under the blur (owner, 2026-11-30). Only while it rises: afterwards its
 // content must scroll under the band again.
+// TEMPORARY (2026-11-30, debugging on the iPhone): ?lvslow slows the rise.
+if (location.search.includes("lvslow")) sessionStorage.setItem("lvslow", "1");
+const SLOW = () => sessionStorage.getItem("lvslow") === "1";
+
 export function enterSheet(root) {
+  if (SLOW()) { root.style.animationDuration = "6s"; }
   root.classList.add("is-entering");
   const done = () => root.classList.remove("is-entering");
   root.addEventListener("animationend", (e) => { if (e.target === root) done(); }, { once: false });
   // No animation (reduced motion) or one that never ends: not for long.
-  setTimeout(done, 600);
+  setTimeout(done, SLOW() ? 6500 : 600);
 }
 
 // The view's own destroy() removes the root; a sheet that is leaving is
