@@ -242,3 +242,9 @@ public/js/live/
 7. Are the mapping and ordering covered by a test with a saved sample?
 8. Then the `live-section-quality` checklist and the `no-regressions` checks,
    including `npm run check`.
+
+## Shared pieces, not copies
+
+Anything a second place needs is one shared component or helper (owner,
+2026-11-30). The `shared-components` skill has the rule and the inventory of
+what already exists (texts.js, dom.js, matchRow.js, table.js, sheet.js, ...).
