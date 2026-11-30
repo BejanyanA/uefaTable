@@ -93,7 +93,7 @@
     <nav class="crumb"><a href="/fr/">UEFA Results</a> › Politique de confidentialité</nav>
 
     <h1>Politique de confidentialité</h1>
-    <p class="updated">Dernière mise à jour : juillet 2026</p>
+    <p class="updated">Dernière mise à jour : décembre 2026</p>
 
     <p class="lead">
       Cette politique explique quelles données UEFA Results collecte, comment elles sont stockées et
@@ -112,7 +112,9 @@
       vos messages.
     </p>
     <p>
-      Nous ne collectons pas de données d'analyse, de pixels de suivi ni de données comportementales.
+      Pour compter les visites, nous utilisons Cloudflare Web Analytics, décrit plus bas dans
+      « Statistiques de visite ». Nous n'utilisons ni traceurs publicitaires, ni pixels de suivi, ni
+      enregistrement des sessions.
     </p>
 
     <h2>Comment vos données sont stockées</h2>
@@ -130,8 +132,31 @@
     <p>
       UEFA Results n'utilise pas de cookies. Nous utilisons le <strong>localStorage</strong> de votre
       navigateur pour maintenir votre session (un JWT sécurisé) et mémoriser vos préférences
-      d'interface, comme votre langue et le dernier onglet consulté. Ces données restent sur votre
-      appareil et ne sont transmises nulle part.
+      d'interface, comme votre langue, le dernier onglet consulté et l'ordre que vous donnez aux
+      compétitions dans les écrans Live. Ces données restent dans votre navigateur ; le jeton de
+      connexion est envoyé uniquement à notre propre serveur, pour indiquer que vous êtes connecté.
+    </p>
+
+    <h2>Statistiques de visite</h2>
+    <p>
+      Pour savoir combien de personnes utilisent UEFA Results et à quelle vitesse ses pages se
+      chargent, nous utilisons <strong>Cloudflare Web Analytics</strong>. Sur chaque page, un petit
+      script de Cloudflare transmet :
+    </p>
+    <ul>
+      <li>la page ouverte et, le cas échéant, le site d'où vous venez</li>
+      <li>votre pays, déduit de votre adresse IP</li>
+      <li>le type de navigateur, de système d'exploitation et d'appareil</li>
+      <li>le temps de chargement et d'affichage de la page</li>
+    </ul>
+    <p>
+      Il n'utilise pas de cookies et n'enregistre rien sur votre appareil. Il ne crée pas de profil
+      vous concernant et ne vous suit pas sur d'autres sites. Nous ne voyons que des totaux, comme les
+      pages vues par jour ou les visites par pays ; nous ne voyons ni votre adresse IP ni aucune visite
+      individuelle. Cloudflare traite ces données selon
+      <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">sa propre politique de confidentialité</a>.
+      Si vous bloquez ce script, par exemple avec un bloqueur de contenu, le site fonctionne de la
+      même façon.
     </p>
 
     <h2>Services tiers</h2>
