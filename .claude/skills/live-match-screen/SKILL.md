@@ -160,9 +160,13 @@ number included, with its longer form.
   white header word, bold numbers. The same band is on Summary's small table.
 - **The match's two teams:** rows in `#3a3a3c`, clearly lighter than the
   others.
-- **Sideways numbers:** the team column stays, the numbers move as one strip
-  with their header strip (`sideScroll`, JS, transform on both strips, no
-  edge bounce, momentum glide). Never go back to two native scrollers synced
+- **Sideways scrolling:** the place, the zone line and the crest stay
+  pinned; the team name and the numbers move as one strip with their header
+  strip ("Team" first), owner 2026-11-30: the logos are never hidden, the
+  names go with the numbers (`sideScroll`, JS, transform on both strips, no
+  edge bounce, momentum glide). Each row's name cell grows to the strip's
+  width so the numbers stay in columns; a ResizeObserver keeps the header
+  strip exactly as wide as the rows' strip. Never go back to two native scrollers synced
   by scroll events (it lagged and drifted) or one two-axis scroller (it
   scrolled diagonally).
 - **Zone lines:** a row whose `zone` is set gets a 3px coloured line inside
