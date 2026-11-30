@@ -208,8 +208,12 @@ number included, with its longer form.
   league. A provider description read differently means raising
   `ZONES_VERSION` (map.js) and the number in `loadStandings` (service.js).
 - **An opened competition has tabs** (owner, 2026-11-30): Overview, Matches,
-  Table (opens first), Player stats, Team stats, in the match screen's
-  segmented track (`.lvc-tabs`, fades at its ends), swipeable
+  Table (opens first), Player stats, Team stats. The tab row (`.lvc-tabs`)
+  is pinned under the sheet's header, has no track, and underlines the
+  selected tab in the Live list's blue (owner, 2026-11-30); the frosted top
+  band grows 2.75rem behind it (live-data.css), the table's pinned header sits
+  under it, and `leaveSheet` freezes it like the header. It scrolls and fades
+  at its ends when the words do not fit; swipeable
   (`watchSwipes` in sheet.js), the open one in `?tab=` (none for Table).
   Overview and Matches show once `GET .../matches` answers; Player stats only
   when `GET .../players` has rankings; Team stats are worked out on the page
