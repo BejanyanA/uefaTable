@@ -1,6 +1,7 @@
 import { apiGet } from '../services/api.js';
 import { initNotifications } from './NotificationManager.js';
 import { STORAGE_KEYS, clearAuthSession, clearActiveLeagueTabs } from '../utils/storageKeys.js';
+import { getCurrentRouteRaw } from './router.js';
 
 // 🔹 JWT Check on Load
 export async function customLeagues() {
@@ -18,7 +19,12 @@ export async function customLeagues() {
    try {
       const data = await apiGet("/custom-leagues", { showLoading: false });
       if (data.success && data.user) {
-         document.getElementById("homePage").style.display = "none";
+         // The answer can come after the visitor has gone back home (the home
+         // icon while a league's Back was loading): hiding the home block then
+         // left home empty with its SEO text jumped to the top (a layout shift
+         // in Cloudflare's numbers, 2026-12-01). On home, leave it alone.
+         const route = getCurrentRouteRaw();
+         if (route !== "" && route !== "home") document.getElementById("homePage").style.display = "none";
          document.getElementById("headerUsername").style.display = "block";
          document.getElementById("notificationBell").style.display = "block";
          document.getElementById("profileMenu").style.display = "block";

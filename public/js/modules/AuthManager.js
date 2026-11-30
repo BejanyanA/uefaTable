@@ -85,10 +85,13 @@ export const AuthManager = {
             document.getElementById("loginBtn").style.display = "none";
             document.getElementById("registerBtn").style.display = "none";
 
-            await customLeagues();               // call your custom‑league API here
+            // To the leagues screen first, then load, as the Custom League
+            // button does for a signed-in visitor (HomeOptions.js):
+            // customLeagues() hides the home block only off the home screen.
             setHomeOptionsVisible(false);
             setCustomCompetitionVisible(true);
             navigateTo("leagues");
+            await customLeagues();
 
             // Scenario 3: user just clicked the login button normally
           } else {
