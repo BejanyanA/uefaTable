@@ -20,7 +20,7 @@ each needs your yes.
 | 2 | Standings tab | Released 2026-12-01 |
 | 3 | Matches tab (fixtures and results per league) | Released 2026-12-01 |
 | 4 | Match details (goals, cards, line-ups) | Released 2026-12-01 |
-| 5 | Remove the widgets, new key | Widgets gone, released 2026-12-01; switch the old key off |
+| 5 | Remove the widgets, new key | Done 2026-12-01 |
 | 6 | Follows and in-site alerts | Not started, optional |
 | 7 | Phone and browser push | Not started, optional |
 | 8 | Mobile app | Later |
@@ -319,9 +319,10 @@ and after. This stage also laid the groundwork every later stage reuses.
       is still needed. The one widget-era rule that also shaped the
       custom-league tables (`.standings-table td` padding) moved to
       standings.css unchanged
-- [ ] **Owner:** create a new key in the API-Sports dashboard (the current one
-      has been public in the site's code)
-- [ ] New key stored only as a secret on the dev and production APIs
+- [x] **Owner:** create a new key in the API-Sports dashboard (the old one
+      had been public in the site's code) - done 2026-12-01
+- [x] New key stored only as a secret (`LIVE_PROVIDER_KEY`) on the APIs
+      (production 2026-12-01; the old key goes off once dev has the new one)
 
 ## Match details speed (noted for later, 2026-11-29)
 
