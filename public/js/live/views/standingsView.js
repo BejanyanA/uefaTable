@@ -14,7 +14,7 @@ import * as api from "../api.js";
 import { countryKey } from "../format.js";
 import { activeTimeZone } from "../settings.js";
 import {
-  drawMatchesTab, drawOverviewTab, drawPlayersTab, drawTeamsTab, hasPlayers, hasTeamStats,
+  drawMatchesTab, drawOverviewTab, drawPlayersTab, drawTeamsTab, hasPlayers, hasTeamStats, warmPlayerPhotos,
 } from "./competitionTabs.js";
 import { el, fadeRowEnds, icon, logo, showInRow } from "./dom.js";
 import { enterSheet, leaveSheet, removeSheet, watchSwipes } from "./sheet.js";
@@ -505,6 +505,7 @@ function load(self, map, key, fetcher, maxAge, attempt = 0) {
     if (result.ok) {
       const refresh = Number.isFinite(result.meta?.refreshAfterSeconds) ? result.meta.refreshAfterSeconds * 1000 : null;
       map.set(key, { status: "ready", data: result.data, at: Date.now(), refresh });
+      if (map === leaders) warmPlayerPhotos(result.data);
     } else if (result.error === "not_found") map.set(key, { status: "none", data: null, at: Date.now() });
     else if (!before?.data) map.set(key, { status: "error", data: null, at: Date.now() });
     if (self.sheet && self.sheet.key === key) {

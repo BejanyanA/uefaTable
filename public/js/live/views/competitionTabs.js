@@ -78,16 +78,21 @@ export function drawPlayersTab({ data, view, onView }) {
   if (views.length > 1) nodes.push(segmented(views.map((v) => ({ key: v.key, label: t(v.label) })), shown.key, onView));
   const list = el("ol", "lvd-card lvc-leaders");
   list.setAttribute("aria-label", t(shown.label));
-  for (const x of data[shown.key]) list.append(leaderRow(x, shown.value(x)));
+  data[shown.key].forEach((x, i) => list.append(leaderRow(x, shown.value(x), i < EAGER_PHOTOS)));
   nodes.push(list);
   return { nodes, view: shown.key };
 }
 
-function leaderRow(x, value) {
+// The photos on the first screen load at once (lazy loading held them back
+// most of a second, owner 2026-11-30); the rest when scrolled to.
+const EAGER_PHOTOS = 12;
+
+function leaderRow(x, value, eager = false) {
   const row = el("li", "lvc-leader");
   const photo = el("img", "lvc-photo");
   photo.alt = "";
-  photo.loading = "lazy";
+  photo.loading = eager ? "eager" : "lazy";
+  if (eager) photo.fetchPriority = "high";
   photo.decoding = "async";
   if (x.player.photo) photo.src = x.player.photo;
   photo.addEventListener("error", () => photo.classList.add("is-missing"), { once: true });
@@ -188,7 +193,7 @@ export function drawOverviewTab({ table, matches, players, timeZone, matchLink, 
   if (hasPlayers(players) && players.scorers.length > 0) {
     nodes.push(sectionHead(t("live_top_scorers"), () => onTab("players")));
     const list = el("ol", "lvd-card lvc-leaders");
-    for (const x of players.scorers.slice(0, 3)) list.append(leaderRow(x, x.goals));
+    for (const x of players.scorers.slice(0, 3)) list.append(leaderRow(x, x.goals, true));
     nodes.push(list);
   }
   return nodes;
@@ -232,4 +237,16 @@ function message(text) {
   const box = el("div", "lv-message lvd-message");
   box.append(el("p", null, text));
   return box;
+}
+
+// Fetch the photos of the first rows of each ranking while the visitor is
+// still on another tab, so Player stats opens with them (as the line-ups
+// warm their photos).
+export function warmPlayerPhotos(data) {
+  if (!data) return;
+  const urls = new Set();
+  for (const v of PLAYER_VIEWS) for (const x of (data[v.key] || []).slice(0, EAGER_PHOTOS)) if (x.player.photo) urls.add(x.player.photo);
+  const run = () => { for (const url of urls) { const img = new Image(); img.decoding = "async"; img.src = url; } };
+  if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 1500 });
+  else setTimeout(run, 300);
 }
