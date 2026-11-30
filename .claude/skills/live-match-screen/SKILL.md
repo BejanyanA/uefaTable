@@ -75,7 +75,11 @@ Also read `ios-mobile-style` (phones look like iOS), `corner-radius` and
   either a flick (20px or more at 0.2px/ms or faster) or a move of 30px
   within a second. iOS may cancel a fast flick, so `touchcancel` is judged by
   the last `touchmove` position. Swipes from the screen's edges (24px) are
-  left to Safari; the tab row and the Table's number strip are excluded.
+  left to Safari; the tab row is excluded. On a table's numbers a swipe
+  first moves the numbers; only a swipe they can no longer follow (they
+  already show their last column, or their first, in that direction)
+  changes tab (`lvdStrip` set by `sideScroll` in table.js, read by
+  `watchSwipes`, owner 2026-11-30). A table that fits changes tab at once.
 - **The small score bar** (`.lvd-mini`, teams, score, time) hangs under the
   tabs. It always shows on Statistics. On Summary it shows once the big score
   card has scrolled under the tabs, on Lineups once the pitch has. It does

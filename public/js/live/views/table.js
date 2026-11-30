@@ -313,5 +313,8 @@ function sideScroll(card, area, strips, clip) {
   }, { passive: false });
   // After a resize the end may have moved.
   card.lvdClamp = () => put(x);
+  // Where the numbers stand, for the tab swipes (watchSwipes in sheet.js): a
+  // swipe that can no longer move them changes tab instead.
+  area.lvdStrip = { at: () => x, end: () => max() };
 }
 

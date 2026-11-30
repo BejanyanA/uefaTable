@@ -158,9 +158,15 @@ export function watchSwipes(area, onSwipe) {
   area.addEventListener("touchstart", (e) => {
     const touch = e.touches.length === 1 ? e.touches[0] : null;
     const edge = touch && (touch.clientX < EDGE_PX || touch.clientX > window.innerWidth - EDGE_PX);
-    // The tab row and the Table tab's numbers scroll sideways themselves.
-    start = touch && !edge && !e.target.closest(".lvd-seg, .lvd-st-grid")
-      ? { x: touch.clientX, y: touch.clientY, at: performance.now() }
+    // The tab rows scroll sideways themselves. A table's numbers too, but
+    // only until their end (owner, 2026-11-30): a swipe they can no longer
+    // follow, because they already show their last (or first) column in
+    // that direction, changes tab; one that moves them does not.
+    const grid = touch && e.target.closest(".lvd-st-grid");
+    const strip = grid && grid.lvdStrip;
+    const at = strip ? strip.at() : 0;
+    start = touch && !edge && !e.target.closest(".lvd-seg") && (!grid || strip)
+      ? { x: touch.clientX, y: touch.clientY, at: performance.now(), strip: strip ? { first: at <= 1, last: at >= strip.end() - 1 } : null }
       : null;
   }, { passive: true });
   // Where the finger last was: iOS may cancel a quick flick instead of
@@ -170,6 +176,7 @@ export function watchSwipes(area, onSwipe) {
   }, { passive: true });
   const finish = (point) => {
     if (!start || !point) { start = null; return; }
+    const start0 = start;
     const dx = point.x - start.x;
     const dy = point.y - start.y;
     const ms = Math.max(1, performance.now() - start.at);
@@ -180,7 +187,10 @@ export function watchSwipes(area, onSwipe) {
     const flick = across >= SWIPE_FLICK_PX && across / ms >= SWIPE_FLICK_SPEED;
     const swipe = across >= SWIPE_MIN_PX && ms < SWIPE_MAX_MS;
     if (!flick && !swipe) return;
-    onSwipe(dx < 0 ? 1 : -1);
+    const step = dx < 0 ? 1 : -1;
+    // On a table: only past its numbers' end in that direction.
+    if (start0.strip && (step > 0 ? !start0.strip.last : !start0.strip.first)) return;
+    onSwipe(step);
   };
   area.addEventListener("touchend", (e) => {
     const touch = e.changedTouches[0];
