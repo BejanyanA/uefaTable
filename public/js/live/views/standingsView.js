@@ -345,12 +345,31 @@ function drawSheetHead(self) {
   // Opened from an address, the sheet learns the name from the table itself.
   const competition = self.competitions?.find((c) => c.key === sheet.key) || table?.data?.competition || null;
   const season = table?.data?.season;
-  const text = el("span", "lvs-sheet-text");
-  text.append(el("span", "lvs-sheet-name", competition ? competition.name : ""));
+  // Built once and then only updated: rebuilding it when the table arrived
+  // made the logo blink and the name jump (owner, 2026-11-30).
+  if (!sheet.head) {
+    const text = el("span", "lvs-sheet-text");
+    const name = el("span", "lvs-sheet-name");
+    const when = el("span", "lvs-sheet-season");
+    text.append(name, when);
+    sheet.title.replaceChildren(text);
+    sheet.head = { text, name, when, logo: null, logoUrl: null };
+  }
+  const head = sheet.head;
+  head.name.textContent = competition ? competition.name : "";
+  const url = competition?.logo || null;
+  if (url !== head.logoUrl) {
+    head.logo?.remove();
+    head.logo = url ? logo(url, 24, "lvs-sheet-logo") : null;
+    if (head.logo) sheet.title.prepend(head.logo);
+    head.logoUrl = url;
+  }
   // Only for our own competitions: for others "2026" may mean 2026/27
   // (Europe) or the year 2026 (Argentina, Brazil), and we cannot tell which.
-  if (Number.isInteger(season) && competition?.featured) text.append(el("span", "lvs-sheet-season", seasonText(season, competition)));
-  sheet.title.replaceChildren(...(competition ? [logo(competition.logo, 24, "lvs-sheet-logo")] : []), text);
+  // The line keeps its room while the season is still on its way.
+  const ours = Boolean(competition?.featured);
+  head.when.hidden = !ours;
+  head.when.textContent = ours && Number.isInteger(season) ? seasonText(season, competition) : "";
 }
 
 // "2026/27" for a season over two years, "2026" for a tournament.

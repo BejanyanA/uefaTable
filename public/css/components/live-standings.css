@@ -203,9 +203,15 @@
 }
 
 .lvs-sheet-season {
+  /* Its room is kept while the season is on its way (drawSheetHead). */
+  min-height: 1.3em;
   color: var(--lv-text-2);
   font-size: 0.75rem;
   line-height: 1.3;
+}
+
+.lvs-sheet-season[hidden] {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
