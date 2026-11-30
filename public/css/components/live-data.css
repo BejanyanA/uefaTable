@@ -987,7 +987,9 @@ api-sports-widget .standings-table tbody tr:nth-child(2) td:first-child::after {
   }
 
   .liveHeaderTab {
-    padding: 0 6px;
+    /* 4px a side: at 320px the Armenian words and the selected tab's icon
+       just fit (measured 2026-11-30). */
+    padding: 0 4px;
     font-size: min(12.5px, 3.75cqi);
   }
 
