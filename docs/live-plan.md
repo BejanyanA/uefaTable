@@ -16,11 +16,11 @@ each needs your yes.
 | Stage | What | State |
 | --- | --- | --- |
 | 0 | Preparation | Done |
-| 1 | Day view: the opening screen (current day, switch days, live and finished matches) | **On dev, waiting for you** |
-| 2 | Standings tab | **On dev, waiting for you** |
-| 3 | Matches tab (fixtures and results per league) | **On dev, waiting for you** |
-| 4 | Match details (goals, cards, line-ups) | **On dev, waiting for you** |
-| 5 | Remove the widgets, new key | Widgets removed on dev; new key waiting for you |
+| 1 | Day view: the opening screen (current day, switch days, live and finished matches) | Released 2026-12-01 |
+| 2 | Standings tab | Released 2026-12-01 |
+| 3 | Matches tab (fixtures and results per league) | Released 2026-12-01 |
+| 4 | Match details (goals, cards, line-ups) | Released 2026-12-01 |
+| 5 | Remove the widgets, new key | Widgets gone, released 2026-12-01; switch the old key off |
 | 6 | Follows and in-site alerts | Not started, optional |
 | 7 | Phone and browser push | Not started, optional |
 | 8 | Mobile app | Later |
@@ -243,12 +243,12 @@ and after. This stage also laid the groundwork every later stage reuses.
 **Release**
 - [ ] **Owner:** try the day view on the dev site, on a real iPhone and a real
       Android phone
-- [ ] **Owner says yes:** create the `live_cache` table on production
+- [x] **Owner says yes:** create the `live_cache` table on production (owner ran it, 2026-12-01)
       (`db/migrations/002_live_cache.sql`)
-- [ ] **Owner says yes:** provider key as a secret on the production API
-- [ ] **Owner says yes:** deploy the production API
-- [ ] **Owner says yes:** merge to `main` (production site)
-- [ ] `npm run check -- https://uefaresults.com` and a look at the real page
+- [x] **Owner says yes:** provider key as a secret on the production API (owner, 2026-12-01)
+- [x] **Owner says yes:** deploy the production API (2026-12-01, `LIVE_PROVIDER` added to wrangler.toml)
+- [x] **Owner says yes:** merge to `main` (production site, 2026-12-01)
+- [x] `npm run check -- https://uefaresults.com` and a look at the real page (2026-12-01: passes; Live, Standings and Matches checked at phone width)
 
 ## Stage 2: Standings tab
 
@@ -305,7 +305,7 @@ and after. This stage also laid the groundwork every later stage reuses.
 - [x] Checked at 320, 390, 768, 1024 and 1440 px, in English, French and
       Armenian, for a finished, a live and a not-started match
 - [ ] **Owner:** try it on a real iPhone and Android phone
-- [ ] Release with the rest of Live (the owner keeps everything on dev until
+- [x] Release with the rest of Live (the owner keeps everything on dev until
       all of Live is done)
 
 ## Stage 5: remove the widgets, new key
@@ -374,7 +374,7 @@ can take about a second for a match nobody has opened yet.
 
 ## Not Live, but still open
 
-- [ ] **Owner says yes:** merge `dev` into `main`. Until then production does
+- [x] **Owner says yes:** merge `dev` into `main` (2026-12-01). Until then production does
       not have: the dev environment setup, the analytics guard, the skills,
       `npm run check`. (The database indexes are already on production.)
 - [x] The five new bracket pages are on Google (checked 2026-11-26 in
@@ -440,3 +440,5 @@ can take about a second for a match nobody has opened yet.
   and competition sheet instead of the widget.
 - 2026-12-01: the widgets are gone from the site (stage 5, on dev); a sheet
   opened from Matches shows Matches and Player stats only.
+- 2026-12-01: Live released to production (all tabs, our own API); the
+  widgets are gone. The owner set the table and the key on production.
