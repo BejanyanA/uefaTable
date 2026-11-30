@@ -62,13 +62,11 @@ export function dateParts(date, lang) {
   };
 }
 
-// A short day without the weekday, for a match row (owner, 2026-11-30):
-// "Dec 2" in English, the language's own order elsewhere ("2 déc.").
+// A short day without the weekday, for a match row (owner, 2026-11-30): the
+// day then the month, the month with a capital letter, in every language
+// ("2 Dec", "2 Déc.", "2 Դեկ").
 export function shortDate(date, lang) {
-  if (lang === "en") {
-    return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
-  }
-  return dateParts(date, lang).dayMonth;
+  return dateParts(date, lang).dayMonth.replace(/\p{L}/u, (c) => c.toLocaleUpperCase(localeFor(lang)));
 }
 
 // Kick-off in the viewer's own time zone ("21:00").

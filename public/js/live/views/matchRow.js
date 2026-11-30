@@ -25,7 +25,7 @@ function drawSide(parts, which) {
   return line;
 }
 
-// `showDate`: the day ("Dec 5") on a small line above the time, for
+// `showDate`: the day ("5 Dec") on a small line above the time, for
 // lists that run over several days (a competition's rounds, owner
 // 2026-11-30). It sits in data-date, so updateRow never touches it.
 export function buildRow(match, { href = "#", onOpen = null, timeZone, showDate = false } = {}) {
