@@ -1,6 +1,6 @@
 ---
 name: live-match-screen
-description: How the Live match details screen of uefaresults.com works and what the owner decided about it - the sheet that rises when a match row is tapped and its chevron close, the Info / Summary / Lineups / Statistics / Table tabs and their ?tab= address, tab swipes, the small score bar, the Lineups pitch (photos, names, signs, goalkeepers, lines, edge to edge), substitutions and injuries, the Table tab (All / Home / Away / Form, pinned header, sideways numbers, PTS band, zone lines and legend), and the Standings tab (competition list in the visitor's own order, each table in the same sheet). Use this whenever you change or review public/js/live/views/matchView.js, table.js, sheet.js, standingsView.js, live-match.css, live-standings.css, the match routing in liveData.js, or anything a visitor sees after tapping a match, and when the owner mentions the match screen, standings, league order, zone lines (Champions League / Europa League / relegation places), the pitch, line-ups, player photos or names, the match table, tabs, swiping, the sheet or closing a match. Read it before touching that code: many details there are deliberate fixes.
+description: How the Live match details screen of uefaresults.com works and what the owner decided about it - the sheet that rises when a match row is tapped and its chevron close, the Info / Summary / Lineups / Statistics / Table tabs and their ?tab= address, tab swipes, the small score bar, the Lineups pitch (photos, names, signs, goalkeepers, lines, edge to edge), substitutions and injuries, the Table tab (All / Home / Away / Form, pinned header, sideways numbers, PTS band, zone lines and legend), and the Standings and Matches tabs (competition lists in the visitor's own order, each competition in the same sheet). Use this whenever you change or review public/js/live/views/matchView.js, table.js, sheet.js, standingsView.js, live-match.css, live-standings.css, the match routing in liveData.js, or anything a visitor sees after tapping a match, and when the owner mentions the match screen, standings, league order, zone lines (Champions League / Europa League / relegation places), the pitch, line-ups, player photos or names, the match table, tabs, swiping, the sheet or closing a match. Read it before touching that code: many details there are deliberate fixes.
 ---
 
 # The Live match screen
@@ -184,7 +184,18 @@ number included, with its longer form.
 - **Statistics:** no crests on the card; iOS look on Apple devices, Material
   on Android (`deviceLook()`).
 
-## 6. Standings tab (`standingsView.js`, `live-standings.css`)
+## 6. Standings and Matches tabs (`standingsView.js`, `live-standings.css`)
+
+- **One view for both tabs** (owner, 2026-12-01: "the same tab behavior as
+  for Standings and the same selectable and sorting functionality"): `MODES`
+  in standingsView.js. Standings lists the competitions with a table and
+  opens on Table; Matches lists all of them (cups too) and opens on Matches
+  (`live-matches?league=<key>`). Each tab keeps its own order
+  (`lv-standings-order`, `lv-matches-order`). The tab a sheet opens on has
+  no `tab=` in the address; the others do. A competition without a table
+  has no Table tab (nor Team stats). liveData.js: `COMPETITION_TABS`,
+  `competitionsRoute()`. The CSS for `[data-live-tab="standings"]` has a
+  `[data-live-tab="matches"]` twin everywhere; keep them together.
 
 - **A list of our competitions**, iOS grouped list: logo, name, country (or
   "International"), chevron. Default order (owner, 2026-11-30): Champions

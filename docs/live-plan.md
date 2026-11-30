@@ -18,7 +18,7 @@ each needs your yes.
 | 0 | Preparation | Done |
 | 1 | Day view: the opening screen (current day, switch days, live and finished matches) | **On dev, waiting for you** |
 | 2 | Standings tab | **On dev, waiting for you** |
-| 3 | Matches tab (fixtures and results per league) | Not started |
+| 3 | Matches tab (fixtures and results per league) | **On dev, waiting for you** |
 | 4 | Match details (goals, cards, line-ups) | **On dev, waiting for you** |
 | 5 | Remove the widgets, new key | Not started |
 | 6 | Follows and in-site alerts | Not started, optional |
@@ -282,9 +282,13 @@ and after. This stage also laid the groundwork every later stage reuses.
 - [x] `GET /live/v1/competitions/{key}/players` (top scorers, assists, cards)
 - [x] An opened competition has Overview, Matches, Table, Player stats and
       Team stats tabs, in the Standings tab and from the Live list
-- [ ] Round list view, reusing the match row from stage 1
-- [ ] League menu with the 23 competitions in the current order
-- [ ] Widget code for this tab deleted
+- [x] Round list view, reusing the match row from stage 1
+- [x] The Matches tab is our own (2026-12-01): the same competitions list as
+      Standings, cups included, with its own Sort order (`lv-matches-order`);
+      a competition opens on its Matches tab (`live-matches?league=<key>`,
+      `&tab=` for the others); one without a table has no Table tab
+- [ ] Widget code for this tab deleted (no longer used, still in
+      liveData.js; goes with stage 5)
 - [ ] Checks and release as in stage 1
 
 ## Stage 4: Match details
@@ -426,3 +430,5 @@ can take about a second for a match nobody has opened yet.
 - 2026-11-26: stage 4, match details, built on dev (API and website).
 - 2026-11-29: match details faster; the remaining gap with the widget noted
   for later ("Match details speed").
+- 2026-12-01: stage 3, the Matches tab, on dev: our own competitions list
+  and competition sheet instead of the widget.
