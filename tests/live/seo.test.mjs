@@ -12,7 +12,7 @@ test("each Live screen has its own head in each language", () => {
   for (const h of heads) {
     for (const part of ["title", "description", "heading"]) {
       assert.ok(h[part] && h[part].length > 0, `${h.canonical} ${part}`);
-      assert.ok(!/[–—]/.test(h[part]), `${h.canonical} ${part} has a long dash`);
+      assert.ok(!/[\u2013\u2014]/.test(h[part]), `${h.canonical} ${part} has a long dash`);
     }
     assert.ok(h.title.length <= 70, `${h.canonical} title is ${h.title.length} long`);
     assert.ok(h.description.length <= 160, `${h.canonical} description is ${h.description.length} long`);
