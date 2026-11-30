@@ -1,5 +1,6 @@
 import { currentLang } from "./LanguageManager.js";
 import { navigateTo } from "./router.js";
+import { liveScreenHead } from "../shared/liveSeo.js";
 
 const TAB_TO_ROUTE = { allGames: "live", standings: "live-standings", matches: "live-matches" };
 
@@ -424,6 +425,10 @@ export async function openLiveData(tab = "allGames", { date = null, match = null
    // The styles lay the page out a little differently for our own day view.
    const livePage = document.getElementById("liveDataPage");
    if (livePage) livePage.dataset.liveTab = tab;
+   // The screen's heading, as the server writes it on a fresh load.
+   const heading = document.getElementById("liveScreenTitle");
+   const head = liveScreenHead(TAB_TO_ROUTE[tab], currentLang);
+   if (heading && head) heading.textContent = head.heading;
    enterLiveScroll();
    document.body.classList.add("live-open");
    enableHeaderTabs();

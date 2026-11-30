@@ -10,6 +10,10 @@
 //     page arrives in the right language instead of switching after load,
 //   - gives the translated homepages (/fr/, /am/) their own title,
 //     description, canonical and structured data,
+//   - gives the Live screens (live, live-standings, live-matches) in every
+//     language their own title, description, canonical, language links,
+//     heading and structured data (shared/liveSeo.js), so Google can show
+//     them instead of treating them as copies of the home page,
 //   - lets Pages serve everything else (static pages, files), which ends in
 //     404.html with a real 404 status when nothing matches.
 //
@@ -21,6 +25,7 @@
 
 import { LANGS, STATIC_SLUGS, classifyRouteKey } from "./js/shared/appRoutes.js";
 import { langMap } from "./js/shared/langMap.js";
+import { liveScreenHead, liveScreenJsonLd } from "./js/shared/liveSeo.js";
 
 const SITE = "https://uefaresults.com";
 const LANG_SET = new Set(LANGS);
@@ -116,24 +121,24 @@ const LOCALIZED_HOME = {
   },
 };
 
-// Returns { kind: "public" | "private" | null, lang, isHome }.
+// Returns { kind: "public" | "private" | null, lang, isHome, slug }.
 // kind null means "not an app route".
 function classifyPath(pathname) {
   const segments = pathname.split("/").filter(Boolean);
   const lang = LANG_SET.has(segments[0]) ? segments[0] : null;
   const rest = lang ? segments.slice(1) : segments;
-  const none = { kind: null, lang, isHome: false };
+  const none = { kind: null, lang, isHome: false, slug: null };
 
   if (rest.length === 0) {
     // "/en" -> app home; "/" -> static index.html
-    return lang ? { kind: "public", lang, isHome: true } : none;
+    return lang ? { kind: "public", lang, isHome: true, slug: "home" } : none;
   }
   if (rest.length > 1) return none;
 
   const slug = rest[0];
   if (STATIC_SET.has(slug)) return none;
   const kind = classifyRouteKey(slug);
-  return kind ? { kind, lang, isHome: slug === "home" } : none;
+  return kind ? { kind, lang, isHome: slug === "home", slug } : none;
 }
 
 const setAttr = (name, value) => ({
@@ -224,6 +229,38 @@ function localizeHomeHead(rewriter, lang) {
     .on('script[type="application/ld+json"]', new JsonLdLocalizer(lang));
 }
 
+// Own title, description, canonical, language links, heading and structured
+// data for a Live screen (any language, English included).
+function localizeLiveHead(rewriter, head, slug) {
+  const json = JSON.stringify(liveScreenJsonLd(head, slug), null, 2).replace(/</g, "\\u003c");
+  rewriter
+    .on("title", {
+      element(el) {
+        el.setInnerContent(head.title);
+      },
+    })
+    .on('meta[name="description"]', setAttr("content", head.description))
+    .on('link[rel="canonical"]', setAttr("href", head.canonical))
+    .on('meta[property="og:title"]', setAttr("content", head.title))
+    .on('meta[property="og:description"]', setAttr("content", head.description))
+    .on('meta[property="og:url"]', setAttr("content", head.canonical))
+    .on('meta[name="twitter:title"]', setAttr("content", head.title))
+    .on('meta[name="twitter:description"]', setAttr("content", head.description))
+    .on("#liveScreenTitle", {
+      element(el) {
+        el.setInnerContent(head.heading);
+      },
+    })
+    .on('script[type="application/ld+json"]', {
+      element(el) {
+        el.setInnerContent(json, { html: true });
+      },
+    });
+  for (const { hreflang, href } of head.alternates) {
+    rewriter.on(`link[rel="alternate"][hreflang="${hreflang}"]`, setAttr("href", href));
+  }
+}
+
 // Fetches index.html (the app shell) for the current request.
 function fetchShell(request, env, url, { fresh }) {
   const headers = new Headers(request.headers);
@@ -240,12 +277,13 @@ function fetchShell(request, env, url, { fresh }) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const { kind, lang, isHome } = classifyPath(url.pathname);
+    const { kind, lang, isHome, slug } = classifyPath(url.pathname);
 
     // Not an app route: static file, static page, redirect or 404.html.
     if (!kind) return env.ASSETS.fetch(request);
 
     const translated = Boolean(TRANSLATED[lang]);
+    const live = liveScreenHead(slug, lang);
 
     // One address per translated homepage: "/fr" -> "/fr/".
     if (translated && url.pathname === `/${lang}`) {
@@ -253,18 +291,19 @@ export default {
     }
 
     // App route: answer with the app shell (index.html) at this URL.
-    const shell = await fetchShell(request, env, url, { fresh: translated });
+    const shell = await fetchShell(request, env, url, { fresh: translated || Boolean(live) });
     const response = new Response(shell.body, shell);
     if (kind === "private") response.headers.set("X-Robots-Tag", "noindex");
-    if (!translated) return response;
+    if (!translated && !live) return response;
 
     // The rewritten page no longer matches index.html's validator.
     response.headers.delete("etag");
     response.headers.delete("last-modified");
 
     const rewriter = new HTMLRewriter();
-    translateShell(rewriter, lang);
-    if (isHome) localizeHomeHead(rewriter, lang);
+    if (translated) translateShell(rewriter, lang);
+    if (isHome && translated) localizeHomeHead(rewriter, lang);
+    if (live) localizeLiveHead(rewriter, live, slug);
     return rewriter.transform(response);
   },
 };

@@ -76,10 +76,12 @@ try {
   check("no long dashes in lines added since main", bad.length === 0, `${bad.length} line(s), e.g. ${bad[0]?.slice(0, 80)}`);
 } catch { warn("no long dashes in lines added since main", "could not compare with main"); }
 
-// 5. The sitemap lists the home page and every landing page in every language.
+// 5. The sitemap lists the home page, every landing page and every Live screen
+//    in every language.
 const { LANGS, STATIC_SLUGS } = await import(pathToFileURL(join(root, "public/js/shared/appRoutes.js")).href);
+const { LIVE_SCREENS } = await import(pathToFileURL(join(root, "public/js/shared/liveSeo.js")).href);
 const locs = (readFileSync(join(root, "public/sitemap.xml"), "utf8").match(/<loc>/g) || []).length;
-const expectedLocs = LANGS.length * (STATIC_SLUGS.length + 1);
+const expectedLocs = LANGS.length * (STATIC_SLUGS.length + 1 + Object.keys(LIVE_SCREENS).length);
 check(`sitemap has ${expectedLocs} addresses`, locs === expectedLocs, `found ${locs}`);
 
 // 6. Live code speaks our own words: the data provider's name stays inside
@@ -126,6 +128,13 @@ if (!localOnly) {
   for (const route of ["home", "live", "live-standings", "live-matches"]) {
     const r = await expectStatus(`/en/${route}`, 200);
     if (isProduction) check(`/en/${route} is indexable`, !/noindex/i.test(r.headers.get("x-robots-tag") || ""), "has noindex");
+  }
+  // The Live screens have their own address for Google (shared/liveSeo.js),
+  // in each language, not the home page's.
+  for (const path of ["/en/live", "/en/live-standings", "/fr/live-matches", "/am/live"]) {
+    const html = await (await get(path)).text();
+    const canonical = (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1] || "";
+    check(`${path} has its own canonical`, canonical.endsWith(path), canonical || "no canonical");
   }
   for (const route of ["leagues", "messages", "profile"]) {
     const r = await get(`/en/${route}`);

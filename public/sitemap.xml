@@ -225,4 +225,78 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/tournament-bracket-maker/"/>
     <lastmod>2026-11-25</lastmod>
   </url>
+
+  <!-- The Live screens (shared/liveSeo.js) -->
+  <url>
+    <loc>https://uefaresults.com/en/live</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live"/>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://uefaresults.com/am/live</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live"/>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://uefaresults.com/fr/live</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live"/>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://uefaresults.com/en/live-standings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings"/>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://uefaresults.com/am/live-standings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings"/>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://uefaresults.com/fr/live-standings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings"/>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://uefaresults.com/en/live-matches</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches"/>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://uefaresults.com/am/live-matches</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches"/>
+    <lastmod>2026-12-01</lastmod>
+  </url>
+  <url>
+    <loc>https://uefaresults.com/fr/live-matches</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches"/>
+    <lastmod>2026-12-01</lastmod>
+  </url>
 </urlset>

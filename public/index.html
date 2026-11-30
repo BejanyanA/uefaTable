@@ -152,6 +152,7 @@
   <link rel="modulepreload" href="/js/modules/components/leagueViews/config.js">
   <link rel="modulepreload" href="/js/modules/components/leagueViews/standingsCore.js">
   <link rel="modulepreload" href="/js/modules/components/leagueViews/tableCore.js">
+  <link rel="modulepreload" href="/js/shared/liveSeo.js">
   <link rel="modulepreload" href="/js/modules/components/knockout/domHelpers.js">
   <!-- modulepreload:end -->
 
@@ -482,6 +483,10 @@
 
     <!-- 🔹 Live Data -->
     <div class="liveDataPage" id="liveDataPage" style="display:none;">
+      <!-- The Live screen's heading, for screen readers and search engines (not
+           shown). The server fills it per screen and language; the app keeps
+           it in step when the visitor switches screens (shared/liveSeo.js). -->
+      <h1 class="lv-sr" id="liveScreenTitle"></h1>
       <div class="liveHeader">
         <button id="btnBackFromLive" class="liveBackBtn">← Back</button>
 

@@ -22,8 +22,8 @@ export const STATIC_SLUGS = [
   "champions-league-tournament", "world-cup-bracket", "tournament-bracket-maker",
 ];
 
-// App routes anyone can open. They keep the shell's canonical and are indexable
-// as far as the shell allows.
+// App routes anyone can open. Home keeps the shell's canonical; the Live
+// screens get their own (shared/liveSeo.js, applied by _worker.js).
 export const PUBLIC_ROUTES = ["home", "live", "live-standings", "live-matches"];
 
 // App routes that need a login. Served with "X-Robots-Tag: noindex".
