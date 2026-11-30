@@ -168,24 +168,26 @@ function drawStandingsTable(table, ids, columns) {
     return key === "goalDifference" && value > 0 ? `+${value}` : String(value ?? "");
   };
 
-  // What is drawn: the team column on the left; the numbers on the right in
-  // one strip that moves sideways as a whole, its header strip with it
-  // (owner, 2026-11-29). The page itself scrolls up and down as usual, and
-  // the header row stays pinned under the tabs.
+  // What is drawn: the place and the crest pinned on the left; the team name
+  // and the numbers in one strip that moves sideways as a whole, its header
+  // strip with it (owner, 2026-11-29; the name moves too since 2026-11-30,
+  // the crests stay). The page itself scrolls up and down as usual, and the
+  // header row stays pinned under the tabs.
   const card = el("div", "lvd-card lvd-st-card");
   const grid = el("div", "lvd-st-grid");
   grid.setAttribute("aria-hidden", "true");
 
-  // "#" over the places and "Team" over the names (owner, 2026-11-30): the
-  // same layout as a row, with an empty space where the crest is.
+  // "#" over the places, an empty space over the crests; "Team" starts the
+  // moving header strip, over the names (owner, 2026-11-30).
   const headLeft = el("div", "lvd-st-hl lvd-st-th");
   const headInner = el("span", "lvd-st-team-inner");
   const crestSpace = el("span", "lvd-st-crest-space");
-  headInner.append(el("span", "lvd-st-rank", t("live_col_rank")), crestSpace, el("span", null, t("live_col_team")));
+  headInner.append(el("span", "lvd-st-rank", t("live_col_rank")), crestSpace);
   headLeft.append(headInner);
   const headClip = el("div", "lvd-st-clip lvd-st-hc");
   const headStrip = el("div", "lvd-st-strip");
   const headRow = el("div", "lvd-st-row lvd-st-headrow");
+  headRow.append(el("span", "lvd-st-c c-team lvd-st-th", t("live_col_team")));
   for (const c of columns) {
     const cell = el("span", `lvd-st-c c-${c.key} lvd-st-th`, t(c.label));
     cell.title = t(c.long);
@@ -205,11 +207,12 @@ function drawStandingsTable(table, ids, columns) {
       left.style.setProperty("--zone", ZONE_COLORS[r.zone] || ZONE_COLORS.other);
     }
     const inner = el("span", "lvd-st-team-inner");
-    inner.append(el("span", "lvd-st-rank", String(r.rank)), logo(r.team.logo, 20, "lvd-table-crest"), el("span", "lvd-st-name", r.team.name));
+    inner.append(el("span", "lvd-st-rank", String(r.rank)), logo(r.team.logo, 20, "lvd-table-crest"));
     left.append(inner);
     bodyLeft.append(left);
 
     const right = el("div", `lvd-st-row${mine}`);
+    right.append(el("span", "lvd-st-c c-team lvd-st-name", r.team.name));
     for (const c of columns) {
       if (c.key === "form") {
         const marks = el("span", `lvd-st-c c-form lvd-st-form-marks`);
@@ -313,6 +316,12 @@ function sideScroll(card, area, strips, clip) {
   }, { passive: false });
   // After a resize the end may have moved.
   card.lvdClamp = () => put(x);
+  // The header strip is exactly as wide as the rows' strip, so "Team" and
+  // the column names sit over their values (each strip sizes the names'
+  // cell to fill its own width).
+  if (typeof ResizeObserver === "function") {
+    new ResizeObserver(() => { strips[0].style.width = `${strips[1].offsetWidth}px`; put(x); }).observe(strips[1]);
+  }
   // Where the numbers stand, for the tab swipes (watchSwipes in sheet.js): a
   // swipe that can no longer move them changes tab instead.
   area.lvdStrip = { at: () => x, end: () => max() };

@@ -974,9 +974,9 @@ body.live-match-open .liveDataPage {
 
 .lvd-st-grid {
   display: grid;
-  /* The names take what they need (more on wide screens), the numbers the
-     rest. */
-  grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content);
+  /* The pinned places and crests take what they need; the strip with the
+     names and the numbers the rest. */
+  grid-template-columns: max-content minmax(0, 1fr);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1023,6 +1023,9 @@ body.live-match-open .liveDataPage {
 
 .lvd-st-strip {
   width: max-content;
+  /* Fills the window when everything fits (wide screens): the names' cell
+     takes the extra room, the numbers stay on the right. */
+  min-width: 100%;
   will-change: transform;
   user-select: none;
   -webkit-user-select: none;
@@ -1061,7 +1064,7 @@ body.live-match-open .liveDataPage {
 }
 
 .lvd-st-team-row {
-  padding: 0 0.5rem 0 0.375rem;
+  padding: 0 0 0 0.375rem;
 }
 
 /* Where a place leads (champions_league, relegation, ...): a thin line in
@@ -1122,6 +1125,15 @@ body.live-match-open .liveDataPage {
 .lvd-st-c {
   flex: none;
   text-align: center;
+}
+
+/* The team name, first in the moving strip. Every row's name cell grows to
+   the strip's width, so all of them end at the same place and the numbers
+   stand in straight columns. */
+.lvd-st-c.c-team {
+  flex: 1 0 auto;
+  padding-right: 0.75rem;
+  text-align: left;
 }
 
 .c-played,
