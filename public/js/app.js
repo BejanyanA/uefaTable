@@ -42,14 +42,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       // make sure openModal is available by now
       openModal("loginModal");
    }
-
-
-   // Yandex Metrika auto-tracks real navigation via the History API
-   // (pushState/replaceState) on its own -- unlike hash routing, which it
-   // only tracks if trackHash is enabled (it isn't here). Manually firing
-   // ym(...,"hit",...) on every route change would double-count every
-   // navigation (and, with webvisor enabled, double the session-recording
-   // flush rate), so there's nothing to wire up here anymore.
 });
 
 // 🔹 Language Dropdown
