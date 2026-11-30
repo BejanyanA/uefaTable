@@ -34,7 +34,7 @@ body.live-open::before {
 /* With the day view, the band reaches down to the bottom of the day row
    (3.5rem tall, see live-day.css). */
 .liveDataPage[data-live-tab="allGames"]::before,
-.liveDataPage[data-live-tab="standings"]:has(.lvd)::before {
+.liveDataPage[data-live-tab="standings"]:has(.lvd:not(.is-leaving))::before {
   height: calc(var(--lv-sticky-top) + 3.5rem);
 }
 

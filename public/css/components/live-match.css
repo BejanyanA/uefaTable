@@ -30,6 +30,14 @@
   }
 }
 
+/* While it rises (enterSheet in sheet.js): above the page's frosted band,
+   so its chevron and title stay clear. Its own top row is above the band
+   once it has risen. */
+.lvd.is-entering {
+  position: relative;
+  z-index: 16;
+}
+
 /* And goes down again when closed with the chevron, over the day's list,
    which is already back underneath and takes taps (matchView.js leave()). */
 .lvd.is-leaving {

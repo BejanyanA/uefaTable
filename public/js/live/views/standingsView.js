@@ -13,7 +13,7 @@ import { langMap, currentLang } from "../../modules/LanguageManager.js";
 import * as api from "../api.js";
 import { countryKey } from "../format.js";
 import { el, icon, logo } from "./dom.js";
-import { leaveSheet, removeSheet } from "./sheet.js";
+import { enterSheet, leaveSheet, removeSheet } from "./sheet.js";
 import { drawStandingsBlock } from "./table.js";
 
 const t = (key, vars) => {
@@ -320,6 +320,7 @@ function setLeague(self, key) {
   body.append(panel);
   root.append(bar, body);
   self.container.append(root);
+  enterSheet(root);
   self.container.classList.add("lv-has-match");
   document.body.classList.add("live-match-open");
 

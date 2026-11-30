@@ -14,7 +14,7 @@ import {
 import { createMatchStore } from "../matchStore.js";
 import { activeTimeZone, TIMEZONE_EVENT } from "../settings.js";
 import { ball, deviceLook, el, fadeRowEnds, icon, logo, showInRow } from "./dom.js";
-import { leaveSheet, removeSheet } from "./sheet.js";
+import { enterSheet, leaveSheet, removeSheet } from "./sheet.js";
 import { drawStandingsBlock } from "./table.js";
 
 const t = (key, vars) => {
@@ -132,6 +132,7 @@ function createView(container, id, preview, { tab = null, onTab = null } = {}) {
   body.append(head, note, panel);
   root.append(bar, body, announcer);
   container.append(root);
+  enterSheet(root);
   container.classList.add("lv-has-match");
   document.body.classList.add("live-match-open");
 
