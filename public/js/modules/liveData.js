@@ -138,6 +138,10 @@ async function showMatchView(container, matchId, date, matchTab = null) {
       finishBack();
       return;
    }
+   // Opened from a competition's tabs: the tab switch on the way here
+   // forgot openMatch, so it is taken from what that tap left.
+   if ((!openMatch || openMatch.id !== matchId) && fromCompetition && fromCompetition.id === matchId) openMatch = fromCompetition;
+   fromCompetition = null;
    // Opened straight from an address (a shared link, a reload).
    if (!openMatch || openMatch.id !== matchId) openMatch = { id: matchId, date, fromList: false };
    matchViewModule = matchViewModule || await import("../live/views/matchView.js");
@@ -334,10 +338,13 @@ function openLeagueFromList(next) {
 // A match tapped inside a competition (its Matches or Overview tab) opens
 // on the Live tab like any match; Back and the chevron come back to the
 // competition (owner, 2026-11-30).
+let fromCompetition = null;
 function openMatchFromCompetition(match, competition) {
    const open = () => {
       if (!liveIsOpen) return;
+      // Back (or the chevron) returns to the competition: one history entry.
       openMatch = { id: match.id, date: null, fromList: true, preview: { match, competition } };
+      fromCompetition = openMatch;
       navigateTo(liveAddress({ match: match.id }));
    };
    if (backPending) backPending.then = open;
