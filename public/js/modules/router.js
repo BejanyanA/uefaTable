@@ -599,9 +599,12 @@ const routes = {
 
     "live-matches": {
         id: "liveDataPage",
-        onEnter: () => {
+        onEnter: ({ query } = {}) => {
             sessionStorage.setItem("actionForLive", "openLive");
-            openLiveData("matches");
+            openLiveData("matches", {
+                league: query ? query.get("league") : null,
+                matchTab: query ? query.get("tab") : null,
+            });
         },
         onLeave: () => {
             sessionStorage.removeItem("actionForLive");

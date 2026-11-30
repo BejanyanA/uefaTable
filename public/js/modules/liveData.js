@@ -281,16 +281,20 @@ let standingsModule = null;
 let openLeague = null; // { key, fromList }
 let leagueListY = 0;
 const LEAGUE_RE = /^[A-Za-z0-9_-]{1,40}$/;
+// The Live tabs that list competitions with one view (standingsView.js):
+// Standings and Matches (owner, 2026-11-30). Each has its own address.
+const COMPETITION_TABS = new Set(["standings", "matches"]);
+const competitionsRoute = () => TAB_TO_ROUTE[currentTab] || "live-standings";
 
 async function showStandingsView(league, tab = null) {
    const container = document.getElementById("leaguesWidgetContainer");
    if (!container) return;
    standingsModule = standingsModule || await import("../live/views/standingsView.js");
-   if (currentTab !== "standings") return;
+   if (!COMPETITION_TABS.has(currentTab)) return;
    const key = LEAGUE_RE.test(league || "") ? league : null;
    const wasOpen = standingsModule.isLeagueOpen();
    if (key && (!openLeague || openLeague.key !== key)) openLeague = { key, fromList: false };
-   standingsModule.showStandings(container, { league: key, tab: TAB_RE.test(tab || "") ? tab : null, ...LEAGUE_HANDLERS });
+   standingsModule.showStandings(container, { mode: currentTab, league: key, tab: TAB_RE.test(tab || "") ? tab : null, ...LEAGUE_HANDLERS });
    if (key && !wasOpen) scrollToY(0);
    if (!key) {
       if (wasOpen && openLeague && openLeague.fromList) {
@@ -312,14 +316,14 @@ function closeLeague() {
       // The list shows at once; the address follows with Back.
       if (standingsModule) {
          const container = document.getElementById("leaguesWidgetContainer");
-         standingsModule.showStandings(container, { league: null, ...LEAGUE_HANDLERS });
+         standingsModule.showStandings(container, { mode: currentTab, league: null, ...LEAGUE_HANDLERS });
       }
       scrollToY(y);
       backPending = { then: null, timer: setTimeout(finishBack, 1000) };
       history.back();
    } else {
       openLeague = null;
-      navigateTo("live-standings", { replace: true });
+      navigateTo(competitionsRoute(), { replace: true });
    }
 }
 
@@ -327,12 +331,13 @@ function closeLeague() {
 // back from the last one waits for it, as match rows do.
 function openLeagueFromList(next) {
    if (backPending) {
-      backPending.then = () => { if (currentTab === "standings") openLeagueFromList(next); };
+      const tab = currentTab;
+      backPending.then = () => { if (currentTab === tab) openLeagueFromList(next); };
       return;
    }
    leagueListY = currentScrollY();
    openLeague = { key: next, fromList: true };
-   navigateTo(`live-standings?league=${encodeURIComponent(next)}`);
+   navigateTo(`${competitionsRoute()}?league=${encodeURIComponent(next)}`);
 }
 
 // A match tapped inside a competition (its Matches or Overview tab) opens
@@ -363,7 +368,7 @@ const LEAGUE_HANDLERS = {
       if (!openLeague || backPending) return;
       const query = new URLSearchParams({ league: openLeague.key });
       if (word) query.set("tab", word);
-      const path = `/${currentLang}/live-standings?${query}`;
+      const path = `/${currentLang}/${competitionsRoute()}?${query}`;
       if (path !== location.pathname + location.search) history.replaceState(history.state, "", path);
    },
    ...COMPETITION_MATCHES,
@@ -470,8 +475,10 @@ export async function openLiveData(tab = "allGames", { date = null, match = null
 
    hideDayView();
 
-   if (tab === "standings") {
+   if (COMPETITION_TABS.has(tab)) {
       initLiveTabsOnce();
+      // From Standings to Matches or back: a fresh list for the other tab.
+      if (currentTab !== tab) hideStandingsView();
       currentTab = tab;
       document.querySelectorAll(".liveTabBtn").forEach((btn) => {
          btn.classList.toggle("active", btn.dataset.tab === tab);

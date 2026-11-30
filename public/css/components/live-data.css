@@ -34,7 +34,8 @@ body.live-open::before {
 /* With the day view, the band reaches down to the bottom of the day row
    (3.5rem tall, see live-day.css). */
 .liveDataPage[data-live-tab="allGames"]::before,
-.liveDataPage[data-live-tab="standings"]:has(.lvd:not(.is-leaving))::before {
+.liveDataPage[data-live-tab="standings"]:has(.lvd:not(.is-leaving))::before,
+.liveDataPage[data-live-tab="matches"]:has(.lvd:not(.is-leaving))::before {
   height: calc(var(--lv-sticky-top) + 3.5rem);
 }
 
@@ -771,12 +772,14 @@ api-sports-widget .standings-table tbody tr:nth-child(2) td:first-child::after {
    clear of the button. */
 @media (min-width: 769px) {
   .liveDataPage[data-live-tab="allGames"],
-  .liveDataPage[data-live-tab="standings"] {
+  .liveDataPage[data-live-tab="standings"],
+  .liveDataPage[data-live-tab="matches"] {
     padding-top: var(--live-top);
   }
 
   .liveDataPage[data-live-tab="allGames"] .liveHeader,
-  .liveDataPage[data-live-tab="standings"] .liveHeader {
+  .liveDataPage[data-live-tab="standings"] .liveHeader,
+  .liveDataPage[data-live-tab="matches"] .liveHeader {
     margin-top: 0;
   }
 
@@ -788,13 +791,15 @@ api-sports-widget .standings-table tbody tr:nth-child(2) td:first-child::after {
   }
 
   .liveDataPage[data-live-tab="allGames"] .liveWidgetCard,
-  .liveDataPage[data-live-tab="standings"] .liveWidgetCard {
+  .liveDataPage[data-live-tab="standings"] .liveWidgetCard,
+  .liveDataPage[data-live-tab="matches"] .liveWidgetCard {
     margin-top: 0;
     padding-top: 0;
   }
 
   .liveDataPage[data-live-tab="allGames"] .lv,
-  .liveDataPage[data-live-tab="standings"] .lv {
+  .liveDataPage[data-live-tab="standings"] .lv,
+  .liveDataPage[data-live-tab="matches"] .lv {
     max-width: min(68rem, calc(100% - 220px));
   }
 }
@@ -831,7 +836,8 @@ api-sports-widget .standings-table tbody tr:nth-child(2) td:first-child::after {
   /* The day view's top row sits against the tab bar from the start; so does
      the Standings list. */
   .liveDataPage[data-live-tab="allGames"],
-  .liveDataPage[data-live-tab="standings"] {
+  .liveDataPage[data-live-tab="standings"],
+  .liveDataPage[data-live-tab="matches"] {
     padding-top: calc(var(--live-top) + var(--live-tabs-h));
   }
 

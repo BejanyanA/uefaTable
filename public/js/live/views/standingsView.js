@@ -1,13 +1,16 @@
-// The Standings tab (owner, 2026-11-30): the featured competitions that have
-// a table, as an iOS list in the visitor's own order, and each one's table
-// in a sheet that rises from the bottom, as a match does.
+// The Standings and Matches tabs (owner, 2026-11-30): our competitions as an
+// iOS list in the visitor's own order, and each one in a sheet that rises
+// from the bottom, as a match does, with its tabs (Overview, Matches, Table,
+// Player stats, Team stats). One view for both tabs (MODES): Standings lists
+// the competitions with a table and opens on Table; Matches lists them all
+// (cups too) and opens on Matches. Each tab keeps its own order.
 //
 // The default order is Champions League, La Liga, Ligue 1, Premier League,
-// then the others in the site's order. "Edit" lets the visitor drag them
+// then the others in the site's order. "Sort" lets the visitor drag them
 // into an order of their own, kept on this device.
 //
-// DOM only; text through textContent. The address (?league=) is kept by
-// ../../modules/liveData.js, which calls showStandings() for every change.
+// DOM only; text through textContent. The address (?league=, ?tab=) is kept
+// by ../../modules/liveData.js, which calls showStandings() for every change.
 
 import { currentLang } from "../../modules/LanguageManager.js";
 import { countryName as country, t } from "../texts.js";
@@ -20,7 +23,11 @@ import { el, fadeRowEnds, icon, logo, message, showInRow, skeletonRows } from ".
 import { enterSheet, leaveSheet, removeSheet, watchPullDown, watchSwipes } from "./sheet.js";
 import { drawStandingsBlock } from "./table.js";
 
-const ORDER_KEY = "lv-standings-order";
+// What differs between the two tabs that use this view.
+const MODES = {
+  standings: { orderKey: "lv-standings-order", route: "live-standings", lists: (c) => c.hasStandings, firstTab: "table" },
+  matches: { orderKey: "lv-matches-order", route: "live-matches", lists: () => true, firstTab: "matches" },
+};
 const FIRST = ["champions-league", "la-liga", "ligue-1", "premier-league"];
 // A table is asked for again after this long (the API's own pace).
 const REFRESH_MS = 30 * 60 * 1000;
@@ -32,26 +39,28 @@ const tables = new Map();
 const seasons = new Map(); // a competition's matches by round
 const leaders = new Map(); // its player rankings
 
-// The tabs of an opened competition (owner, 2026-11-30). The table opens
-// first; Player stats and Team stats only show when there is something to
-// show. `address`: the word in ?tab=, none for the table.
+// The tabs of an opened competition (owner, 2026-11-30). The sheet opens on
+// its page's first tab (Table from Standings and the Live list, Matches from
+// the Matches tab); a tab only shows when there is something in it.
+// `address`: the word in ?tab=, left out for the first tab.
 const TABS = [
   { key: "overview", label: "live_comp_overview", address: "overview" },
   { key: "matches", label: "live_comp_matches", address: "matches" },
-  { key: "table", label: "live_table_tab", address: null },
+  { key: "table", label: "live_table_tab", address: "table" },
   { key: "players", label: "live_comp_players", address: "players" },
   { key: "teams", label: "live_comp_teams", address: "teams" },
 ];
-const tabByAddress = (word) => TABS.find((x) => x.address && x.address === word)?.key || "table";
+const tabByAddress = (word, first) => TABS.find((x) => x.address === word)?.key || first;
+const addressOf = (self, key) => (key === self.firstTab ? null : TABS.find((x) => x.key === key)?.address || null);
 // The handlers a sheet needs from its page: onCloseLeague, onTab(word),
 // matchLink(id), onOpenMatch(match, competition).
 const HANDLERS = ["onCloseLeague", "onTab", "matchLink", "onOpenMatch"];
 
 // Show the list, and the sheet of `league` (a competition key) or none.
-export function showStandings(container, { league = null, tab = null, onOpenLeague, ...handlers }) {
-  if (!view || view.container !== container || !container.contains(view.root)) {
+export function showStandings(container, { mode = "standings", league = null, tab = null, onOpenLeague, ...handlers }) {
+  if (!view || view.container !== container || !container.contains(view.root) || view.mode !== mode) {
     hideStandings();
-    view = createView(container);
+    view = createView(container, mode);
   }
   view.onOpenLeague = onOpenLeague;
   for (const name of HANDLERS) view[name] = handlers[name] || null;
@@ -76,7 +85,7 @@ let daySheet = null;
 
 export function showLeagueSheet(container, { league, tab = null, competition = null, onClose, ...handlers }) {
   if (daySheet && daySheet.container !== container) hideLeagueSheet();
-  if (!daySheet) daySheet = { container, sheet: null, tables, competitions: [] };
+  if (!daySheet) daySheet = { container, sheet: null, tables, competitions: [], firstTab: MODES.standings.firstTab };
   daySheet.onCloseLeague = onClose;
   for (const name of HANDLERS.slice(1)) daySheet[name] = handlers[name] || null;
   if (competition) daySheet.competitions = [competition];
@@ -95,21 +104,21 @@ export function isLeagueSheetOpen() {
 
 // ---------------------------------------------------------------- order
 
-function savedOrder() {
+function savedOrder(key) {
   try {
-    const value = JSON.parse(localStorage.getItem(ORDER_KEY) || "null");
+    const value = JSON.parse(localStorage.getItem(key) || "null");
     return Array.isArray(value) ? value.filter((x) => typeof x === "string") : null;
   } catch {
     return null;
   }
 }
 
-function saveOrder(keys) {
-  try { localStorage.setItem(ORDER_KEY, JSON.stringify(keys)); } catch { /* private mode: this visit only */ }
+function saveOrder(key, keys) {
+  try { localStorage.setItem(key, JSON.stringify(keys)); } catch { /* private mode: this visit only */ }
 }
 
-function clearOrder() {
-  try { localStorage.removeItem(ORDER_KEY); } catch { /* nothing kept */ }
+function clearOrder(key) {
+  try { localStorage.removeItem(key); } catch { /* nothing kept */ }
 }
 
 // The competitions in the visitor's order: their saved order first (keys
@@ -126,13 +135,16 @@ function ordered(competitions, saved) {
 
 // ---------------------------------------------------------------- view
 
-function createView(container) {
+function createView(container, mode) {
   const root = el("div", "lv lvs");
   container.replaceChildren(root);
   container.classList.remove("lv-has-match");
   const self = {
     container,
     root,
+    mode,
+    settings: MODES[mode] || MODES.standings,
+    firstTab: (MODES[mode] || MODES.standings).firstTab,
     competitions: null,
     status: "loading",
     editing: false,
@@ -150,7 +162,7 @@ function createView(container) {
       if (!result.ok) {
         self.status = "error";
       } else {
-        self.competitions = (result.data.competitions || []).filter((c) => c.hasStandings);
+        self.competitions = (result.data.competitions || []).filter(self.settings.lists);
         self.status = "ready";
       }
       drawList(self);
@@ -194,14 +206,14 @@ function drawList(self) {
     head.append(edit);
 
     const list = el("ul", `lvs-list${self.editing ? " is-editing" : ""}`);
-    for (const competition of ordered(self.competitions, savedOrder())) list.append(drawRow(self, competition, list));
+    for (const competition of ordered(self.competitions, savedOrder(self.settings.orderKey))) list.append(drawRow(self, competition, list));
     out.push(list);
 
     if (self.editing) {
       const reset = el("button", "lvs-reset", t("live_reset_order"));
       reset.type = "button";
       reset.addEventListener("click", () => {
-        clearOrder();
+        clearOrder(self.settings.orderKey);
         drawList(self);
       });
       out.push(reset);
@@ -224,7 +236,7 @@ function drawRow(self, competition, list) {
     // A real link: a tap opens the table here, a long press or a middle
     // click can open it in a new tab.
     const link = el("a", "lvs-link");
-    link.href = `/${currentLang}/live-standings?league=${encodeURIComponent(competition.key)}`;
+    link.href = `/${currentLang}/${self.settings.route}?league=${encodeURIComponent(competition.key)}`;
     link.append(...parts, chevronRight());
     link.addEventListener("click", (e) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -249,7 +261,7 @@ function drawRow(self, competition, list) {
 // the new order is kept as soon as it is dropped. The arrow keys move it one
 // place up or down.
 function dragToReorder(self, list, item, handle) {
-  const keep = () => saveOrder([...list.children].map((row) => row.dataset.key));
+  const keep = () => saveOrder(self.settings.orderKey, [...list.children].map((row) => row.dataset.key));
 
   handle.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
@@ -314,7 +326,7 @@ function dragToReorder(self, list, item, handle) {
 function setLeague(self, key, tab = null) {
   if ((self.sheet?.key || null) === (key || null)) {
     // The same competition, another tab from the address (Back, Forward).
-    if (self.sheet && tabByAddress(tab) !== self.sheet.tab) pickTab(self, tabByAddress(tab), null, false);
+    if (self.sheet && tabByAddress(tab, self.firstTab) !== self.sheet.tab) pickTab(self, tabByAddress(tab, self.firstTab), null, false);
     return;
   }
   closeSheet(self);
@@ -350,7 +362,7 @@ function setLeague(self, key, tab = null) {
   self.container.classList.add("lv-has-match");
   document.body.classList.add("live-match-open");
 
-  self.sheet = { key, root, title, seg, panel, view: "all", tab: tabByAddress(tab), round: null, playersView: null, slide: null };
+  self.sheet = { key, root, title, seg, panel, view: "all", tab: tabByAddress(tab, self.firstTab), round: null, playersView: null, slide: null };
   watchSwipes(body, (step) => {
     const shown = shownTabs(self);
     const next = shown[shown.indexOf(self.sheet?.tab) + step];
@@ -376,21 +388,25 @@ function shownTabs(self) {
     if (got.status === "none") return true;
     return got.status === "ready" && !has(got.data);
   };
-  return TABS.filter((x) => {
-    if (x.key === "table") return true;
+  const shown = TABS.filter((x) => {
+    // A cup without a table (Copa del Rey) has no Table tab.
+    if (x.key === "table") return !empty(tables);
     if (x.key === "overview" || x.key === "matches") return !empty(seasons);
     if (x.key === "players") return !empty(leaders, hasPlayers);
     return !empty(tables, hasTeamStats);
   }).map((x) => x.key);
+  // Nothing at all: the table's place, which says so.
+  return shown.length > 0 ? shown : ["table"];
 }
 
 function drawTabs(self) {
   const sheet = self.sheet;
   const shown = shownTabs(self);
-  // The open tab turns out to have nothing: the table.
+  // The open tab turns out to have nothing: the page's first tab, or the
+  // first there is.
   if (!shown.includes(sheet.tab)) {
-    sheet.tab = "table";
-    self.onTab?.(null);
+    sheet.tab = shown.includes(self.firstTab) ? self.firstTab : shown[0];
+    self.onTab?.(addressOf(self, sheet.tab));
   }
   const words = shown.join(",") + "|" + sheet.tab + "|" + currentLang;
   if (sheet.drawnTabs === words) return;
@@ -419,7 +435,7 @@ function pickTab(self, key, slide = null, toAddress = true) {
   }
   sheet.tab = key;
   sheet.slide = slide;
-  if (toAddress) self.onTab?.(TABS.find((x) => x.key === key)?.address || null);
+  if (toAddress) self.onTab?.(addressOf(self, key));
   // Every tab starts at its top.
   document.body.scrollTo({ top: 0, behavior: "instant" });
   window.scrollTo({ top: 0, behavior: "instant" });
