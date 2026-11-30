@@ -27,12 +27,11 @@ wrong or incomplete, change the plan and tell the owner what changed.
 
 ## Where things stand
 
-- **Today:** the three Live tabs (All, Standings, Matches) are drawn by
-  `<api-sports-widget>` elements from API-Sports. Our code is
-  `public/js/modules/liveData.js` and `public/css/components/live-data.css`.
-  Much of that code fights the widget: it removes columns, re-translates
-  button labels on a timer, and overrides widget CSS. The widget key sits in
-  the browser.
+- **Today (2026-12-01):** all three Live tabs (All, Standings, Matches) are
+  our own screens (`public/js/live`), fed by our API Worker. The API-Sports
+  widgets and all their workaround code are gone; `liveData.js` keeps only
+  the Live routing and sheets. The old widget key was public in the page's
+  code and is to be replaced (stage 5 in `docs/live-plan.md`).
 - **Target:** our API Worker calls API-Sports, keeps the key as a secret,
   caches the answers and returns small JSON. Our own front end draws it. The
   widget and the workaround code go away tab by tab. The order of the

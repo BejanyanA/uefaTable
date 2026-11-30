@@ -20,7 +20,7 @@ each needs your yes.
 | 2 | Standings tab | **On dev, waiting for you** |
 | 3 | Matches tab (fixtures and results per league) | **On dev, waiting for you** |
 | 4 | Match details (goals, cards, line-ups) | **On dev, waiting for you** |
-| 5 | Remove the widgets, new key | Not started |
+| 5 | Remove the widgets, new key | Widgets removed on dev; new key waiting for you |
 | 6 | Follows and in-site alerts | Not started, optional |
 | 7 | Phone and browser push | Not started, optional |
 | 8 | Mobile app | Later |
@@ -270,8 +270,7 @@ and after. This stage also laid the groundwork every later stage reuses.
 - [x] The current season asked from the provider once a day per competition
 - [x] Checked in the browser and on the iPhone simulator (2026-11-30)
 - [ ] Confederations Cup: the provider has no table for it, the sheet says so
-- [ ] Widget code for this tab deleted (no longer used, still in
-      `liveData.js`)
+- [x] Widget code for this tab deleted (2026-12-01, with stage 5)
 - [ ] Checks and release as in stage 1, plus the custom-league tables, which
       share table styles
 
@@ -287,8 +286,9 @@ and after. This stage also laid the groundwork every later stage reuses.
       Standings, cups included, with its own Sort order (`lv-matches-order`);
       a competition opens on its Matches tab (`live-matches?league=<key>`,
       `&tab=` for the others); one without a table has no Table tab
-- [ ] Widget code for this tab deleted (no longer used, still in
-      liveData.js; goes with stage 5)
+- [x] Opened from Matches, a competition shows only its Matches and Player
+      stats tabs (owner, 2026-12-01; `MODES.matches.tabs`)
+- [x] Widget code for this tab deleted (2026-12-01, with stage 5)
 - [ ] Checks and release as in stage 1
 
 ## Stage 4: Match details
@@ -310,9 +310,15 @@ and after. This stage also laid the groundwork every later stage reuses.
 
 ## Stage 5: remove the widgets, new key
 
-- [ ] No widget script, widget styles or workaround code left on the site
-- [ ] `liveData.js` and `live-data.css` reduced to what is still needed, or
-      deleted
+- [x] No widget script, widget styles or workaround code left on the site
+      (2026-12-01): the loader in index.html, the key, the matches menu,
+      the popup and text hooks, the load watcher, the widget texts and the
+      document-wide MutationObserver are gone
+- [x] `liveData.js` (1163 -> 491 lines: the Live routing and sheets) and
+      `live-data.css` (the Live page frame and header tabs) reduced to what
+      is still needed. The one widget-era rule that also shaped the
+      custom-league tables (`.standings-table td` padding) moved to
+      standings.css unchanged
 - [ ] **Owner:** create a new key in the API-Sports dashboard (the current one
       has been public in the site's code)
 - [ ] New key stored only as a secret on the dev and production APIs
@@ -432,3 +438,5 @@ can take about a second for a match nobody has opened yet.
   for later ("Match details speed").
 - 2026-12-01: stage 3, the Matches tab, on dev: our own competitions list
   and competition sheet instead of the widget.
+- 2026-12-01: the widgets are gone from the site (stage 5, on dev); a sheet
+  opened from Matches shows Matches and Player stats only.

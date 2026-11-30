@@ -200,9 +200,9 @@ public/js/live/
 - `api.js`, `store.js` and `format.js` touch no DOM and no CSS. That keeps
   them testable, and they double as the exact behaviour reference for whoever
   writes the same thing in the app's language.
-- The existing `public/js/modules/liveData.js` is the widget version. Do not
-  grow it. Each tab moves to the new folder when it is rebuilt, and that tab's
-  widget code is deleted in the same change.
+- `public/js/modules/liveData.js` holds only the Live routing (which tab,
+  which sheet, the address and Back). The widget code it once held is gone
+  (2026-12-01). Do not grow it: views and logic go in `public/js/live`.
 - New Live texts get keys starting with `live_` in
   `public/js/shared/langMap.js`. That file is pure data on purpose; a mobile
   app can take its texts from it with a small export script.

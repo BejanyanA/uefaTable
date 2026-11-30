@@ -155,8 +155,8 @@ The Live / Standings / Matches tabs' selected tab is the same grey
 (#636366) as every other selected segment in Live (owner, 2026-11-30; it was
 a blue gradient). The Standings tab is our own iOS list.
 
-Not yet iOS: the Matches tab's content (still the API-Sports widget) and the
-rest of the site outside Live.
+The Matches tab is the same iOS list and sheet as Standings. Not yet iOS:
+the rest of the site outside Live.
 
 ## Before saying a mobile change is done
 

@@ -67,7 +67,7 @@ at.
 | API endpoints | Every caller in `public/js`; the dev and production Workers are separate | Deploy to dev first (`npm run deploy:api:dev`); never change a response's shape without updating its callers in the same change |
 | Database tables, columns, indexes | Both databases, `db/schema.sql`, every query on that table | A numbered file in `db/migrations/`, run on dev first, then production with the owner's yes |
 | Scores and standings writes | Totals are updated by adding to the old value | New columns need `DEFAULT 0` or `COALESCE`; never leave a NULL where a number is added |
-| The Live widget code in `liveData.js` | Fragile workarounds around a third-party widget (column removal, re-translation timers) | All three Live tabs in three languages after any edit there |
+| The Live routing in `liveData.js` | Which tab and sheet is open, the address and Back, from every place a sheet opens | All three Live tabs in three languages after any edit there |
 
 Anything a phone visitor sees must match iOS exactly: follow
 `ios-mobile-style` for every mobile change, on any page. Every corner

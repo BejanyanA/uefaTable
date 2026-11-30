@@ -133,12 +133,11 @@ the dangerous kind: 30 matches refreshed every 15 s would use the whole day's
 limit in about an hour. Fetch per-match detail only when a visitor opens that
 match, and keep it fresh for a minute or more unless the match is in play.
 
-## While the widgets are still on the site
+## The widgets (gone since 2026-12-01)
 
-The widgets call API-Sports from each visitor's browser with the same key, so
-their calls come out of the same 7,500. On 2026-11-25 the site had used 77 by
-the evening, so there is plenty of room, but each tab we replace also removes
-that tab's widget calls.
+The widgets called API-Sports from each visitor's browser with the same key,
+so their calls came out of the same 7,500. They are off the site now: every
+call to the provider goes through our Worker.
 
 ## When the last widget is gone
 
