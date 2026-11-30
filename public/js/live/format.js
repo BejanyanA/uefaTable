@@ -62,6 +62,15 @@ export function dateParts(date, lang) {
   };
 }
 
+// A short day without the weekday, for a match row (owner, 2026-11-30):
+// "Dec 2" in English, the language's own order elsewhere ("2 déc.").
+export function shortDate(date, lang) {
+  if (lang === "en") {
+    return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${date}T12:00:00Z`));
+  }
+  return dateParts(date, lang).dayMonth;
+}
+
 // Kick-off in the viewer's own time zone ("21:00").
 export function kickoffTime(iso, lang, timeZone) {
   // Always the 24-hour clock: all three languages use it for match times.

@@ -4,7 +4,7 @@
 
 import { langMap, currentLang } from "../../modules/LanguageManager.js";
 import * as api from "../api.js";
-import { dateParts, kickoffTime, localDate, matchStatus, redCards, scoreText } from "../format.js";
+import { kickoffTime, localDate, matchStatus, redCards, scoreText, shortDate } from "../format.js";
 import { el, logo } from "./dom.js";
 
 const t = (key, vars) => {
@@ -25,7 +25,7 @@ function drawSide(parts, which) {
   return line;
 }
 
-// `showDate`: the day ("Sat 5 Dec") on a small line above the time, for
+// `showDate`: the day ("Dec 5") on a small line above the time, for
 // lists that run over several days (a competition's rounds, owner
 // 2026-11-30). It sits in data-date, so updateRow never touches it.
 export function buildRow(match, { href = "#", onOpen = null, timeZone, showDate = false } = {}) {
@@ -34,8 +34,7 @@ export function buildRow(match, { href = "#", onOpen = null, timeZone, showDate 
   const when = el("div", "lv-when");
   parts.when = when;
   if (showDate && match.kickoff) {
-    const day = dateParts(localDate(match.kickoff, timeZone), currentLang);
-    when.dataset.date = `${day.weekday} ${day.dayMonth}`;
+    when.dataset.date = shortDate(localDate(match.kickoff, timeZone), currentLang);
   }
 
   const teams = el("div", "lv-teams");
