@@ -145,9 +145,26 @@ addresses settled (see "Live in Google" below).
 
 ## Open questions
 
-- [ ] **Owner:** read API-Sports' terms on storing their data on our server
-      and showing it through our own API. I could not open their site (it
-      blocks automated readers).
+- [x] API-Sports' terms (read 2026-12-01 in the owner's Chrome,
+      https://www.api-football.com/terms, last updated 21 May 2025):
+  - Building websites and apps with the data is allowed; reselling the data
+    itself to third parties is not. Our API serving our own site and our own
+    app is fine; offering it to others would not be.
+  - Storing or caching the data on our server: not mentioned (no limit).
+  - Ads: not mentioned. A site with ads that shows the data is not reselling
+    it. But they grant no licence to publish the data: any rights of leagues
+    or federations (and for logos, of clubs) are the site's to clear, and
+    they may cut access without refund after a complaint from a rights
+    holder. Betting, TV, fantasy or mass-media use may need extra licences.
+  - Attribution: not required.
+  - Logos and photos: for identification only, free (not counted in the
+    quota), third-party rights may apply.
+  - One account per developer; no extra accounts to stretch the free plan.
+    Per-minute limits must be respected (repeated abuse ends the account).
+    Dashboard plans: the daily quota resets at 00:00 UTC, no overage, the
+    key stops for the rest of the day when it is used up.
+  - **Owner, before ads (optional):** for certainty, ask API-Sports by email
+    (their terms invite it) whether a free site with ads is fine for them.
 - [ ] **Owner:** which technology for the mobile app (Flutter, native, other)?
       Not needed to start; it only matters at stage 8.
 - [x] Which matches the day view lists: every competition, ours first (see
