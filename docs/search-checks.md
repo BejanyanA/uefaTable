@@ -25,6 +25,15 @@ uefaresults.com.
   2026-12-01.
 - External links to the site: 0.
 
+## On 2026-12-02: indexing requests (the daily quota ran out on 1 Dec)
+
+- [ ] Request indexing in URL inspection for /en/livescores,
+      /en/standings, /en/matches and /fr/livescores (a request for
+      /en/livescores on 1 Dec was refused: "Quota Exceeded"). Google allows
+      about 10 a day; then, if any are left, a few competition pages
+      (/en/standings?league=premier-league, /en/standings?league=la-liga,
+      /fr/standings?league=ligue-1).
+
 ## From 2026-12-04: indexing
 
 - [ ] Pages report: the 9 Live screens (/en, /fr, /am + live,
