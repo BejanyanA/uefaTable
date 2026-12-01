@@ -53,7 +53,7 @@ export function initHomeOptionButtons() {
       if (!isLoggedIn()) {
          sessionStorage.setItem("actionForLive", "openLive");
       }
-      navigateTo("live");   // router will show liveDataPage
+      navigateTo("livescores");   // router will show liveDataPage
    });
 
    // Back button from Live page

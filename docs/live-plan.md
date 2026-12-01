@@ -49,7 +49,8 @@ live, so nothing is missing for visitors in between.
 
 ## Decisions already made
 
-- Routes stay: `live`, `live-standings`, `live-matches`.
+- Routes: `livescores`, `standings`, `matches` (renamed 2026-12-01 from
+  `live`, `live-standings`, `live-matches`, which redirect permanently).
 - League order stays: Champions League first, World Cup right before EURO.
 - Three languages for every text: English, French, Armenian.
 - No bundler, no framework, no new libraries.
@@ -284,7 +285,7 @@ and after. This stage also laid the groundwork every later stage reuses.
 - [x] Round list view, reusing the match row from stage 1
 - [x] The Matches tab is our own (2026-12-01): the same competitions list as
       Standings, cups included, with its own Sort order (`lv-matches-order`);
-      a competition opens on its Matches tab (`live-matches?league=<key>`,
+      a competition opens on its Matches tab (`matches?league=<key>`,
       `&tab=` for the others); one without a table has no Table tab
 - [x] Opened from Matches, a competition shows only its Matches and Player
       stats tabs (owner, 2026-12-01; `MODES.matches.tabs`)
@@ -300,7 +301,7 @@ and after. This stage also laid the groundwork every later stage reuses.
       team statistics; budget line added (about 1,200 a day at its ceiling)
 - [x] Screen: tapping a match opens its details in place of the list, with
       Summary / Line-ups / Statistics at the top; the address holds the match
-      (`live?match=...`), Back (and Escape) returns to the list where it was
+      (`livescores?match=...`), Back (and Escape) returns to the list where it was
       left
 - [x] Checked at 320, 390, 768, 1024 and 1440 px, in English, French and
       Armenian, for a finished, a live and a not-started match

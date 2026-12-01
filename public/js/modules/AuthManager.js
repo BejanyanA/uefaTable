@@ -137,7 +137,7 @@ export const AuthManager = {
             setLiveVisible(true);
             setHomeOptionsVisible(false);
             setCustomCompetitionVisible(false);
-            navigateTo("live");
+            navigateTo("livescores");
           }
 
           // Close the modal regardless of scenario

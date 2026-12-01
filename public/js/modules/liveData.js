@@ -2,7 +2,7 @@ import { currentLang } from "./LanguageManager.js";
 import { navigateTo } from "./router.js";
 import { livePageHead } from "../shared/liveSeo.js";
 
-const TAB_TO_ROUTE = { allGames: "live", standings: "live-standings", matches: "live-matches" };
+const TAB_TO_ROUTE = { allGames: "livescores", standings: "standings", matches: "matches" };
 
 let currentTab = "allGames";
 
@@ -38,7 +38,7 @@ function liveAddress({ date = null, match = null, tab = null, league = null } = 
    // opens it again.
    if ((match || league) && tab) params.set("tab", tab);
    const query = params.toString();
-   return query ? `live?${query}` : "live";
+   return query ? `livescores?${query}` : "livescores";
 }
 
 async function showDayView(date, matchId = null, matchTab = null, league = null) {
@@ -251,7 +251,7 @@ const LEAGUE_RE = /^[A-Za-z0-9_-]{1,40}$/;
 // The Live tabs that list competitions with one view (standingsView.js):
 // Standings and Matches (owner, 2026-11-30). Each has its own address.
 const COMPETITION_TABS = new Set(["standings", "matches"]);
-const competitionsRoute = () => TAB_TO_ROUTE[currentTab] || "live-standings";
+const competitionsRoute = () => TAB_TO_ROUTE[currentTab] || "standings";
 
 async function showStandingsView(league, tab = null) {
    const container = document.getElementById("leaguesWidgetContainer");
@@ -492,6 +492,6 @@ function initLiveTabsOnce() {
    livePage.addEventListener("click", (e) => {
       const btn = e.target.closest(".liveTabBtn");
       if (!btn) return;
-      navigateTo(TAB_TO_ROUTE[btn.dataset.tab] || "live");
+      navigateTo(TAB_TO_ROUTE[btn.dataset.tab] || "livescores");
    });
 }

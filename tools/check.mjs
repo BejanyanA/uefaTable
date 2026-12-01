@@ -125,16 +125,22 @@ if (!localOnly) {
   check("/fr -> 301 /fr/", redirect.status === 301 && /\/fr\/$/.test(redirect.headers.get("location") || ""), `got ${redirect.status}`);
 
   // App screens: public ones open, private ones are kept out of Google.
-  for (const route of ["home", "live", "live-standings", "live-matches"]) {
+  for (const route of ["home", "livescores", "standings", "matches"]) {
     const r = await expectStatus(`/en/${route}`, 200);
     if (isProduction) check(`/en/${route} is indexable`, !/noindex/i.test(r.headers.get("x-robots-tag") || ""), "has noindex");
   }
   // The Live screens have their own address for Google (shared/liveSeo.js),
   // in each language, not the home page's.
-  for (const path of ["/en/live", "/en/live-standings", "/fr/live-matches", "/am/live", "/en/live-standings?league=premier-league", "/fr/live-matches?league=copa-del-rey"]) {
+  for (const path of ["/en/livescores", "/en/standings", "/fr/matches", "/am/livescores", "/en/standings?league=premier-league", "/fr/matches?league=copa-del-rey"]) {
     const html = await (await get(path)).text();
     const canonical = (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1] || "";
     check(`${path} has its own canonical`, canonical.endsWith(path), canonical || "no canonical");
+  }
+  // The Live screens' first addresses redirect, for good, to the new ones.
+  for (const [from, to] of [["/en/live", "/en/livescores"], ["/fr/live-standings?league=ligue-1", "/fr/standings?league=ligue-1"], ["/am/live-matches", "/am/matches"], ["/live", "/en/livescores"]]) {
+    const r = await get(from);
+    const location = r.headers.get("location") || "";
+    check(`${from} -> 301 ${to}`, r.status === 301 && location.endsWith(to), `got ${r.status} ${location}`);
   }
   for (const route of ["leagues", "messages", "profile"]) {
     const r = await get(`/en/${route}`);

@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { LIVE_SCREENS, allCompetitionPages, allLivePages, allLiveScreens, liveCompetitionHead, livePageHead, liveScreenHead, liveScreenJsonLd } from "../../public/js/shared/liveSeo.js";
 import { COMPETITIONS } from "../../public/js/shared/competitions.js";
+import { PUBLIC_ROUTES, RENAMED_ROUTES, classifyRouteKey } from "../../public/js/shared/appRoutes.js";
 
 test("each Live page has its own head in each language", () => {
   assert.equal(allLiveScreens().length, Object.keys(LIVE_SCREENS).length * 3);
@@ -17,7 +18,7 @@ test("each Live page has its own head in each language", () => {
     }
     assert.ok(h.title.length <= 70, `${h.canonical} title is ${h.title.length} long`);
     assert.ok(h.description.length <= 160, `${h.canonical} description is ${h.description.length} long`);
-    assert.match(h.canonical, /^https:\/\/uefaresults\.com\/(en|am|fr)\/live(-standings|-matches)?(\?league=[a-z0-9-]+)?$/);
+    assert.match(h.canonical, /^https:\/\/uefaresults\.com\/(en|am|fr)\/(livescores|standings|matches)(\?league=[a-z0-9-]+)?$/);
     assert.equal(h.alternates.length, 4);
     assert.ok(h.alternates.some((a) => a.href === h.canonical), `${h.canonical} links to itself`);
     canonicals.add(h.canonical);
@@ -29,14 +30,14 @@ test("other routes and unknown languages", () => {
   assert.equal(liveScreenHead("home", "en"), null);
   assert.equal(liveScreenHead("leagues", "en"), null);
   assert.equal(liveScreenHead(null, null), null);
-  // An address without a language ("/live") is the English screen.
-  assert.equal(liveScreenHead("live", null).canonical, "https://uefaresults.com/en/live");
-  assert.equal(liveScreenHead("live-standings", "am").alternates.find((a) => a.hreflang === "hy").href, "https://uefaresults.com/am/live-standings");
+  // An address without a language ("/livescores") is the English screen.
+  assert.equal(liveScreenHead("livescores", null).canonical, "https://uefaresults.com/en/livescores");
+  assert.equal(liveScreenHead("standings", "am").alternates.find((a) => a.hreflang === "hy").href, "https://uefaresults.com/am/standings");
 });
 
 test("structured data names the screen and its place", () => {
-  const head = liveScreenHead("live-matches", "fr");
-  const data = liveScreenJsonLd(head, "live-matches");
+  const head = liveScreenHead("matches", "fr");
+  const data = liveScreenJsonLd(head, "matches");
   const page = data["@graph"].find((n) => n["@type"] === "WebPage");
   assert.equal(page.url, head.canonical);
   assert.equal(page.inLanguage, "fr");
@@ -59,18 +60,26 @@ test("competition pages: a table where there is one, fixtures for all", () => {
   const tables = shown.filter((c) => c.hasStandings);
   assert.equal(allCompetitionPages().length, (tables.length + shown.length) * 3);
   // The table page names the competition in the visitor's language.
-  const fr = liveCompetitionHead("live-standings", "champions-league", "fr");
-  assert.equal(fr.canonical, "https://uefaresults.com/fr/live-standings?league=champions-league");
+  const fr = liveCompetitionHead("standings", "champions-league", "fr");
+  assert.equal(fr.canonical, "https://uefaresults.com/fr/standings?league=champions-league");
   assert.match(fr.title, /Ligue des champions/);
-  assert.equal(liveCompetitionHead("live-matches", "spanish-super-cup", "en").heading, "Spanish Super Cup fixtures and results");
+  assert.equal(liveCompetitionHead("matches", "spanish-super-cup", "en").heading, "Spanish Super Cup fixtures and results");
   // A cup has no table page; an unknown key or a competition kept out of
   // search engines falls back to the screen itself.
-  assert.equal(liveCompetitionHead("live-standings", "copa-del-rey", "en"), null);
-  assert.equal(livePageHead("live-standings", "en", "copa-del-rey").canonical, "https://uefaresults.com/en/live-standings");
-  assert.equal(livePageHead("live-matches", "en", "no-such-league").canonical, "https://uefaresults.com/en/live-matches");
-  assert.equal(livePageHead("live-standings", "en", "confederations-cup").canonical, "https://uefaresults.com/en/live-standings");
-  assert.equal(livePageHead("live", "en", "la-liga").canonical, "https://uefaresults.com/en/live");
+  assert.equal(liveCompetitionHead("standings", "copa-del-rey", "en"), null);
+  assert.equal(livePageHead("standings", "en", "copa-del-rey").canonical, "https://uefaresults.com/en/standings");
+  assert.equal(livePageHead("matches", "en", "no-such-league").canonical, "https://uefaresults.com/en/matches");
+  assert.equal(livePageHead("standings", "en", "confederations-cup").canonical, "https://uefaresults.com/en/standings");
+  assert.equal(livePageHead("livescores", "en", "la-liga").canonical, "https://uefaresults.com/en/livescores");
   // Its breadcrumb goes through the screen.
   const crumbs = liveScreenJsonLd(fr)["@graph"].find((n) => n["@type"] === "BreadcrumbList").itemListElement;
-  assert.deepEqual(crumbs.map((c) => c.item), ["https://uefaresults.com/fr/", "https://uefaresults.com/fr/live-standings", fr.canonical]);
+  assert.deepEqual(crumbs.map((c) => c.item), ["https://uefaresults.com/fr/", "https://uefaresults.com/fr/standings", fr.canonical]);
+});
+
+test("the renamed Live addresses lead to screens that exist", () => {
+  for (const [from, to] of Object.entries(RENAMED_ROUTES)) {
+    assert.ok(PUBLIC_ROUTES.includes(to), `${from} -> ${to} is a public screen`);
+    assert.equal(classifyRouteKey(from), null, `${from} is no longer a screen of its own`);
+    assert.ok(LIVE_SCREENS[to], `${to} has its own head for search engines`);
+  }
 });

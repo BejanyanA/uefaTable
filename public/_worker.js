@@ -10,7 +10,10 @@
 //     page arrives in the right language instead of switching after load,
 //   - gives the translated homepages (/fr/, /am/) their own title,
 //     description, canonical and structured data,
-//   - gives the Live screens (live, live-standings, live-matches) and each
+//   - sends the Live screens' first addresses (/en/live, /en/live-standings,
+//     /en/live-matches, and fr, am) to the new ones with a permanent
+//     redirect (owner, 2026-12-01),
+//   - gives the Live screens (livescores, standings, matches) and each
 //     competition's table and fixtures page (?league=) in every language
 //     their own title, description, canonical, language links, heading and
 //     structured data (shared/liveSeo.js), so Google can show them instead
@@ -24,7 +27,7 @@
 // Static folders (/assets, /css, /js, ...) bypass this worker entirely: see
 // _routes.json.
 
-import { LANGS, STATIC_SLUGS, classifyRouteKey } from "./js/shared/appRoutes.js";
+import { LANGS, RENAMED_ROUTES, STATIC_SLUGS, classifyRouteKey } from "./js/shared/appRoutes.js";
 import { langMap } from "./js/shared/langMap.js";
 import { livePageHead, liveScreenJsonLd } from "./js/shared/liveSeo.js";
 
@@ -121,6 +124,16 @@ const LOCALIZED_HOME = {
     ],
   },
 };
+
+// The new address of a renamed app screen ("/fr/live-matches" ->
+// "/fr/matches"; no language means English), or null.
+function renamedPath(pathname) {
+  const segments = pathname.split("/").filter(Boolean);
+  const lang = LANG_SET.has(segments[0]) ? segments[0] : null;
+  const rest = lang ? segments.slice(1) : segments;
+  if (rest.length !== 1 || !Object.hasOwn(RENAMED_ROUTES, rest[0])) return null;
+  return `/${lang || "en"}/${RENAMED_ROUTES[rest[0]]}`;
+}
 
 // Returns { kind: "public" | "private" | null, lang, isHome, slug }.
 // kind null means "not an app route".
@@ -278,6 +291,12 @@ function fetchShell(request, env, url, { fresh }) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+    // A renamed screen: one permanent redirect, with its query (?league=,
+    // ?date=, ?match=) kept.
+    const moved = renamedPath(url.pathname);
+    if (moved) return Response.redirect(`${url.origin}${moved}${url.search}`, 301);
+
     const { kind, lang, isHome, slug } = classifyPath(url.pathname);
 
     // Not an app route: static file, static page, redirect or 404.html.

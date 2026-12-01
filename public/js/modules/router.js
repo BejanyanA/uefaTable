@@ -565,7 +565,7 @@ const routes = {
         }
     },
 
-    live: {
+    livescores: {
         id: "liveDataPage",
         onEnter: ({ query } = {}) => {
             sessionStorage.setItem("actionForLive", "openLive");
@@ -582,7 +582,7 @@ const routes = {
         }
     },
 
-    "live-standings": {
+    standings: {
         id: "liveDataPage",
         onEnter: ({ query } = {}) => {
             sessionStorage.setItem("actionForLive", "openLive");
@@ -597,7 +597,7 @@ const routes = {
         }
     },
 
-    "live-matches": {
+    matches: {
         id: "liveDataPage",
         onEnter: ({ query } = {}) => {
             sessionStorage.setItem("actionForLive", "openLive");

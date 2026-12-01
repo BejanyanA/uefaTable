@@ -19,17 +19,18 @@ export const SITE = "https://uefaresults.com";
 
 // Route slug -> the start of its langMap keys.
 export const LIVE_SCREENS = {
-  live: "live_seo_live",
-  "live-standings": "live_seo_standings",
-  "live-matches": "live_seo_matches",
+  livescores: "live_seo_live",
+  standings: "live_seo_standings",
+  matches: "live_seo_matches",
 };
 
 // A competition's pages: its table on Standings (only competitions with a
 // table) and its fixtures and results on Matches (all of them). The
-// address is the one the app already opens: /<lang>/<screen>?league=<key>.
+// address is the one the app already opens: /<lang>/<screen>?league=<key>
+// (/en/standings?league=premier-league, /fr/matches?league=copa-del-rey).
 const COMPETITION_PAGES = {
-  "live-standings": { texts: "live_seo_comp_table", has: (c) => c.hasStandings },
-  "live-matches": { texts: "live_seo_comp_matches", has: () => true },
+  standings: { texts: "live_seo_comp_table", has: (c) => c.hasStandings },
+  matches: { texts: "live_seo_comp_matches", has: () => true },
 };
 
 // Address prefix -> hreflang value ("am" pages are Armenian, "hy").

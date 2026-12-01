@@ -24,7 +24,11 @@ export const STATIC_SLUGS = [
 
 // App routes anyone can open. Home keeps the shell's canonical; the Live
 // screens get their own (shared/liveSeo.js, applied by _worker.js).
-export const PUBLIC_ROUTES = ["home", "live", "live-standings", "live-matches"];
+export const PUBLIC_ROUTES = ["home", "livescores", "standings", "matches"];
+
+// The Live screens' first addresses (until 2026-12-01): _worker.js sends them
+// to the new ones with a permanent redirect, so old links keep working.
+export const RENAMED_ROUTES = { live: "livescores", "live-standings": "standings", "live-matches": "matches" };
 
 // App routes that need a login. Served with "X-Robots-Tag: noindex".
 export const PRIVATE_ROUTES = [

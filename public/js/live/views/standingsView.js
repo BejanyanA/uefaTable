@@ -26,8 +26,8 @@ import { drawStandingsBlock } from "./table.js";
 
 // What differs between the two tabs that use this view.
 const MODES = {
-  standings: { orderKey: "lv-standings-order", route: "live-standings", lists: (c) => c.hasStandings, firstTab: "table" },
-  matches: { orderKey: "lv-matches-order", route: "live-matches", lists: () => true, firstTab: "matches", tabs: ["matches", "players"] },
+  standings: { orderKey: "lv-standings-order", route: "standings", lists: (c) => c.hasStandings, firstTab: "table" },
+  matches: { orderKey: "lv-matches-order", route: "matches", lists: () => true, firstTab: "matches", tabs: ["matches", "players"] },
 };
 const FIRST = ["champions-league", "la-liga", "ligue-1", "premier-league"];
 // A table is asked for again after this long (the API's own pace).

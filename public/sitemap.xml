@@ -228,891 +228,891 @@
 
   <!-- The Live screens and each competition's table and fixtures pages (shared/liveSeo.js) -->
   <url>
-    <loc>https://uefaresults.com/en/live</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live"/>
+    <loc>https://uefaresults.com/en/livescores</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/livescores"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/livescores"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/livescores"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/livescores"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live"/>
+    <loc>https://uefaresults.com/am/livescores</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/livescores"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/livescores"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/livescores"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/livescores"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live"/>
+    <loc>https://uefaresults.com/fr/livescores</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/livescores"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/livescores"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/livescores"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/livescores"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-standings</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings"/>
+    <loc>https://uefaresults.com/en/standings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-standings</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings"/>
+    <loc>https://uefaresults.com/am/standings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-standings</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings"/>
+    <loc>https://uefaresults.com/fr/standings</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches"/>
+    <loc>https://uefaresults.com/en/matches</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches"/>
+    <loc>https://uefaresults.com/am/matches</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches"/>
+    <loc>https://uefaresults.com/fr/matches</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-standings?league=champions-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=champions-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=champions-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=champions-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=champions-league"/>
+    <loc>https://uefaresults.com/en/standings?league=champions-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=champions-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=champions-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=champions-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=champions-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-standings?league=champions-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=champions-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=champions-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=champions-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=champions-league"/>
+    <loc>https://uefaresults.com/am/standings?league=champions-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=champions-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=champions-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=champions-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=champions-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-standings?league=champions-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=champions-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=champions-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=champions-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=champions-league"/>
+    <loc>https://uefaresults.com/fr/standings?league=champions-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=champions-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=champions-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=champions-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=champions-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-standings?league=la-liga</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=la-liga"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=la-liga"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=la-liga"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=la-liga"/>
+    <loc>https://uefaresults.com/en/standings?league=la-liga</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=la-liga"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=la-liga"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=la-liga"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=la-liga"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-standings?league=la-liga</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=la-liga"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=la-liga"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=la-liga"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=la-liga"/>
+    <loc>https://uefaresults.com/am/standings?league=la-liga</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=la-liga"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=la-liga"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=la-liga"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=la-liga"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-standings?league=la-liga</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=la-liga"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=la-liga"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=la-liga"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=la-liga"/>
+    <loc>https://uefaresults.com/fr/standings?league=la-liga</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=la-liga"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=la-liga"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=la-liga"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=la-liga"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-standings?league=premier-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=premier-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=premier-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=premier-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=premier-league"/>
+    <loc>https://uefaresults.com/en/standings?league=premier-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=premier-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=premier-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=premier-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=premier-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-standings?league=premier-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=premier-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=premier-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=premier-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=premier-league"/>
+    <loc>https://uefaresults.com/am/standings?league=premier-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=premier-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=premier-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=premier-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=premier-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-standings?league=premier-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=premier-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=premier-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=premier-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=premier-league"/>
+    <loc>https://uefaresults.com/fr/standings?league=premier-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=premier-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=premier-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=premier-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=premier-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-standings?league=ligue-1</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=ligue-1"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=ligue-1"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=ligue-1"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=ligue-1"/>
+    <loc>https://uefaresults.com/en/standings?league=ligue-1</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=ligue-1"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=ligue-1"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=ligue-1"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=ligue-1"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-standings?league=ligue-1</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=ligue-1"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=ligue-1"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=ligue-1"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=ligue-1"/>
+    <loc>https://uefaresults.com/am/standings?league=ligue-1</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=ligue-1"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=ligue-1"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=ligue-1"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=ligue-1"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-standings?league=ligue-1</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=ligue-1"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=ligue-1"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=ligue-1"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=ligue-1"/>
+    <loc>https://uefaresults.com/fr/standings?league=ligue-1</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=ligue-1"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=ligue-1"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=ligue-1"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=ligue-1"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-standings?league=serie-a</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=serie-a"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=serie-a"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=serie-a"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=serie-a"/>
+    <loc>https://uefaresults.com/en/standings?league=serie-a</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=serie-a"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=serie-a"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=serie-a"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=serie-a"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-standings?league=serie-a</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=serie-a"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=serie-a"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=serie-a"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=serie-a"/>
+    <loc>https://uefaresults.com/am/standings?league=serie-a</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=serie-a"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=serie-a"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=serie-a"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=serie-a"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-standings?league=serie-a</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=serie-a"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=serie-a"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=serie-a"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=serie-a"/>
+    <loc>https://uefaresults.com/fr/standings?league=serie-a</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=serie-a"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=serie-a"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=serie-a"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=serie-a"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-standings?league=bundesliga</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=bundesliga"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=bundesliga"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=bundesliga"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=bundesliga"/>
+    <loc>https://uefaresults.com/en/standings?league=bundesliga</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=bundesliga"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=bundesliga"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=bundesliga"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=bundesliga"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-standings?league=bundesliga</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=bundesliga"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=bundesliga"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=bundesliga"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=bundesliga"/>
+    <loc>https://uefaresults.com/am/standings?league=bundesliga</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=bundesliga"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=bundesliga"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=bundesliga"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=bundesliga"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-standings?league=bundesliga</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=bundesliga"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=bundesliga"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=bundesliga"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=bundesliga"/>
+    <loc>https://uefaresults.com/fr/standings?league=bundesliga</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=bundesliga"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=bundesliga"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=bundesliga"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=bundesliga"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-standings?league=eredivisie</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=eredivisie"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=eredivisie"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=eredivisie"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=eredivisie"/>
+    <loc>https://uefaresults.com/en/standings?league=eredivisie</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=eredivisie"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=eredivisie"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=eredivisie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=eredivisie"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-standings?league=eredivisie</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=eredivisie"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=eredivisie"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=eredivisie"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=eredivisie"/>
+    <loc>https://uefaresults.com/am/standings?league=eredivisie</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=eredivisie"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=eredivisie"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=eredivisie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=eredivisie"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-standings?league=eredivisie</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=eredivisie"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=eredivisie"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=eredivisie"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=eredivisie"/>
+    <loc>https://uefaresults.com/fr/standings?league=eredivisie</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=eredivisie"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=eredivisie"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=eredivisie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=eredivisie"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-standings?league=europa-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=europa-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=europa-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=europa-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=europa-league"/>
+    <loc>https://uefaresults.com/en/standings?league=europa-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=europa-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=europa-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=europa-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=europa-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-standings?league=europa-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=europa-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=europa-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=europa-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=europa-league"/>
+    <loc>https://uefaresults.com/am/standings?league=europa-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=europa-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=europa-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=europa-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=europa-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-standings?league=europa-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=europa-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=europa-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=europa-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=europa-league"/>
+    <loc>https://uefaresults.com/fr/standings?league=europa-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=europa-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=europa-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=europa-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=europa-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-standings?league=world-cup</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=world-cup"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=world-cup"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=world-cup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=world-cup"/>
+    <loc>https://uefaresults.com/en/standings?league=world-cup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=world-cup"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=world-cup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=world-cup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=world-cup"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-standings?league=world-cup</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=world-cup"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=world-cup"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=world-cup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=world-cup"/>
+    <loc>https://uefaresults.com/am/standings?league=world-cup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=world-cup"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=world-cup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=world-cup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=world-cup"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-standings?league=world-cup</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=world-cup"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=world-cup"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=world-cup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=world-cup"/>
+    <loc>https://uefaresults.com/fr/standings?league=world-cup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=world-cup"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=world-cup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=world-cup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=world-cup"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-standings?league=euro</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=euro"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=euro"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=euro"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=euro"/>
+    <loc>https://uefaresults.com/en/standings?league=euro</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=euro"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=euro"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=euro"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=euro"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-standings?league=euro</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=euro"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=euro"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=euro"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=euro"/>
+    <loc>https://uefaresults.com/am/standings?league=euro</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=euro"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=euro"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=euro"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=euro"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-standings?league=euro</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=euro"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=euro"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=euro"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=euro"/>
+    <loc>https://uefaresults.com/fr/standings?league=euro</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=euro"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=euro"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=euro"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=euro"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-standings?league=nations-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=nations-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=nations-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=nations-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=nations-league"/>
+    <loc>https://uefaresults.com/en/standings?league=nations-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=nations-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=nations-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=nations-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=nations-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-standings?league=nations-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=nations-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=nations-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=nations-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=nations-league"/>
+    <loc>https://uefaresults.com/am/standings?league=nations-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=nations-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=nations-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=nations-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=nations-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-standings?league=nations-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-standings?league=nations-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-standings?league=nations-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-standings?league=nations-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-standings?league=nations-league"/>
+    <loc>https://uefaresults.com/fr/standings?league=nations-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/standings?league=nations-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/standings?league=nations-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/standings?league=nations-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/standings?league=nations-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches?league=champions-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=champions-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=champions-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=champions-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=champions-league"/>
+    <loc>https://uefaresults.com/en/matches?league=champions-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=champions-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=champions-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=champions-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=champions-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches?league=champions-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=champions-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=champions-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=champions-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=champions-league"/>
+    <loc>https://uefaresults.com/am/matches?league=champions-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=champions-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=champions-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=champions-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=champions-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches?league=champions-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=champions-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=champions-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=champions-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=champions-league"/>
+    <loc>https://uefaresults.com/fr/matches?league=champions-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=champions-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=champions-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=champions-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=champions-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches?league=la-liga</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=la-liga"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=la-liga"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=la-liga"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=la-liga"/>
+    <loc>https://uefaresults.com/en/matches?league=la-liga</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=la-liga"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=la-liga"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=la-liga"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=la-liga"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches?league=la-liga</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=la-liga"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=la-liga"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=la-liga"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=la-liga"/>
+    <loc>https://uefaresults.com/am/matches?league=la-liga</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=la-liga"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=la-liga"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=la-liga"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=la-liga"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches?league=la-liga</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=la-liga"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=la-liga"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=la-liga"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=la-liga"/>
+    <loc>https://uefaresults.com/fr/matches?league=la-liga</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=la-liga"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=la-liga"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=la-liga"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=la-liga"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches?league=spanish-super-cup</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=spanish-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=spanish-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=spanish-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=spanish-super-cup"/>
+    <loc>https://uefaresults.com/en/matches?league=spanish-super-cup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=spanish-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=spanish-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=spanish-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=spanish-super-cup"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches?league=spanish-super-cup</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=spanish-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=spanish-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=spanish-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=spanish-super-cup"/>
+    <loc>https://uefaresults.com/am/matches?league=spanish-super-cup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=spanish-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=spanish-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=spanish-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=spanish-super-cup"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches?league=spanish-super-cup</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=spanish-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=spanish-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=spanish-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=spanish-super-cup"/>
+    <loc>https://uefaresults.com/fr/matches?league=spanish-super-cup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=spanish-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=spanish-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=spanish-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=spanish-super-cup"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches?league=copa-del-rey</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=copa-del-rey"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=copa-del-rey"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=copa-del-rey"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=copa-del-rey"/>
+    <loc>https://uefaresults.com/en/matches?league=copa-del-rey</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=copa-del-rey"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=copa-del-rey"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=copa-del-rey"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=copa-del-rey"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches?league=copa-del-rey</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=copa-del-rey"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=copa-del-rey"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=copa-del-rey"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=copa-del-rey"/>
+    <loc>https://uefaresults.com/am/matches?league=copa-del-rey</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=copa-del-rey"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=copa-del-rey"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=copa-del-rey"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=copa-del-rey"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches?league=copa-del-rey</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=copa-del-rey"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=copa-del-rey"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=copa-del-rey"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=copa-del-rey"/>
+    <loc>https://uefaresults.com/fr/matches?league=copa-del-rey</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=copa-del-rey"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=copa-del-rey"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=copa-del-rey"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=copa-del-rey"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches?league=premier-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=premier-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=premier-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=premier-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=premier-league"/>
+    <loc>https://uefaresults.com/en/matches?league=premier-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=premier-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=premier-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=premier-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=premier-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches?league=premier-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=premier-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=premier-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=premier-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=premier-league"/>
+    <loc>https://uefaresults.com/am/matches?league=premier-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=premier-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=premier-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=premier-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=premier-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches?league=premier-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=premier-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=premier-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=premier-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=premier-league"/>
+    <loc>https://uefaresults.com/fr/matches?league=premier-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=premier-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=premier-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=premier-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=premier-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches?league=community-shield</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=community-shield"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=community-shield"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=community-shield"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=community-shield"/>
+    <loc>https://uefaresults.com/en/matches?league=community-shield</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=community-shield"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=community-shield"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=community-shield"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=community-shield"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches?league=community-shield</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=community-shield"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=community-shield"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=community-shield"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=community-shield"/>
+    <loc>https://uefaresults.com/am/matches?league=community-shield</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=community-shield"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=community-shield"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=community-shield"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=community-shield"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches?league=community-shield</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=community-shield"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=community-shield"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=community-shield"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=community-shield"/>
+    <loc>https://uefaresults.com/fr/matches?league=community-shield</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=community-shield"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=community-shield"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=community-shield"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=community-shield"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches?league=fa-cup</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=fa-cup"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=fa-cup"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=fa-cup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=fa-cup"/>
+    <loc>https://uefaresults.com/en/matches?league=fa-cup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=fa-cup"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=fa-cup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=fa-cup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=fa-cup"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches?league=fa-cup</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=fa-cup"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=fa-cup"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=fa-cup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=fa-cup"/>
+    <loc>https://uefaresults.com/am/matches?league=fa-cup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=fa-cup"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=fa-cup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=fa-cup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=fa-cup"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches?league=fa-cup</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=fa-cup"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=fa-cup"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=fa-cup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=fa-cup"/>
+    <loc>https://uefaresults.com/fr/matches?league=fa-cup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=fa-cup"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=fa-cup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=fa-cup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=fa-cup"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches?league=ligue-1</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=ligue-1"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=ligue-1"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=ligue-1"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=ligue-1"/>
+    <loc>https://uefaresults.com/en/matches?league=ligue-1</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=ligue-1"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=ligue-1"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=ligue-1"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=ligue-1"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches?league=ligue-1</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=ligue-1"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=ligue-1"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=ligue-1"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=ligue-1"/>
+    <loc>https://uefaresults.com/am/matches?league=ligue-1</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=ligue-1"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=ligue-1"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=ligue-1"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=ligue-1"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches?league=ligue-1</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=ligue-1"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=ligue-1"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=ligue-1"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=ligue-1"/>
+    <loc>https://uefaresults.com/fr/matches?league=ligue-1</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=ligue-1"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=ligue-1"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=ligue-1"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=ligue-1"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches?league=trophee-des-champions</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=trophee-des-champions"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=trophee-des-champions"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=trophee-des-champions"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=trophee-des-champions"/>
+    <loc>https://uefaresults.com/en/matches?league=trophee-des-champions</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=trophee-des-champions"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=trophee-des-champions"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=trophee-des-champions"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=trophee-des-champions"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches?league=trophee-des-champions</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=trophee-des-champions"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=trophee-des-champions"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=trophee-des-champions"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=trophee-des-champions"/>
+    <loc>https://uefaresults.com/am/matches?league=trophee-des-champions</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=trophee-des-champions"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=trophee-des-champions"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=trophee-des-champions"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=trophee-des-champions"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches?league=trophee-des-champions</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=trophee-des-champions"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=trophee-des-champions"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=trophee-des-champions"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=trophee-des-champions"/>
+    <loc>https://uefaresults.com/fr/matches?league=trophee-des-champions</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=trophee-des-champions"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=trophee-des-champions"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=trophee-des-champions"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=trophee-des-champions"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches?league=coupe-de-france</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=coupe-de-france"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=coupe-de-france"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=coupe-de-france"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=coupe-de-france"/>
+    <loc>https://uefaresults.com/en/matches?league=coupe-de-france</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=coupe-de-france"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=coupe-de-france"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=coupe-de-france"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=coupe-de-france"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches?league=coupe-de-france</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=coupe-de-france"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=coupe-de-france"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=coupe-de-france"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=coupe-de-france"/>
+    <loc>https://uefaresults.com/am/matches?league=coupe-de-france</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=coupe-de-france"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=coupe-de-france"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=coupe-de-france"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=coupe-de-france"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches?league=coupe-de-france</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=coupe-de-france"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=coupe-de-france"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=coupe-de-france"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=coupe-de-france"/>
+    <loc>https://uefaresults.com/fr/matches?league=coupe-de-france</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=coupe-de-france"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=coupe-de-france"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=coupe-de-france"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=coupe-de-france"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches?league=serie-a</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=serie-a"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=serie-a"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=serie-a"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=serie-a"/>
+    <loc>https://uefaresults.com/en/matches?league=serie-a</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=serie-a"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=serie-a"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=serie-a"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=serie-a"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches?league=serie-a</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=serie-a"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=serie-a"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=serie-a"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=serie-a"/>
+    <loc>https://uefaresults.com/am/matches?league=serie-a</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=serie-a"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=serie-a"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=serie-a"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=serie-a"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches?league=serie-a</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=serie-a"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=serie-a"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=serie-a"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=serie-a"/>
+    <loc>https://uefaresults.com/fr/matches?league=serie-a</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=serie-a"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=serie-a"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=serie-a"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=serie-a"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches?league=italian-super-cup</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=italian-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=italian-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=italian-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=italian-super-cup"/>
+    <loc>https://uefaresults.com/en/matches?league=italian-super-cup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=italian-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=italian-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=italian-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=italian-super-cup"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches?league=italian-super-cup</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=italian-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=italian-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=italian-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=italian-super-cup"/>
+    <loc>https://uefaresults.com/am/matches?league=italian-super-cup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=italian-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=italian-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=italian-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=italian-super-cup"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches?league=italian-super-cup</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=italian-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=italian-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=italian-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=italian-super-cup"/>
+    <loc>https://uefaresults.com/fr/matches?league=italian-super-cup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=italian-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=italian-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=italian-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=italian-super-cup"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches?league=coppa-italia</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=coppa-italia"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=coppa-italia"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=coppa-italia"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=coppa-italia"/>
+    <loc>https://uefaresults.com/en/matches?league=coppa-italia</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=coppa-italia"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=coppa-italia"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=coppa-italia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=coppa-italia"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches?league=coppa-italia</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=coppa-italia"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=coppa-italia"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=coppa-italia"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=coppa-italia"/>
+    <loc>https://uefaresults.com/am/matches?league=coppa-italia</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=coppa-italia"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=coppa-italia"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=coppa-italia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=coppa-italia"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches?league=coppa-italia</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=coppa-italia"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=coppa-italia"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=coppa-italia"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=coppa-italia"/>
+    <loc>https://uefaresults.com/fr/matches?league=coppa-italia</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=coppa-italia"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=coppa-italia"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=coppa-italia"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=coppa-italia"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches?league=bundesliga</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=bundesliga"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=bundesliga"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=bundesliga"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=bundesliga"/>
+    <loc>https://uefaresults.com/en/matches?league=bundesliga</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=bundesliga"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=bundesliga"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=bundesliga"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=bundesliga"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches?league=bundesliga</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=bundesliga"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=bundesliga"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=bundesliga"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=bundesliga"/>
+    <loc>https://uefaresults.com/am/matches?league=bundesliga</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=bundesliga"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=bundesliga"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=bundesliga"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=bundesliga"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches?league=bundesliga</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=bundesliga"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=bundesliga"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=bundesliga"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=bundesliga"/>
+    <loc>https://uefaresults.com/fr/matches?league=bundesliga</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=bundesliga"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=bundesliga"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=bundesliga"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=bundesliga"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches?league=german-super-cup</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=german-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=german-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=german-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=german-super-cup"/>
+    <loc>https://uefaresults.com/en/matches?league=german-super-cup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=german-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=german-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=german-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=german-super-cup"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches?league=german-super-cup</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=german-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=german-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=german-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=german-super-cup"/>
+    <loc>https://uefaresults.com/am/matches?league=german-super-cup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=german-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=german-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=german-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=german-super-cup"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches?league=german-super-cup</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=german-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=german-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=german-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=german-super-cup"/>
+    <loc>https://uefaresults.com/fr/matches?league=german-super-cup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=german-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=german-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=german-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=german-super-cup"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches?league=dfb-pokal</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=dfb-pokal"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=dfb-pokal"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=dfb-pokal"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=dfb-pokal"/>
+    <loc>https://uefaresults.com/en/matches?league=dfb-pokal</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=dfb-pokal"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=dfb-pokal"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=dfb-pokal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=dfb-pokal"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches?league=dfb-pokal</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=dfb-pokal"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=dfb-pokal"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=dfb-pokal"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=dfb-pokal"/>
+    <loc>https://uefaresults.com/am/matches?league=dfb-pokal</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=dfb-pokal"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=dfb-pokal"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=dfb-pokal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=dfb-pokal"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches?league=dfb-pokal</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=dfb-pokal"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=dfb-pokal"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=dfb-pokal"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=dfb-pokal"/>
+    <loc>https://uefaresults.com/fr/matches?league=dfb-pokal</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=dfb-pokal"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=dfb-pokal"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=dfb-pokal"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=dfb-pokal"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches?league=eredivisie</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=eredivisie"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=eredivisie"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=eredivisie"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=eredivisie"/>
+    <loc>https://uefaresults.com/en/matches?league=eredivisie</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=eredivisie"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=eredivisie"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=eredivisie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=eredivisie"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches?league=eredivisie</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=eredivisie"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=eredivisie"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=eredivisie"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=eredivisie"/>
+    <loc>https://uefaresults.com/am/matches?league=eredivisie</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=eredivisie"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=eredivisie"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=eredivisie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=eredivisie"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches?league=eredivisie</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=eredivisie"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=eredivisie"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=eredivisie"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=eredivisie"/>
+    <loc>https://uefaresults.com/fr/matches?league=eredivisie</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=eredivisie"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=eredivisie"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=eredivisie"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=eredivisie"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches?league=dutch-super-cup</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=dutch-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=dutch-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=dutch-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=dutch-super-cup"/>
+    <loc>https://uefaresults.com/en/matches?league=dutch-super-cup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=dutch-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=dutch-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=dutch-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=dutch-super-cup"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches?league=dutch-super-cup</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=dutch-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=dutch-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=dutch-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=dutch-super-cup"/>
+    <loc>https://uefaresults.com/am/matches?league=dutch-super-cup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=dutch-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=dutch-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=dutch-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=dutch-super-cup"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches?league=dutch-super-cup</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=dutch-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=dutch-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=dutch-super-cup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=dutch-super-cup"/>
+    <loc>https://uefaresults.com/fr/matches?league=dutch-super-cup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=dutch-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=dutch-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=dutch-super-cup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=dutch-super-cup"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches?league=knvb-beker</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=knvb-beker"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=knvb-beker"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=knvb-beker"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=knvb-beker"/>
+    <loc>https://uefaresults.com/en/matches?league=knvb-beker</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=knvb-beker"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=knvb-beker"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=knvb-beker"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=knvb-beker"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches?league=knvb-beker</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=knvb-beker"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=knvb-beker"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=knvb-beker"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=knvb-beker"/>
+    <loc>https://uefaresults.com/am/matches?league=knvb-beker</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=knvb-beker"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=knvb-beker"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=knvb-beker"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=knvb-beker"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches?league=knvb-beker</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=knvb-beker"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=knvb-beker"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=knvb-beker"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=knvb-beker"/>
+    <loc>https://uefaresults.com/fr/matches?league=knvb-beker</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=knvb-beker"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=knvb-beker"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=knvb-beker"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=knvb-beker"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches?league=europa-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=europa-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=europa-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=europa-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=europa-league"/>
+    <loc>https://uefaresults.com/en/matches?league=europa-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=europa-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=europa-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=europa-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=europa-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches?league=europa-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=europa-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=europa-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=europa-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=europa-league"/>
+    <loc>https://uefaresults.com/am/matches?league=europa-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=europa-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=europa-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=europa-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=europa-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches?league=europa-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=europa-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=europa-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=europa-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=europa-league"/>
+    <loc>https://uefaresults.com/fr/matches?league=europa-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=europa-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=europa-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=europa-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=europa-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches?league=world-cup</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=world-cup"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=world-cup"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=world-cup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=world-cup"/>
+    <loc>https://uefaresults.com/en/matches?league=world-cup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=world-cup"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=world-cup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=world-cup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=world-cup"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches?league=world-cup</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=world-cup"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=world-cup"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=world-cup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=world-cup"/>
+    <loc>https://uefaresults.com/am/matches?league=world-cup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=world-cup"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=world-cup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=world-cup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=world-cup"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches?league=world-cup</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=world-cup"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=world-cup"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=world-cup"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=world-cup"/>
+    <loc>https://uefaresults.com/fr/matches?league=world-cup</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=world-cup"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=world-cup"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=world-cup"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=world-cup"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches?league=euro</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=euro"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=euro"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=euro"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=euro"/>
+    <loc>https://uefaresults.com/en/matches?league=euro</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=euro"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=euro"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=euro"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=euro"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches?league=euro</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=euro"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=euro"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=euro"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=euro"/>
+    <loc>https://uefaresults.com/am/matches?league=euro</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=euro"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=euro"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=euro"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=euro"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches?league=euro</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=euro"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=euro"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=euro"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=euro"/>
+    <loc>https://uefaresults.com/fr/matches?league=euro</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=euro"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=euro"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=euro"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=euro"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/en/live-matches?league=nations-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=nations-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=nations-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=nations-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=nations-league"/>
+    <loc>https://uefaresults.com/en/matches?league=nations-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=nations-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=nations-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=nations-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=nations-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/am/live-matches?league=nations-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=nations-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=nations-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=nations-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=nations-league"/>
+    <loc>https://uefaresults.com/am/matches?league=nations-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=nations-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=nations-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=nations-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=nations-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
   <url>
-    <loc>https://uefaresults.com/fr/live-matches?league=nations-league</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/live-matches?league=nations-league"/>
-    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/live-matches?league=nations-league"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/live-matches?league=nations-league"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/live-matches?league=nations-league"/>
+    <loc>https://uefaresults.com/fr/matches?league=nations-league</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://uefaresults.com/en/matches?league=nations-league"/>
+    <xhtml:link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/matches?league=nations-league"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/matches?league=nations-league"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://uefaresults.com/en/matches?league=nations-league"/>
     <lastmod>2026-12-01</lastmod>
   </url>
 </urlset>

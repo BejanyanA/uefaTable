@@ -36,8 +36,11 @@ wrong or incomplete, change the plan and tell the owner what changed.
   caches the answers and returns small JSON. Our own front end draws it. The
   widget and the workaround code go away tab by tab. The order of the
   pieces is in `docs/live-plan.md`; the day view comes first.
-- **Routes stay:** `live`, `live-standings`, `live-matches` (public, under
-  `/{lang}/`). Do not rename them; Google and users have these addresses.
+- **Routes stay:** `livescores`, `standings`, `matches` (public, under
+  `/{lang}/`). The owner renamed them on 2026-12-01 from `live`,
+  `live-standings`, `live-matches`, which redirect there permanently
+  (`RENAMED_ROUTES` in appRoutes.js, `_worker.js`). Do not rename them
+  again; Google and users have these addresses now.
 - **Order of leagues stays:** Champions League first and selected by default,
   World Cup right before EURO. The owner asked for this.
 - **Opening Live shows the current day** (owner, 2026-11-25): the viewer's own

@@ -28,14 +28,16 @@ uefaresults.com.
 ## From 2026-12-04: indexing
 
 - [ ] Pages report: the 9 Live screens (/en, /fr, /am + live,
-      live-standings, live-matches) move from "unknown" to indexed.
-      Indexing was requested for /en/live, /en/live-standings,
-      /en/live-matches and /fr/live.
-- [ ] URL inspection of /en/live: "URL is on Google", and Google's chosen
-      canonical is /en/live itself (not the home page).
+      standings, matches) move from "unknown" to indexed. Indexing was
+      requested for the first addresses (/en/live, /en/live-standings,
+      /en/live-matches, /fr/live), renamed the same day to /en/livescores,
+      /en/standings, /en/matches, /fr/livescores (301 redirects); request it
+      for the new ones if Google has not picked them up.
+- [ ] URL inspection of /en/livescores: "URL is on Google", and Google's
+      chosen canonical is /en/livescores itself (not the home page).
 - [ ] Competition pages (released 2026-12-01, 102 of them, e.g.
-      /en/live-standings?league=premier-league,
-      /fr/live-matches?league=copa-del-rey): Pages report counts them as
+      /en/standings?league=premier-league,
+      /fr/matches?league=copa-del-rey): Pages report counts them as
       indexed; spot-check two with URL inspection (Google keeps the
       ?league= address as canonical).
 - [ ] Not-indexed reasons: still only redirects and the one old 404; no
@@ -49,8 +51,7 @@ uefaresults.com.
       into that next.
 - [ ] Cloudflare: visitors from the EU (France first) now appear.
 - [ ] Search Console Performance: clicks and impressions from 2 Dec on;
-      any searches leading to /en/live, /en/live-standings,
-      /en/live-matches.
+      any searches leading to /en/livescores, /en/standings, /en/matches.
 - [ ] Search Console messages: read any new ones.
 
 ## From 2026-12-15 to 2026-12-22: positions
@@ -59,7 +60,7 @@ uefaresults.com.
       create your own champions league", "custom champions league", "build
       a champions league team". It should take over from /custom-leagues/
       (which may dip meanwhile).
-- [ ] /fr/live-scores/ and /fr/live: position for "résultats foot",
+- [ ] /fr/live-scores/ and /fr/livescores: position for "résultats foot",
       "résultats football européen" and similar (was about 52).
 - [ ] The Live screens: first searches, impressions and positions.
 - [ ] Competition pages: first searches such as "premier league table",

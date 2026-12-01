@@ -190,7 +190,7 @@ number included, with its longer form.
   for Standings and the same selectable and sorting functionality"): `MODES`
   in standingsView.js. Standings lists the competitions with a table and
   opens on Table; Matches lists all of them (cups too) and opens on Matches
-  (`live-matches?league=<key>`). Each tab keeps its own order
+  (`matches?league=<key>`). Each tab keeps its own order
   (`lv-standings-order`, `lv-matches-order`). The tab a sheet opens on has
   no `tab=` in the address; the others do. A competition without a table
   has no Table tab (nor Team stats). liveData.js: `COMPETITION_TABS`,
@@ -209,13 +209,13 @@ number included, with its longer form.
   yet).
 - **A tap opens the table in the same sheet as a match** (`lvs-sheet`, round
   chevron, logo, name and season: "2026/27", or the year for World Cup /
-  EURO / Nations League). The address is `live-standings?league=<key>`;
+  EURO / Nations League). The address is `standings?league=<key>`;
   opening from the list pushes history, so Back closes it and the list keeps
   its scroll place (`leagueListY`).
 - **From the Live list too** (owner, 2026-11-30): in the day's matches, a
   competition that has a table (`hasStandings`) shows its logo and name as a
   link (`.lv-group-open`) that opens the same sheet over the list
-  (`showLeagueSheet` in standingsView.js, address `live?league=<key>`, with
+  (`showLeagueSheet` in standingsView.js, address `livescores?league=<key>`, with
   `date=` for another day). The right part of that heading (count and
   chevron) still opens and closes the group. Back, Escape and the chevron
   return to the list where it was left (`dayLeague`, `closeDayLeague` in
