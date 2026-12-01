@@ -9,7 +9,7 @@ or approve it. Every step is first done on dev
 (https://dev.uefatable.pages.dev); production steps are listed separately and
 each needs your yes.
 
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-01
 
 ## Where we are
 
@@ -25,8 +25,9 @@ each needs your yes.
 | 7 | Phone and browser push | Not started, optional |
 | 8 | Mobile app | Later |
 
-The website keeps the widget for each tab until that tab's replacement is
-live, so nothing is missing for visitors in between.
+Stages 1-5 went live together on 2026-12-01; the API-Sports widgets are gone
+from the site. The same day the Live pages were opened to Google and their
+addresses settled (see "Live in Google" below).
 
 ## Stage 0: preparation (done)
 
@@ -160,7 +161,7 @@ live, so nothing is missing for visitors in between.
 - [x] How "today" is chosen for a visitor's time zone: on the server, from
       the viewer's date and time zone (see "Decisions").
 
-## Stage 1: day view, the opening screen (on dev, waiting for you)
+## Stage 1: day view, the opening screen (released 2026-12-01)
 
 Opening Live shows the current day; the visitor can move to the days before
 and after. This stage also laid the groundwork every later stage reuses.
@@ -230,20 +231,17 @@ and after. This stage also laid the groundwork every later stage reuses.
       touched, so no change is expected)
 
 **Known gaps in this stage**
-- The Standings and Matches tabs (still the API-Sports widget) sometimes
-  show an empty table when opened several times within a minute. Seen on
-  production and on the unchanged `main` code as well, so it is not caused
-  by this stage: the provider refuses the widget's calls for a while. Stage 2
-  replaces the widget with our cached API, which avoids this.
-- Tapping a match does nothing yet. The widget opened a match pop-up from
-  this tab; that returns with stage 4. The Matches tab still has it.
+- ~~The Standings and Matches tabs (the API-Sports widget) sometimes showed
+  an empty table.~~ Gone with the widgets: both tabs use our cached API
+  (stages 2 and 3).
+- ~~Tapping a match does nothing yet.~~ Match details are stage 4, released.
 - The Armenian texts need your eye.
 - Processing time on the API for a full day is 9-16 ms; fine on a paid
   Workers plan, tight on the free one. To be watched.
 
 **Release**
-- [ ] **Owner:** try the day view on the dev site, on a real iPhone and a real
-      Android phone
+- [ ] **Owner:** try the day view on the live site, on a real iPhone and a
+      real Android phone
 - [x] **Owner says yes:** create the `live_cache` table on production (owner ran it, 2026-12-01)
       (`db/migrations/002_live_cache.sql`)
 - [x] **Owner says yes:** provider key as a secret on the production API (owner, 2026-12-01)
@@ -272,8 +270,10 @@ and after. This stage also laid the groundwork every later stage reuses.
 - [x] Checked in the browser and on the iPhone simulator (2026-11-30)
 - [ ] Confederations Cup: the provider has no table for it, the sheet says so
 - [x] Widget code for this tab deleted (2026-12-01, with stage 5)
-- [ ] Checks and release as in stage 1, plus the custom-league tables, which
-      share table styles
+- [x] Checks and release as in stage 1 (released 2026-12-01). The
+      custom-league tables keep their padding (the one widget-era rule moved to
+      standings.css, measured unchanged); looking at them while signed in is
+      still open above
 
 ## Stage 3: Matches tab
 
@@ -290,7 +290,7 @@ and after. This stage also laid the groundwork every later stage reuses.
 - [x] Opened from Matches, a competition shows only its Matches and Player
       stats tabs (owner, 2026-12-01; `MODES.matches.tabs`)
 - [x] Widget code for this tab deleted (2026-12-01, with stage 5)
-- [ ] Checks and release as in stage 1
+- [x] Checks and release as in stage 1 (released 2026-12-01)
 
 ## Stage 4: Match details
 
@@ -324,6 +324,24 @@ and after. This stage also laid the groundwork every later stage reuses.
       had been public in the site's code) - done 2026-12-01
 - [x] New key stored only as a secret (`LIVE_PROVIDER_KEY`) on the APIs
       (production 2026-12-01; the old key goes off once dev has the new one)
+
+## Live in Google (2026-12-01)
+
+- [x] The Live screens are pages of their own for Google (own title,
+      description, heading, canonical, language links), in en, fr, am
+- [x] Each competition has its own table page (11) and fixtures and results
+      page (23), in three languages: `standings?league=<key>`,
+      `matches?league=<key>` (`shared/liveSeo.js`, `shared/competitions.js`)
+- [x] Addresses settled: `/<lang>/livescores`, `/<lang>/standings`,
+      `/<lang>/matches`; the first ones (`live`, `live-standings`,
+      `live-matches`) redirect there permanently. Keep them as they are.
+- [x] Sitemap: 138 addresses, read by Google on 2026-12-01
+- [x] The day list no longer waits for the live list: about 0.4 s instead of
+      up to 1.9 s for a first open
+- [ ] Indexing requests for the new addresses (quota ran out on 1 Dec) and
+      the follow-up checks: `docs/search-checks.md`
+- [ ] **Owner:** links from other sites; before ads, a consent banner and an
+      advertising section in the privacy policy, and API-Sports' terms (above)
 
 ## Match details speed (noted for later, 2026-11-29)
 
@@ -444,3 +462,6 @@ can take about a second for a match nobody has opened yet.
   opened from Matches shows Matches and Player stats only.
 - 2026-12-01: Live released to production (all tabs, our own API); the
   widgets are gone. The owner set the table and the key on production.
+- 2026-12-01: Live pages opened to Google (screens and competition pages,
+  three languages), addresses renamed to livescores / standings / matches
+  with permanent redirects, the day list made faster; plan tidied.
