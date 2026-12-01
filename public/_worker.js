@@ -70,6 +70,7 @@ const SHELL_TEXT = {
   footerAbout: "footerAbout",
   footerContact: "footerContact",
   footerPrivacy: "footerPrivacy",
+  footerNotice: "footerNotice",
 };
 
 // Links of the shell that point at a landing page: element id -> path. On a

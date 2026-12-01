@@ -580,6 +580,7 @@ function seoContentTranslations() {
   setText("footerAbout", t.footerAbout);
   setText("footerContact", t.footerContact);
   setText("footerPrivacy", t.footerPrivacy);
+  setText("footerNotice", t.footerNotice);
 
   const footerAboutEl = document.getElementById("footerAbout");
   if (footerAboutEl) footerAboutEl.setAttribute("href", `${prefix}/about/`);

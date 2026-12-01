@@ -440,6 +440,7 @@ export const langMap = {
     footerAbout: "About",
     footerContact: "Contact",
     footerPrivacy: "Privacy Policy",
+    footerNotice: "UEFA Results is not affiliated with UEFA, FIFA or any club, league or federation. Team and competition names, logos and images belong to their owners and are shown only to identify them.",
   },
 
   am: {
@@ -875,6 +876,7 @@ export const langMap = {
     footerAbout: "Մեր մասին",
     footerContact: "Կապ",
     footerPrivacy: "Գաղտնիություն",
+    footerNotice: "UEFA Results-ը կապված չէ UEFA-ի, FIFA-ի կամ որևէ ակումբի, լիգայի կամ ֆեդերացիայի հետ։ Թիմերի և մրցաշարերի անվանումները, լոգոներն ու պատկերները պատկանում են իրենց սեփականատերերին և ցուցադրվում են միայն դրանք նույնականացնելու համար։",
   },
 
   fr: {
@@ -1311,5 +1313,6 @@ export const langMap = {
     footerAbout: "À propos",
     footerContact: "Contact",
     footerPrivacy: "Confidentialité",
+    footerNotice: "UEFA Results n'est affilié ni à l'UEFA, ni à la FIFA, ni à aucun club, championnat ou fédération. Les noms, logos et images des équipes et des compétitions appartiennent à leurs propriétaires et ne servent qu'à les identifier.",
   }
 };

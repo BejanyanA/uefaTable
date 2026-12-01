@@ -92,6 +92,16 @@ footer.page-footer {
   color: rgba(255, 255, 255, 0.85);
 }
 
+/* "Not affiliated with UEFA, FIFA, clubs or leagues; logos belong to their
+   owners" (owner, 2026-12-01). Quiet, under the links, every page. */
+.footer-notice {
+  max-width: 620px;
+  margin: 0 auto 8px;
+  padding: 0 16px;
+  color: rgba(255, 255, 255, 0.45);
+  line-height: 1.5;
+}
+
 @media (max-width: 480px) {
 
   .seo-content {
