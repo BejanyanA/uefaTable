@@ -1,0 +1,72 @@
+# Search and analytics checks
+
+What to look at after the changes of 2026-12-01, and when. Ask Claude
+"do the search checks" (or name one) and it goes through the ones that are
+due. Search Console: the uefaresults.com domain property, under the second
+Google account in Chrome (`/u/1/`). Cloudflare: Web Analytics, site
+uefaresults.com.
+
+## Baseline (2026-12-01)
+
+- Search Console, last 3 months (data to 28 Nov): 116 clicks, 1,710
+  impressions, 6.8% click rate, average position 27.9. Average position
+  went from about 45 (19-23 Nov) to about 18 (24-28 Nov).
+- Pages: 27 indexed (all sitemap pages), 16 not indexed (14 redirects,
+  1 404 for /cdn-cgi/l/email-protection, 1 "crawled, not indexed" for
+  /fr/about without the slash). All expected.
+- /custom-leagues/: 673 impressions, 79 clicks, position 8.5.
+  /champions-league-tournament/: 24 impressions. /fr/live-scores/: 666
+  impressions, position 52.5.
+- Searches on page one: "custom champions league" 4.0, "make your own
+  champions league" 7.1, "create your own champions league" 7.7.
+- Cloudflare, last 30 days: 170 visits, 930 page views (mostly the owner
+  and testing, from Armenia). Layout shift (CLS): 96% good; the shifts were
+  the home SEO text (fixed 2026-12-01). EU visitors counted only from
+  2026-12-01.
+- External links to the site: 0.
+
+## From 2026-12-04: indexing
+
+- [ ] Pages report: the 9 Live screens (/en, /fr, /am + live,
+      live-standings, live-matches) move from "unknown" to indexed.
+      Indexing was requested for /en/live, /en/live-standings,
+      /en/live-matches and /fr/live.
+- [ ] URL inspection of /en/live: "URL is on Google", and Google's chosen
+      canonical is /en/live itself (not the home page).
+- [ ] Not-indexed reasons: still only redirects and the one old 404; no
+      new reason (Search Console sends a message when one appears).
+- [ ] Sitemaps: read again after 1 Dec, status Success, 36 pages found.
+
+## From 2026-12-08: first data after the changes
+
+- [ ] Cloudflare, last 7 days: no more layout shifts from
+      `section.seo-content`. If `#btnCustomData` still shows shifts, look
+      into that next.
+- [ ] Cloudflare: visitors from the EU (France first) now appear.
+- [ ] Search Console Performance: clicks and impressions from 2 Dec on;
+      any searches leading to /en/live, /en/live-standings,
+      /en/live-matches.
+- [ ] Search Console messages: read any new ones.
+
+## From 2026-12-15 to 2026-12-22: positions
+
+- [ ] /champions-league-tournament/: impressions and position for "make /
+      create your own champions league", "custom champions league", "build
+      a champions league team". It should take over from /custom-leagues/
+      (which may dip meanwhile).
+- [ ] /fr/live-scores/ and /fr/live: position for "résultats foot",
+      "résultats football européen" and similar (was about 52).
+- [ ] The Live screens: first searches, impressions and positions.
+- [ ] Core Web Vitals in Search Console: still "not enough data", or the
+      first real numbers.
+- [ ] Links report: any external links yet.
+
+## Owner (not checks for Claude)
+
+- [ ] Links from other sites: forums, Reddit, directories of free tools,
+      the listings in docs/live-plan.md.
+- [ ] Read the Armenian and French texts written on 2026-12-01: the Live
+      Scores pages, the privacy policy's "Visit statistics", the Live
+      screens' titles and descriptions (langMap.js, live_seo_*).
+- [ ] Before ads: a consent banner from a Google-certified provider and a
+      privacy policy section on advertising and cookies.
