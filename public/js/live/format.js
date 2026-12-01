@@ -33,6 +33,8 @@ const FALLBACK_NAMES = {
   am: {
     weekdays: ["Կիր", "Երկ", "Երք", "Չրք", "Հնգ", "Ուրբ", "Շբթ"],
     months: ["հնվ", "փտվ", "մրտ", "ապր", "մյս", "հնս", "հլս", "օգս", "սեպ", "հոկ", "նոյ", "դեկ"],
+    // Whole names, as a date says them ("2 դեկտեմբերի"): the match header.
+    monthsLong: ["հունվարի", "փետրվարի", "մարտի", "ապրիլի", "մայիսի", "հունիսի", "հուլիսի", "օգոստոսի", "սեպտեմբերի", "հոկտեմբերի", "նոյեմբերի", "դեկտեմբերի"],
   },
 };
 
@@ -59,7 +61,8 @@ export function dateParts(date, lang) {
   if (names && !hasLocale(locale)) {
     const weekday = names.weekdays[at.getUTCDay()];
     const dayMonth = `${at.getUTCDate()} ${names.months[at.getUTCMonth()]}`;
-    return { weekday, dayMonth, dayMonthLong: dayMonth, full: `${weekday}, ${dayMonth}` };
+    const dayMonthLong = `${at.getUTCDate()} ${names.monthsLong[at.getUTCMonth()]}`;
+    return { weekday, dayMonth, dayMonthLong, full: `${weekday}, ${dayMonth}` };
   }
   return {
     weekday: new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(at),
