@@ -61,6 +61,8 @@ identical.
 | A sheet that rises, closes with the chevron or a pull down, swipes between tabs | `enterSheet`, `leaveSheet`, `removeSheet`, `watchPullDown`, `watchSwipes` | `views/sheet.js` |
 | A competition's tabs content (overview, rounds, players, team stats) | `drawOverviewTab`, `drawMatchesTab`, `drawPlayersTab`, `drawTeamsTab` | `views/competitionTabs.js` |
 | Calls to our Live API | `fetch...` functions | `api.js` |
+| The competitions we feature (keys, names, order, which have a table, French and Armenian search names) - used by the Live API and the site's server worker | `COMPETITIONS` | `public/js/shared/competitions.js` |
+| A Live page's head for search engines (title, description, heading, canonical, language links, structured data) for the Live screens and each competition's table and fixtures page | `livePageHead`, `liveScreenHead`, `liveCompetitionHead`, `liveScreenJsonLd`, `allLivePages` | `public/js/shared/liveSeo.js` |
 
 Shared CSS classes (style them once, there): `.lv-match` and its parts
 (live-day.css), `.lvd-seg-track` / `.lvd-seg` / `.lvd-seg-button`,

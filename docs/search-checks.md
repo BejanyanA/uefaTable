@@ -33,9 +33,14 @@ uefaresults.com.
       /en/live-matches and /fr/live.
 - [ ] URL inspection of /en/live: "URL is on Google", and Google's chosen
       canonical is /en/live itself (not the home page).
+- [ ] Competition pages (released 2026-12-01, 102 of them, e.g.
+      /en/live-standings?league=premier-league,
+      /fr/live-matches?league=copa-del-rey): Pages report counts them as
+      indexed; spot-check two with URL inspection (Google keeps the
+      ?league= address as canonical).
 - [ ] Not-indexed reasons: still only redirects and the one old 404; no
       new reason (Search Console sends a message when one appears).
-- [ ] Sitemaps: read again after 1 Dec, status Success, 36 pages found.
+- [ ] Sitemaps: read again after 1 Dec, status Success, 138 pages found.
 
 ## From 2026-12-08: first data after the changes
 
@@ -57,6 +62,9 @@ uefaresults.com.
 - [ ] /fr/live-scores/ and /fr/live: position for "résultats foot",
       "résultats football européen" and similar (was about 52).
 - [ ] The Live screens: first searches, impressions and positions.
+- [ ] Competition pages: first searches such as "premier league table",
+      "classement ligue 1", "la liga fixtures"; which competitions get
+      impressions first.
 - [ ] Core Web Vitals in Search Console: still "not enough data", or the
       first real numbers.
 - [ ] Links report: any external links yet.
