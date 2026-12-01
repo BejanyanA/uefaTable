@@ -13,7 +13,7 @@ import { renderNationalGroupStandingsPage } from './components/renderNationalSta
 import { openMessagesPage } from './Messages.js';
 import { apiGet, apiPost } from '../services/api.js';
 import { API_BASE } from '../services/config.js';
-import { langMap, currentLang, changeLang } from './LanguageManager.js';
+import { langMap, currentLang } from './LanguageManager.js';
 import {
     LEAGUE, ALL_ROUTE_KEYS, classifyRouteKey,
     leagueInstanceKey, leagueGroupDetailKey, isValidInstance,
@@ -876,9 +876,16 @@ let prevPath = null;
 
 function render() {
     const { lang, routeSlug } = splitLangAndRoute(location.pathname);
-    // Keep LanguageManager in sync when the URL's language segment changed
-    // out from under us (e.g. browser back/forward across a language switch).
-    if (lang && lang !== currentLang) changeLang(lang);
+    // Back and Forward keep the language the visitor chose; the address
+    // follows it. Only they can land on another language's address
+    // (navigateTo always uses the current one): pages visited before a
+    // language switch keep the old prefix in the history. Taking the language
+    // from there undid the switch, for example when a match opened from the
+    // list was closed after the language was changed on it (owner,
+    // 2026-12-01).
+    if (lang && lang !== currentLang) {
+        history.replaceState(history.state, "", `/${currentLang}${routeSlug ? "/" + routeSlug : ""}${location.search}${location.hash}`);
+    }
 
     const raw = (routeSlug + location.search) || "home";  // "friends?tab=pending"
     const [keyOnly, qs = ""] = raw.split("?");

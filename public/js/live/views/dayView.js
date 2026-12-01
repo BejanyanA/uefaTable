@@ -358,8 +358,21 @@ function drawDayBar(self, state, bar, viewParts) {
   // Bring the selected day to the middle of the strip (the strip only, never
   // the page). Done after layout, when the sizes are known.
   if (current) {
+    const center = () => { strip.scrollLeft = current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2; };
     requestAnimationFrame(() => {
-      strip.scrollLeft = current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2;
+      // Drawn while the list is hidden (the language changed on an open
+      // match): no sizes yet, so once it shows again, or the strip stays at
+      // its first day (owner, 2026-12-01).
+      if (strip.clientWidth) center();
+      else {
+        const shown = new ResizeObserver(() => {
+          if (!strip.isConnected) { shown.disconnect(); return; }
+          if (!strip.clientWidth) return;
+          shown.disconnect();
+          center();
+        });
+        shown.observe(strip);
+      }
       // A day chosen with the arrow keys keeps the keyboard focus.
       if (self.refocusDay && self.refocusDay === data.date) {
         self.refocusDay = null;
