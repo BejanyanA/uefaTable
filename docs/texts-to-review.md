@@ -1,0 +1,213 @@
+# Texts to review (written on 2026-12-01)
+
+French and Armenian texts I wrote on 1 December, with the English next to
+them. If a word or a sentence is wrong, tell me which one and how it should
+read, and I will fix it on dev.
+
+## 1. The "not affiliated" notice (footer of every page)
+
+- **English:** UEFA Results is not affiliated with UEFA, FIFA or any club, league or federation. Team and competition names, logos and images belong to their owners and are shown only to identify them.
+- **French:** UEFA Results n'est affilié ni à l'UEFA, ni à la FIFA, ni à aucun club, championnat ou fédération. Les noms, logos et images des équipes et des compétitions appartiennent à leurs propriétaires et ne servent qu'à les identifier.
+- **Armenian:** UEFA Results-ը կապված չէ UEFA-ի, FIFA-ի կամ որևէ ակումբի, լիգայի կամ ֆեդերացիայի հետ։ Թիմերի և մրցաշարերի անվանումները, լոգոներն ու պատկերները պատկանում են իրենց սեփականատերերին և ցուցադրվում են միայն դրանք նույնականացնելու համար։
+
+## 2. The About pages: "Independent" section
+
+- **English:** **Independent** - UEFA Results is an independent site. It is not affiliated with, sponsored or endorsed by UEFA, FIFA or any club, league or federation. Team and competition names, logos and images belong to their owners and are shown only to identify them.
+- **French:** **Un site indépendant** - UEFA Results est un site indépendant. Il n'est ni affilié à l'UEFA, à la FIFA ou à un club, un championnat ou une fédération, ni parrainé ou approuvé par eux. Les noms, logos et images des équipes et des compétitions appartiennent à leurs propriétaires et ne servent qu'à les identifier.
+- **Armenian:** **Անկախ կայք** - UEFA Results-ը անկախ կայք է։ Այն կապված չէ UEFA-ի, FIFA-ի կամ որևէ ակումբի, լիգայի կամ ֆեդերացիայի հետ և չի հովանավորվում կամ հաստատվում նրանց կողմից։ Թիմերի և մրցաշարերի անվանումները, լոգոներն ու պատկերները պատկանում են իրենց սեփականատերերին և ցուցադրվում են միայն դրանք նույնականացնելու համար։
+
+## 3. Search titles of the Live screens (shown in Google results)
+
+**live - title**
+
+- **English:** Live Football Scores Today - Results & Fixtures | UEFA Results
+- **French:** Résultats foot en direct aujourd'hui | UEFA Results
+- **Armenian:** Ֆուտբոլի ուղիղ հաշիվներ այսօր՝ արդյունքներ և խաղեր | UEFA Results
+
+**live - description**
+
+- **English:** Live football scores today from leagues around the world: goals, line-ups and statistics, plus results and fixtures for the week. Free, no account needed.
+- **French:** Les résultats de foot en direct du jour dans le monde entier : buts, compositions et statistiques, plus les résultats et le programme de la semaine. Gratuit.
+- **Armenian:** Այսօրվա ֆուտբոլի ուղիղ հաշիվներն ամբողջ աշխարհի լիգաներից՝ գոլեր, կազմեր և վիճակագրություն, ինչպես նաև շաբաթվա արդյունքներն ու խաղացանկը։ Անվճար։
+
+**live - heading**
+
+- **English:** Live football scores today
+- **French:** Résultats foot en direct aujourd'hui
+- **Armenian:** Ֆուտբոլի ուղիղ հաշիվներ այսօր
+
+**standings - title**
+
+- **English:** Football League Tables and Standings | UEFA Results
+- **French:** Classements des championnats de football | UEFA Results
+- **Armenian:** Ֆուտբոլային լիգաների աղյուսակներ | UEFA Results
+
+**standings - description**
+
+- **English:** League tables for the Premier League, La Liga, Serie A, Bundesliga, Ligue 1, Eredivisie and the Champions League, with home, away and form views. Free.
+- **French:** Classements de la Ligue 1, Premier League, Liga, Serie A, Bundesliga, Eredivisie et Ligue des champions, avec domicile, extérieur et forme. Gratuit.
+- **Armenian:** Պրեմիեր լիգայի, Լա Լիգայի, Սերիա Ա-ի, Բունդեսլիգայի, Լիգա 1-ի, Էրեդիվիզիեի և Չեմպիոնների լիգայի աղյուսակները՝ տնային, արտագնա խաղերով և ձևով։ Անվճար։
+
+**standings - heading**
+
+- **English:** Football league tables and standings
+- **French:** Classements des championnats de football
+- **Armenian:** Ֆուտբոլային լիգաների աղյուսակներ
+
+**matches - title**
+
+- **English:** Football Fixtures and Results by Round | UEFA Results
+- **French:** Calendrier et résultats de football par journée | UEFA Results
+- **Armenian:** Ֆուտբոլի խաղացանկ և արդյունքներ ըստ տուրերի | UEFA Results
+
+**matches - description**
+
+- **English:** Fixtures and results by round for the Premier League, La Liga, Serie A, Champions League, FA Cup, Copa del Rey and more, with top scorers and team stats.
+- **French:** Calendrier et résultats par journée de la Ligue 1, Premier League, Liga, Serie A, Ligue des champions, Coupe de France et plus, avec meilleurs buteurs.
+- **Armenian:** Պրեմիեր լիգայի, Լա Լիգայի, Սերիա Ա-ի, Չեմպիոնների լիգայի, FA Cup-ի և այլ մրցաշարերի խաղացանկն ու արդյունքները ըստ տուրերի՝ ռմբարկուներով։
+
+**matches - heading**
+
+- **English:** Football fixtures and results
+- **French:** Calendrier et résultats de football
+- **Armenian:** Ֆուտբոլի խաղացանկ և արդյունքներ
+
+## 4. Search titles of competition pages (templates; {name} is the competition)
+
+**Table page - title**
+
+- **English:** {name} Table and Standings | UEFA Results
+- **French:** Classement {name} | UEFA Results
+- **Armenian:** {name}՝ աղյուսակ | UEFA Results
+
+**Table page - description**
+
+- **English:** The {name} table: points, goal difference, home and away tables and recent form, plus fixtures, results and top scorers. Updated live, free.
+- **French:** Classement {name} : points, différence de buts, domicile, extérieur et forme, plus calendrier, résultats et buteurs. En direct, gratuit.
+- **Armenian:** {name}՝ աղյուսակ. միավորներ, գոլերի տարբերություն, տնային և արտագնա խաղեր, ձև, ինչպես նաև խաղացանկ, արդյունքներ և ռմբարկուներ։ Անվճար։
+
+**Table page - heading**
+
+- **English:** {name} table and standings
+- **French:** Classement {name}
+- **Armenian:** {name}՝ աղյուսակ
+
+**Fixtures page - title**
+
+- **English:** {name} Fixtures and Results | UEFA Results
+- **French:** {name} : calendrier et résultats | UEFA Results
+- **Armenian:** {name}՝ խաղացանկ և արդյունքներ | UEFA Results
+
+**Fixtures page - description**
+
+- **English:** {name} fixtures and results by round, with live scores, line-ups and top scorers. Updated live, free, no account needed.
+- **French:** {name} : calendrier et résultats par journée, scores en direct, compositions et meilleurs buteurs. Gratuit et sans compte.
+- **Armenian:** {name}՝ խաղացանկ և արդյունքներ ըստ տուրերի, ուղիղ հաշիվներ, կազմեր և ռմբարկուներ։ Անվճար, առանց հաշվի։
+
+**Fixtures page - heading**
+
+- **English:** {name} fixtures and results
+- **French:** {name} : calendrier et résultats
+- **Armenian:** {name}՝ խաղացանկ և արդյունքներ
+
+## 5. Competition names used in those titles
+
+| English | French | Armenian |
+| --- | --- | --- |
+| Champions League | Ligue des champions | Չեմպիոնների լիգա |
+| La Liga | Liga | Լա Լիգա |
+| Spanish Super Cup | Supercoupe d'Espagne | Իսպանիայի սուպերգավաթ |
+| Copa del Rey | Coupe du Roi | Իսպանիայի գավաթ |
+| Premier League | Premier League | Պրեմիեր լիգա |
+| Community Shield | Community Shield | Անգլիայի սուպերգավաթ |
+| FA Cup | FA Cup | Անգլիայի գավաթ |
+| Ligue 1 | Ligue 1 | Լիգա 1 |
+| Trophée des Champions | Trophée des champions | Ֆրանսիայի սուպերգավաթ |
+| Coupe de France | Coupe de France | Ֆրանսիայի գավաթ |
+| Serie A | Serie A | Սերիա Ա |
+| Italian Super Cup | Supercoupe d'Italie | Իտալիայի սուպերգավաթ |
+| Coppa Italia | Coupe d'Italie | Իտալիայի գավաթ |
+| Bundesliga | Bundesliga | Բունդեսլիգա |
+| German Super Cup | Supercoupe d'Allemagne | Գերմանիայի սուպերգավաթ |
+| DFB Pokal | Coupe d'Allemagne | Գերմանիայի գավաթ |
+| Eredivisie | Eredivisie | Էրեդիվիզիե |
+| Dutch Super Cup | Supercoupe des Pays-Bas | Նիդեռլանդների սուպերգավաթ |
+| KNVB Beker | Coupe des Pays-Bas | Նիդեռլանդների գավաթ |
+| Europa League | Ligue Europa | Եվրոպայի լիգա |
+| World Cup | Coupe du monde | Աշխարհի առաջնություն |
+| EURO | EURO | ԵՎՐՈ |
+| Nations League | Ligue des nations | Ազգերի լիգա |
+
+## 6. Privacy policy: "Visit statistics" and the changed sentences
+
+### English
+
+
+**Visit statistics**
+
+
+To see how many people use UEFA Results and how fast its pages load, we use Cloudflare Web Analytics. On each page, a small script from Cloudflare reports:
+
+- the page you opened and the site you came from, if any
+
+- your country, worked out from your IP address
+
+- the type of browser, operating system and device
+
+- how long the page took to load and show
+
+It uses no cookies and stores nothing on your device. It does not build a profile of you or follow you across other websites. We only see totals, such as page views per day or visits per country; we do not see your IP address or any single visit. Cloudflare processes this data under its own privacy policy. If you block the script, for example with a content blocker, the site works the same.
+
+### French
+
+
+**Statistiques de visite**
+
+
+Pour savoir combien de personnes utilisent UEFA Results et à quelle vitesse ses pages se chargent, nous utilisons Cloudflare Web Analytics. Sur chaque page, un petit script de Cloudflare transmet :
+
+- la page ouverte et, le cas échéant, le site d'où vous venez
+
+- votre pays, déduit de votre adresse IP
+
+- le type de navigateur, de système d'exploitation et d'appareil
+
+- le temps de chargement et d'affichage de la page
+
+Il n'utilise pas de cookies et n'enregistre rien sur votre appareil. Il ne crée pas de profil vous concernant et ne vous suit pas sur d'autres sites. Nous ne voyons que des totaux, comme les pages vues par jour ou les visites par pays ; nous ne voyons ni votre adresse IP ni aucune visite individuelle. Cloudflare traite ces données selon sa propre politique de confidentialité. Si vous bloquez ce script, par exemple avec un bloqueur de contenu, le site fonctionne de la même façon.
+
+### Armenian
+
+
+**Այցելությունների վիճակագրություն**
+
+
+Իմանալու համար, թե քանի մարդ է օգտվում UEFA Results-ից և որքան արագ են բեռնվում նրա էջերը, մենք օգտագործում ենք Cloudflare Web Analytics-ը։ Յուրաքանչյուր էջում Cloudflare-ի փոքր սկրիպտը հաղորդում է՝
+
+- ձեր բացած էջը և, եթե կա, այն կայքը, որտեղից եկել եք
+
+- ձեր երկիրը՝ որոշված ձեր IP հասցեից
+
+- դիտարկիչի, օպերացիոն համակարգի և սարքի տեսակը
+
+- որքան ժամանակում է էջը բեռնվել և ցուցադրվել
+
+Այն չի օգտագործում cookies և ոչինչ չի պահում ձեր սարքում։ Այն ձեր մասին պրոֆիլ չի կազմում և ձեզ չի հետևում այլ կայքերում։ Մենք տեսնում ենք միայն ընդհանուր թվեր, օրինակ՝ էջերի դիտումներն ըստ օրերի կամ այցելություններն ըստ երկրների. մենք չենք տեսնում ձեր IP հասցեն կամ որևէ առանձին այցելություն։ Cloudflare-ը մշակում է այս տվյալները իր սեփական գաղտնիության քաղաքականությանը համապատասխան։ Եթե արգելափակեք այս սկրիպտը, օրինակ՝ բովանդակության արգելափակիչով, կայքը կաշխատի նույն կերպ։
+
+Also changed in each language: the sentence that used to say "no analytics"
+now names Cloudflare Web Analytics and says there are no advertising
+trackers, pixels or session recordings; the localStorage paragraph now says
+the login token is sent only to our own server and lists the competition
+order on the Live screens.
+
+## 7. The Live Scores pages (fully rewritten)
+
+Too long to copy here; read them on the site:
+- French: https://uefaresults.com/fr/live-scores/
+- Armenian: https://uefaresults.com/am/live-scores/
+- English, for comparison: https://uefaresults.com/live-scores/
+
+## 8. One added sentence on the Custom Leagues pages
+
+- **French:** La version complète à 32 clubs, étape par étape : créer votre propre Ligue des champions.
+- **Armenian:** Ամբողջական տարբերակը՝ 32 ակումբով, քայլ առ քայլ՝ ստեղծեք ձեր սեփական Չեմպիոնների լիգան։
