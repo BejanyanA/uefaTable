@@ -362,9 +362,15 @@ function hideDayView() {
 // come back where Live was. Live starts at its own top, and leaving it puts
 // the page you came from back where it was.
 const currentScrollY = () => document.body.scrollTop || document.documentElement.scrollTop || window.scrollY || 0;
+// Only the body is moved, and the window is kept at its top. iPhone Safari
+// also carried out a window.scrollTo(y) given here while a match or a table
+// went down over the list, and kept the window there: every tap then landed
+// that far from the finger, so Live, the days, the tabs and the matches
+// stopped answering (owner, 2026-12-01: open a match, close it, scroll
+// down, open another, close it, tap Live).
 function scrollToY(y) {
    document.body.scrollTo({ top: y, behavior: "instant" });
-   window.scrollTo({ top: y, behavior: "instant" });
+   if (window.scrollY || document.documentElement.scrollTop) window.scrollTo({ top: 0, behavior: "instant" });
 }
 // Where the last page outside Live was scrolled to. Kept up to date while
 // that page is on screen, because by the time Live opens the page has
