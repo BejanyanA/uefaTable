@@ -10,10 +10,11 @@
 //     page arrives in the right language instead of switching after load,
 //   - gives the translated homepages (/fr/, /am/) their own title,
 //     description, canonical and structured data,
-//   - gives the Live screens (live, live-standings, live-matches) in every
-//     language their own title, description, canonical, language links,
-//     heading and structured data (shared/liveSeo.js), so Google can show
-//     them instead of treating them as copies of the home page,
+//   - gives the Live screens (live, live-standings, live-matches) and each
+//     competition's table and fixtures page (?league=) in every language
+//     their own title, description, canonical, language links, heading and
+//     structured data (shared/liveSeo.js), so Google can show them instead
+//     of treating them as copies of the home page,
 //   - lets Pages serve everything else (static pages, files), which ends in
 //     404.html with a real 404 status when nothing matches.
 //
@@ -25,7 +26,7 @@
 
 import { LANGS, STATIC_SLUGS, classifyRouteKey } from "./js/shared/appRoutes.js";
 import { langMap } from "./js/shared/langMap.js";
-import { liveScreenHead, liveScreenJsonLd } from "./js/shared/liveSeo.js";
+import { livePageHead, liveScreenJsonLd } from "./js/shared/liveSeo.js";
 
 const SITE = "https://uefaresults.com";
 const LANG_SET = new Set(LANGS);
@@ -230,9 +231,9 @@ function localizeHomeHead(rewriter, lang) {
 }
 
 // Own title, description, canonical, language links, heading and structured
-// data for a Live screen (any language, English included).
-function localizeLiveHead(rewriter, head, slug) {
-  const json = JSON.stringify(liveScreenJsonLd(head, slug), null, 2).replace(/</g, "\\u003c");
+// data for a Live screen or competition page (any language, English included).
+function localizeLiveHead(rewriter, head) {
+  const json = JSON.stringify(liveScreenJsonLd(head), null, 2).replace(/</g, "\\u003c");
   rewriter
     .on("title", {
       element(el) {
@@ -283,7 +284,7 @@ export default {
     if (!kind) return env.ASSETS.fetch(request);
 
     const translated = Boolean(TRANSLATED[lang]);
-    const live = liveScreenHead(slug, lang);
+    const live = livePageHead(slug, lang, url.searchParams.get("league"));
 
     // One address per translated homepage: "/fr" -> "/fr/".
     if (translated && url.pathname === `/${lang}`) {
@@ -303,7 +304,7 @@ export default {
     const rewriter = new HTMLRewriter();
     if (translated) translateShell(rewriter, lang);
     if (isHome && translated) localizeHomeHead(rewriter, lang);
-    if (live) localizeLiveHead(rewriter, live, slug);
+    if (live) localizeLiveHead(rewriter, live);
     return rewriter.transform(response);
   },
 };
