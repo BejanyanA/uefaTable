@@ -45,6 +45,11 @@ const KEY_SETTLE = "settle";
 // A request waits at most this long for a fresh live list before it is
 // answered from the stored one.
 const WAIT_FOR_FRESH_MS = 1200;
+
+// When the day view was answered with a live list older than its refresh
+// time, the client asks for the new one this soon (the refresh started with
+// the day answer is usually done by then).
+const LIVE_CATCH_UP_SECONDS = 2;
 // After a failed refresh, the earliest moment anyone tries again.
 const RETRY_AFTER_FAILURE_MS = 3 * SECOND;
 
@@ -247,7 +252,9 @@ async function settle(env, ids) {
 }
 
 // Every match in play, plus the ones that ended in the last minutes.
-async function loadLive(env, ctx, now, quota) {
+// wait = false answers at once from the stored list (the day view: its
+// first paint must not wait for the provider, owner 2026-12-01).
+async function loadLive(env, ctx, now, quota, { wait = true } = {}) {
   const share = usedShare(quota);
   let freshMs = FRESH.live;
   if (share >= SLOW_AT) freshMs *= 2;
@@ -256,7 +263,7 @@ async function loadLive(env, ctx, now, quota) {
   return stored(env, ctx, {
     key: KEY_LIVE,
     freshFor: () => freshMs,
-    wait: true,
+    wait,
     now,
     fetcher: async (previous) => {
       const { matches, competitions, quota: left } = await getProvider(env).getLiveMatches(env);
@@ -333,7 +340,12 @@ export async function getDay(env, ctx, { date, tz, now }) {
   const earlyToday = isToday && now - window.start < 4 * HOUR;
   if (earlyToday || matches.some((m) => mayBeInPlay(m, now))) {
     try {
-      const fresh = await loadLive(env, ctx, now, quota);
+      // The stored live list, without waiting for the provider: a new one is
+      // fetched in the background, and the client asks for it right away
+      // (refreshAfterSeconds below). Waiting here made the first open of Live
+      // up to 1.2 s slower whenever the list was older than 15 s, which with
+      // few visitors was most of the time (seen 2026-12-01).
+      const fresh = await loadLive(env, ctx, now, quota, { wait: false });
       const fresher = new Map();
       for (const e of fresh.value.ended) fresher.set(e.match.id, e.match);
       for (const m of fresh.value.matches) fresher.set(m.id, m);
@@ -361,9 +373,10 @@ export async function getDay(env, ctx, { date, tz, now }) {
         }
       }
       parts.push(fresh);
+      const liveIsOld = now - fresh.fetchedAt > LIVE_REFRESH_SECONDS * SECOND;
       live = {
         count: matches.filter(isInPlay).length,
-        refreshAfterSeconds: LIVE_REFRESH_SECONDS,
+        refreshAfterSeconds: liveIsOld ? LIVE_CATCH_UP_SECONDS : LIVE_REFRESH_SECONDS,
       };
     } catch {
       // No live list at all: the scores shown are only as new as the day.
