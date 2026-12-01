@@ -472,7 +472,8 @@ function drawHead(self, data) {
 
   const state = el("div", "lvd-state");
   if (status.kickoff) {
-    state.textContent = dateParts(localDate(match.kickoff, self.tz), currentLang).full;
+    // The date without the weekday (owner, 2026-12-01).
+    state.textContent = dateParts(localDate(match.kickoff, self.tz), currentLang).dayMonthLong;
   } else if (status.added) {
     state.append(document.createTextNode(status.minute), el("span", "lvd-added", status.added));
     state.setAttribute("aria-label", status.text);

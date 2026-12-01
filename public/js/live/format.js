@@ -46,6 +46,12 @@ function hasLocale(locale) {
 
 // A calendar date as short text ("Wed 25 Nov"). The date has no time zone of
 // its own, so it is formatted as UTC to stay the day it names.
+function dayThenMonth(at, locale) {
+  const parts = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", timeZone: "UTC" }).formatToParts(at);
+  const part = (type) => parts.find((p) => p.type === type)?.value || "";
+  return `${part("day")} ${part("month")}`;
+}
+
 export function dateParts(date, lang) {
   const at = new Date(`${date}T12:00:00Z`);
   const locale = localeFor(lang);
@@ -53,11 +59,15 @@ export function dateParts(date, lang) {
   if (names && !hasLocale(locale)) {
     const weekday = names.weekdays[at.getUTCDay()];
     const dayMonth = `${at.getUTCDate()} ${names.months[at.getUTCMonth()]}`;
-    return { weekday, dayMonth, full: `${weekday}, ${dayMonth}` };
+    return { weekday, dayMonth, dayMonthLong: dayMonth, full: `${weekday}, ${dayMonth}` };
   }
   return {
     weekday: new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" }).format(at),
     dayMonth: new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" }).format(at),
+    // The day and the whole month, no weekday, the day first in every
+    // language as on the match rows ("2 December", "2 décembre",
+    // "2 դեկտեմբերի"): the match header (owner, 2026-12-01).
+    dayMonthLong: dayThenMonth(at, locale),
     full: new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(at),
   };
 }
