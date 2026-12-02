@@ -43,7 +43,9 @@ uefaresults.com.
 ## From 2026-12-04: indexing
 
 - [ ] Pages report: the 9 Live screens (/en, /fr, /am + live,
-      standings, matches) move from "unknown" to indexed. Indexing was
+      standings, matches) move from "unknown" to indexed. URL inspection
+      on 2026-12-02 already shows all 9 as "URL is on Google"; the Pages
+      report still showed the 1 Dec counts (27 indexed, 16 not). Indexing was
       requested for the first addresses (/en/live, /en/live-standings,
       /en/live-matches, /fr/live), renamed the same day to /en/livescores,
       /en/standings, /en/matches, /fr/livescores (301 redirects); request it
@@ -56,6 +58,10 @@ uefaresults.com.
       /fr/matches?league=copa-del-rey): Pages report counts them as
       indexed; spot-check two with URL inspection (Google keeps the
       ?league= address as canonical).
+      2026-12-02 URL inspection, all "URL is on Google": en/fr standings
+      for premier-league, la-liga, ligue-1, champions-league; en matches
+      champions-league; am matches knvb-beker; fr matches dutch-super-cup.
+      Only the Pages report count is left.
 - [ ] Not-indexed reasons: still only redirects and the one old 404; no
       new reason (Search Console sends a message when one appears).
 - [ ] Sitemaps: read again after 1 Dec, status Success, 138 pages found.
