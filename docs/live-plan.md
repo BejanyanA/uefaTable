@@ -258,7 +258,7 @@ and after. This stage also laid the groundwork every later stage reuses.
 
 **Release**
 - [ ] **Owner:** try the day view on the live site, on a real iPhone and a
-      real Android phone
+      real Android phone (iPhone done by the owner, 2026-12-02; Android left)
 - [x] **Owner says yes:** create the `live_cache` table on production (owner ran it, 2026-12-01)
       (`db/migrations/002_live_cache.sql`)
 - [x] **Owner says yes:** provider key as a secret on the production API (owner, 2026-12-01)
@@ -322,7 +322,8 @@ and after. This stage also laid the groundwork every later stage reuses.
       left
 - [x] Checked at 320, 390, 768, 1024 and 1440 px, in English, French and
       Armenian, for a finished, a live and a not-started match
-- [ ] **Owner:** try it on a real iPhone and Android phone
+- [ ] **Owner:** try it on a real iPhone and Android phone (iPhone done by
+      the owner, 2026-12-02; Android left)
 - [x] Release with the rest of Live (the owner keeps everything on dev until
       all of Live is done)
 

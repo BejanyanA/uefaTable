@@ -97,8 +97,9 @@ uefaresults.com.
 
 - [ ] Links from other sites: forums, Reddit, directories of free tools,
       the listings in docs/live-plan.md.
-- [ ] Read the Armenian and French texts written on 2026-12-01: the Live
+- [x] Read the Armenian and French texts written on 2026-12-01: the Live
       Scores pages, the privacy policy's "Visit statistics", the Live
       screens' titles and descriptions (langMap.js, live_seo_*).
+      Done by the owner, 2026-12-02 (docs/texts-to-review.md).
 - [ ] Before ads: a consent banner from a Google-certified provider and a
       privacy policy section on advertising and cookies.

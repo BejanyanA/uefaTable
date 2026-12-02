@@ -137,6 +137,94 @@ export function leaveSheet(root, back) {
   root.querySelector("#lvd-panel")?.removeAttribute("id");
   root.classList.add("is-leaving");
   back();
+  carrySwipesWhileLeaving();
+}
+
+// While a sheet slides down over the list, iPhone Safari gives a finger
+// that lands on it to the sheet, even though it lets taps through, and
+// then scrolls nothing: the first swipe right after the chevron did not
+// move the list (owner, 2026-12-02). So during that quarter second the page
+// scrolls the list itself, following the finger and gliding on after it
+// lets go, as iOS would. Only the list's own scrolling (document.body), never
+// the window, which must stay at 0 or taps land off target.
+const GLIDE_SLOWING = 0.998; // per ms, iOS's normal deceleration
+const GLIDE_STOP_SPEED = 0.02; // px per ms
+// The listeners are there only while a sheet leaves (and a swipe or glide
+// that began then), not to slow every scroll of the page afterwards.
+let carrying = null;
+
+function carrySwipesWhileLeaving() {
+  if (carrying) return;
+  const page = document.body;
+  const leaving = () => !!document.querySelector(".lvd.is-leaving");
+  let finger = null;
+  let glide = 0;
+  const maxTop = () => Math.max(0, page.scrollHeight - page.clientHeight);
+  // Instant: the page scrolls smoothly otherwise (style.css), and each step
+  // would start a slow glide of its own.
+  const scrollTo = (top) => page.scrollTo({ top: Math.min(maxTop(), Math.max(0, top)), behavior: "instant" });
+  const stopGlide = () => { cancelAnimationFrame(glide); glide = 0; };
+  const onStart = (e) => {
+    stopGlide();
+    finger = null;
+    if (e.touches.length !== 1 || !leaving()) return;
+    const t = e.touches[0];
+    finger = { x: t.clientX, y: t.clientY, top: page.scrollTop, mine: false, lastY: t.clientY, lastAt: performance.now(), speed: 0 };
+  };
+  const onMove = (e) => {
+    if (!finger || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = t.clientX - finger.x;
+    const dy = t.clientY - finger.y;
+    if (!finger.mine) {
+      // A sideways move (the day strip) is not a scroll of the list.
+      if (Math.abs(dx) > Math.abs(dy)) {
+        if (Math.abs(dx) > 10) finger = null;
+        return;
+      }
+      finger.mine = true;
+    }
+    if (e.cancelable) e.preventDefault();
+    const now = performance.now();
+    // Smoothed, so one uneven event does not decide the glide.
+    finger.speed = 0.6 * ((t.clientY - finger.lastY) / Math.max(1, now - finger.lastAt)) + 0.4 * finger.speed;
+    finger.lastY = t.clientY;
+    finger.lastAt = now;
+    scrollTo(finger.top - dy);
+  };
+  const onEnd = () => {
+    const done = finger;
+    finger = null;
+    // A finger that stopped before lifting does not glide.
+    let speed = done && done.mine && performance.now() - done.lastAt < 80 ? -done.speed : 0;
+    if (Math.abs(speed) <= GLIDE_STOP_SPEED) { stopIfIdle(); return; }
+    let last = performance.now();
+    const frame = (now) => {
+      const ms = Math.max(1, now - last);
+      last = now;
+      const before = page.scrollTop;
+      scrollTo(before + speed * ms);
+      speed *= GLIDE_SLOWING ** ms;
+      if (Math.abs(speed) > GLIDE_STOP_SPEED && page.scrollTop !== before) glide = requestAnimationFrame(frame);
+      else { glide = 0; stopIfIdle(); }
+    };
+    glide = requestAnimationFrame(frame);
+  };
+  const capture = { capture: true };
+  const stopIfIdle = () => {
+    if (finger || glide || leaving()) return;
+    clearInterval(carrying.check);
+    document.removeEventListener("touchstart", onStart, capture);
+    document.removeEventListener("touchmove", onMove, capture);
+    document.removeEventListener("touchend", onEnd, capture);
+    document.removeEventListener("touchcancel", onEnd, capture);
+    carrying = null;
+  };
+  document.addEventListener("touchstart", onStart, { capture: true, passive: true });
+  document.addEventListener("touchmove", onMove, { capture: true, passive: false });
+  document.addEventListener("touchend", onEnd, { capture: true, passive: true });
+  document.addEventListener("touchcancel", onEnd, { capture: true, passive: true });
+  carrying = { check: setInterval(stopIfIdle, 200) };
 }
 
 // A swipe left or right on the content changes tab, as in iOS apps. Only a
