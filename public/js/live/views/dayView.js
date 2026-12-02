@@ -247,11 +247,20 @@ function drawDayBar(self, state, bar, viewParts) {
   // pressed (owner, 2026-11-30); it no longer turns into "Live". With Live
   // pressed no day looks picked: today, yesterday and tomorrow are just a
   // little lighter than the rest.
-  const liveOn = Boolean(data) && self.filter === "live" && data.date === data.today;
-  const key = data ? `${data.date}|${data.today}|${data.range.from}|${data.range.to}|${currentLang}|${liveOn}` : `none|${currentLang}`;
+  // The day asked for, not only the one on screen: while another day loads,
+  // the old list stays (dimmed), and the row already shows the tapped day.
+  // Drawn from the old one, today looked picked for a moment when a day was
+  // tapped with Live pressed (owner, 2026-12-02).
+  const selected = data ? (state.requestedDate || data.today) : null;
+  const liveOn = Boolean(data) && self.filter === "live" && selected === data.today;
+  const key = data ? `${selected}|${data.today}|${data.range.from}|${data.range.to}|${currentLang}|${liveOn}` : `none|${currentLang}`;
   if (bar.dataset.key === key) return;
   bar.dataset.key = key;
   if (!data) { bar.replaceChildren(); return; }
+  const days = daysInRange(data.range);
+  const at = days.indexOf(selected);
+  const previousDate = at > 0 ? days[at - 1] : null;
+  const nextDate = at >= 0 && at < days.length - 1 ? days[at + 1] : null;
 
   // Picking a day shows all of its matches: live matches only exist now.
   const pick = (date) => {
@@ -263,20 +272,19 @@ function drawDayBar(self, state, bar, viewParts) {
   const prev = el("button", "lv-day-step", "‹");
   prev.type = "button";
   prev.setAttribute("aria-label", t("live_prev_day"));
-  prev.disabled = !data.previousDate;
-  prev.addEventListener("click", () => data.previousDate && pick(data.previousDate));
+  prev.disabled = !previousDate;
+  prev.addEventListener("click", () => previousDate && pick(previousDate));
 
   const next = el("button", "lv-day-step", "›");
   next.type = "button";
   next.setAttribute("aria-label", t("live_next_day"));
-  next.disabled = !data.nextDate;
-  next.addEventListener("click", () => data.nextDate && pick(data.nextDate));
+  next.disabled = !nextDate;
+  next.addEventListener("click", () => nextDate && pick(nextDate));
 
   // Every day the visitor may open, in one strip that scrolls sideways.
   // Only today is named; the others show their weekday.
   const strip = el("div", liveOn ? "lv-days is-live" : "lv-days");
   let current = null;
-  const days = daysInRange(data.range);
   const todayIndex = days.indexOf(data.today);
   days.forEach((day, index) => {
     const parts = dateParts(day, currentLang);
@@ -287,14 +295,14 @@ function drawDayBar(self, state, bar, viewParts) {
     button.type = "button";
     // One stop for the whole strip when moving with Tab; the arrow keys move
     // between days (see the keydown handler below).
-    button.tabIndex = day === data.date ? 0 : -1;
-    if (day === data.date) { button.setAttribute("aria-current", "date"); current = button; }
+    button.tabIndex = day === selected ? 0 : -1;
+    if (day === selected) { button.setAttribute("aria-current", "date"); current = button; }
     if (isToday) button.classList.add("is-today");
     if (near) button.classList.add("is-near");
     button.setAttribute("aria-label", isToday ? `${t("live_today")}, ${parts.full}` : parts.full);
     button.append(el("span", "lv-day-name", isToday ? t("live_today") : parts.weekday), el("span", "lv-day-date", parts.dayMonth));
     button.addEventListener("click", () => {
-      if (day !== data.date) { pick(day); return; }
+      if (day !== selected) { pick(day); return; }
       // Today, tapped while Live is pressed: all of today's matches
       // (owner, 2026-11-30), as if Live were released.
       if (self.filter === "live") {
@@ -314,11 +322,11 @@ function drawDayBar(self, state, bar, viewParts) {
   input.type = "date";
   input.min = data.range.from;
   input.max = data.range.to;
-  input.value = data.date;
+  input.value = selected;
   input.addEventListener("change", () => {
     const value = input.value;
-    if (value && value >= data.range.from && value <= data.range.to && value !== data.date) pick(value);
-    else input.value = data.date;
+    if (value && value >= data.range.from && value <= data.range.to && value !== selected) pick(value);
+    else input.value = selected;
   });
   jump.append(el("span", "lv-day-jump-icon"), input);
   // Desktop browsers open the picker only from its own small icon; ask for it.
@@ -343,12 +351,12 @@ function drawDayBar(self, state, bar, viewParts) {
 
   // Left and right arrows: the day before or after; Home: today.
   strip.addEventListener("keydown", (e) => {
-    const target = e.key === "ArrowLeft" ? data.previousDate
-      : e.key === "ArrowRight" ? data.nextDate
+    const target = e.key === "ArrowLeft" ? previousDate
+      : e.key === "ArrowRight" ? nextDate
       : e.key === "Home" ? data.today : undefined;
     if (target === undefined) return;
     e.preventDefault();
-    if (!target || target === data.date) return;
+    if (!target || target === selected) return;
     // Give the focus back once the new day is drawn (the bar is redrawn
     // once before that, still showing the old day).
     self.refocusDay = target;
@@ -374,7 +382,7 @@ function drawDayBar(self, state, bar, viewParts) {
         shown.observe(strip);
       }
       // A day chosen with the arrow keys keeps the keyboard focus.
-      if (self.refocusDay && self.refocusDay === data.date) {
+      if (self.refocusDay && self.refocusDay === selected) {
         self.refocusDay = null;
         current.focus({ preventScroll: true });
       }
@@ -396,7 +404,7 @@ function drawFilters(self, state, filters, parts) {
     self.filter = self.filter === "live" ? "all" : "live";
     self.filterChosen = true;
     // Matches in play are today's: pressing Live on another day goes to today.
-    if (self.filter === "live" && state.data.date !== state.data.today) {
+    if (self.filter === "live" && (state.requestedDate || state.data.today) !== state.data.today) {
       self.onPickDate(null);
       return;
     }
