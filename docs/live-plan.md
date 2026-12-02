@@ -244,8 +244,6 @@ and after. This stage also laid the groundwork every later stage reuses.
       browser no longer calls API-Sports with the key (widget: 2 calls in
       20 s per visitor; new: 2 calls to our own API, shared cache); the
       widget script is no longer downloaded on this tab (2026-11-26)
-- [ ] Custom-league tables looked at while signed in (no shared styles were
-      touched, so no change is expected)
 
 **Known gaps in this stage**
 - ~~The Standings and Matches tabs (the API-Sports widget) sometimes showed
