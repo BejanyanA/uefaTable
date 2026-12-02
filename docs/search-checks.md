@@ -27,12 +27,18 @@ uefaresults.com.
 
 ## On 2026-12-02: indexing requests (the daily quota ran out on 1 Dec)
 
-- [ ] Request indexing in URL inspection for /en/livescores,
+- [x] Request indexing in URL inspection for /en/livescores,
       /en/standings, /en/matches and /fr/livescores (a request for
       /en/livescores on 1 Dec was refused: "Quota Exceeded"). Google allows
       about 10 a day; then, if any are left, a few competition pages
       (/en/standings?league=premier-league, /en/standings?league=la-liga,
       /fr/standings?league=ligue-1).
+      Done 2026-12-02: no request needed. URL inspection shows all seven
+      as "URL is on Google", crawled on 2 Dec between 00:06 and 07:54, and
+      Google's canonical is the inspected address for each (the ?league=
+      address kept). Four of them showed "Sitemaps: Temporary processing
+      error" under Discovery, while the Sitemaps report itself says
+      Success, 138 pages, last read 1 Dec: a passing state, nothing to do.
 
 ## From 2026-12-04: indexing
 
@@ -42,8 +48,9 @@ uefaresults.com.
       /en/live-matches, /fr/live), renamed the same day to /en/livescores,
       /en/standings, /en/matches, /fr/livescores (301 redirects); request it
       for the new ones if Google has not picked them up.
-- [ ] URL inspection of /en/livescores: "URL is on Google", and Google's
+- [x] URL inspection of /en/livescores: "URL is on Google", and Google's
       chosen canonical is /en/livescores itself (not the home page).
+      Already true on 2026-12-02.
 - [ ] Competition pages (released 2026-12-01, 102 of them, e.g.
       /en/standings?league=premier-league,
       /fr/matches?league=copa-del-rey): Pages report counts them as
