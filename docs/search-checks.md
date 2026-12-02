@@ -58,8 +58,9 @@ uefaresults.com.
       /fr/matches?league=copa-del-rey): Pages report counts them as
       indexed; spot-check two with URL inspection (Google keeps the
       ?league= address as canonical).
-      2026-12-02 URL inspection, all "URL is on Google": en/fr standings
-      for premier-league, la-liga, ligue-1, champions-league; en matches
+      2026-12-02 URL inspection, all "URL is on Google": en standings
+      premier-league, la-liga, champions-league; fr standings ligue-1;
+      en matches
       champions-league; am matches knvb-beker; fr matches dutch-super-cup.
       Only the Pages report count is left.
 - [ ] Not-indexed reasons: still only redirects and the one old 404; no
