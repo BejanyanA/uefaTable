@@ -118,6 +118,7 @@ async function showMatchView(container, matchId, date, matchTab = null) {
       preview: openMatch.preview || null,
       tab: TAB_RE.test(matchTab || "") ? matchTab : null,
       onTab: showMatchTabInAddress,
+      rise: openMatch.fromList,
    });
    scrollToY(0);
 }
@@ -151,6 +152,7 @@ async function showDayLeague(container, league, date, tab = null) {
       league: key,
       tab: TAB_RE.test(tab || "") ? tab : null,
       competition: dayLeague.competition,
+      rise: dayLeague.fromList,
       onClose: closeDayLeague,
       // Its open tab in the address, without a new history entry.
       onTab: (word) => {
@@ -261,7 +263,7 @@ async function showStandingsView(league, tab = null) {
    const key = LEAGUE_RE.test(league || "") ? league : null;
    const wasOpen = standingsModule.isLeagueOpen();
    if (key && (!openLeague || openLeague.key !== key)) openLeague = { key, fromList: false };
-   standingsModule.showStandings(container, { mode: currentTab, league: key, tab: TAB_RE.test(tab || "") ? tab : null, ...LEAGUE_HANDLERS });
+   standingsModule.showStandings(container, { mode: currentTab, league: key, tab: TAB_RE.test(tab || "") ? tab : null, rise: Boolean(openLeague && openLeague.fromList), ...LEAGUE_HANDLERS });
    if (key && !wasOpen) scrollToY(0);
    if (!key) {
       if (wasOpen && openLeague && openLeague.fromList) {
@@ -439,7 +441,20 @@ export async function openLiveData(tab = "allGames", { date = null, match = null
    enterLiveScroll();
    document.body.classList.add("live-open");
    enableHeaderTabs();
+   // Opened on a match or a competition (a refresh, a shared link): its sheet
+   // is what shows, so the tab bar, the Back button and the list under the
+   // sheet stay hidden while its code loads (owner, 2026-12-02: they flashed
+   // for a moment first).
+   const sheetComing = MATCH_RE.test(match || "") || LEAGUE_RE.test(league || "");
+   document.body.classList.toggle("live-sheet-coming", sheetComing);
+   try {
+      await showTab(tab, { date, match, matchTab, league });
+   } finally {
+      document.body.classList.remove("live-sheet-coming");
+   }
+}
 
+async function showTab(tab, { date, match, matchTab, league }) {
    if (tab === "allGames") {
       initLiveTabsOnce();
       currentTab = tab;

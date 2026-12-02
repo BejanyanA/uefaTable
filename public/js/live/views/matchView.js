@@ -79,10 +79,12 @@ let view = null;
 // `tab`: the tab's word from the page address, or null for Summary.
 // `onTab(word | null)` is called when the visitor picks another tab, so the
 // address can follow.
-export function showMatch(container, { id, preview = null, tab = null, onTab = null }) {
+// `rise`: false for a match opened from the address (a refresh, a shared
+// link), which is in place at once instead of rising.
+export function showMatch(container, { id, preview = null, tab = null, onTab = null, rise = true }) {
   if (view && view.id === id && container.contains(view.root)) return;
   hideMatch();
-  view = createView(container, id, preview, { tab, onTab });
+  view = createView(container, id, preview, { tab, onTab, rise });
 }
 
 export function hideMatch() {
@@ -95,7 +97,7 @@ export function isMatchOpen() {
   return Boolean(view);
 }
 
-function createView(container, id, preview, { tab = null, onTab = null } = {}) {
+function createView(container, id, preview, { tab = null, onTab = null, rise = true } = {}) {
   const root = el("div", "lv lvd");
   root.setAttribute("aria-label", t("live_match_details"));
   const bar = el("div", "lvd-bar");
@@ -131,7 +133,7 @@ function createView(container, id, preview, { tab = null, onTab = null } = {}) {
   body.append(head, note, panel);
   root.append(bar, body, announcer);
   container.append(root);
-  enterSheet(root);
+  enterSheet(root, rise);
   container.classList.add("lv-has-match");
   document.body.classList.add("live-match-open");
 

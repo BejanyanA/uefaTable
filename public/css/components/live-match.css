@@ -30,6 +30,12 @@
   }
 }
 
+/* Opened from the address (a refresh, a shared link): in place at once
+   (owner, 2026-12-02). The way down still slides. */
+.lvd.is-placed:not(.is-leaving) {
+  animation: none;
+}
+
 /* While it rises (enterSheet in sheet.js): above the page's frosted band,
    so its chevron and title stay clear. Its own top row is above the band
    once it has risen. */
@@ -62,12 +68,22 @@
    arrow and menu) and the page's Back button step aside; the match's own
    tabs move up under the site header. */
 body.live-match-open .liveHeaderTabs.is-shown,
-body.live-match-open .liveBackBtn {
+body.live-match-open .liveBackBtn,
+body.live-sheet-coming .liveHeaderTabs.is-shown,
+body.live-sheet-coming .liveBackBtn {
   display: none;
 }
 
-body.live-match-open .liveDataPage {
+body.live-match-open .liveDataPage,
+body.live-sheet-coming .liveDataPage {
   --live-tabs-h: 0px;
+}
+
+/* Opened on a match or a competition (liveData.js, openLiveData): the list
+   under its sheet stays hidden until the sheet is there (owner,
+   2026-12-02: it flashed for a moment on a refresh). */
+body.live-sheet-coming #leaguesWidgetContainer > .lv:not(.lvd) {
+  display: none;
 }
 
 /* The chevron that takes the match down, before the tabs: the round iOS

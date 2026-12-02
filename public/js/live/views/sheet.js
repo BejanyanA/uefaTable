@@ -6,7 +6,14 @@
 // page (live-data.css, .liveDataPage::before), or its chevron and title pass
 // under the blur (owner, 2026-11-30). Only while it rises: afterwards its
 // content must scroll under the band again.
-export function enterSheet(root) {
+//
+// `rise` false: the sheet is in place at once (opened from the address, on
+// a refresh or a shared link: owner, 2026-12-02).
+export function enterSheet(root, rise = true) {
+  if (!rise) {
+    root.classList.add("is-placed");
+    return;
+  }
   root.classList.add("is-entering");
   const done = () => root.classList.remove("is-entering");
   root.addEventListener("animationend", (e) => { if (e.target === root) done(); }, { once: false });

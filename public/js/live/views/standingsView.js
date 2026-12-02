@@ -58,14 +58,16 @@ const addressOf = (self, key) => (key === self.firstTab ? null : TABS.find((x) =
 const HANDLERS = ["onCloseLeague", "onTab", "matchLink", "onOpenMatch"];
 
 // Show the list, and the sheet of `league` (a competition key) or none.
-export function showStandings(container, { mode = "standings", league = null, tab = null, onOpenLeague, ...handlers }) {
+// `rise`: false for a sheet opened from the address (a refresh, a shared
+// link), which is in place at once instead of rising.
+export function showStandings(container, { mode = "standings", league = null, tab = null, rise = true, onOpenLeague, ...handlers }) {
   if (!view || view.container !== container || !container.contains(view.root) || view.mode !== mode) {
     hideStandings();
     view = createView(container, mode);
   }
   view.onOpenLeague = onOpenLeague;
   for (const name of HANDLERS) view[name] = handlers[name] || null;
-  setLeague(view, league, tab);
+  setLeague(view, league, tab, rise);
 }
 
 export function hideStandings() {
@@ -84,13 +86,13 @@ export function isLeagueOpen() {
 // tapped. `competition` (optional) gives the name and logo at once.
 let daySheet = null;
 
-export function showLeagueSheet(container, { league, tab = null, competition = null, onClose, ...handlers }) {
+export function showLeagueSheet(container, { league, tab = null, competition = null, rise = true, onClose, ...handlers }) {
   if (daySheet && daySheet.container !== container) hideLeagueSheet();
   if (!daySheet) daySheet = { container, sheet: null, tables, competitions: [], firstTab: MODES.standings.firstTab };
   daySheet.onCloseLeague = onClose;
   for (const name of HANDLERS.slice(1)) daySheet[name] = handlers[name] || null;
   if (competition) daySheet.competitions = [competition];
-  setLeague(daySheet, league, tab);
+  setLeague(daySheet, league, tab, rise);
 }
 
 export function hideLeagueSheet() {
@@ -324,7 +326,7 @@ function dragToReorder(self, list, item, handle) {
 
 // ---------------------------------------------------------------- sheet
 
-function setLeague(self, key, tab = null) {
+function setLeague(self, key, tab = null, rise = true) {
   if ((self.sheet?.key || null) === (key || null)) {
     // The same competition, another tab from the address (Back, Forward).
     if (self.sheet && tabByAddress(tab, self.firstTab) !== self.sheet.tab) pickTab(self, tabByAddress(tab, self.firstTab), null, false);
@@ -359,7 +361,7 @@ function setLeague(self, key, tab = null) {
   body.append(track, panel);
   root.append(bar, body);
   self.container.append(root);
-  enterSheet(root);
+  enterSheet(root, rise);
   self.container.classList.add("lv-has-match");
   document.body.classList.add("live-match-open");
 
