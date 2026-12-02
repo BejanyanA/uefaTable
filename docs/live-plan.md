@@ -356,8 +356,9 @@ and after. This stage also laid the groundwork every later stage reuses.
 - [x] Sitemap: 138 addresses, read by Google on 2026-12-01
 - [x] The day list no longer waits for the live list: about 0.4 s instead of
       up to 1.9 s for a first open
-- [ ] Indexing requests for the new addresses (quota ran out on 1 Dec) and
-      the follow-up checks: `docs/search-checks.md`
+- [x] Indexing requests for the new addresses (quota ran out on 1 Dec):
+      none needed, all already on Google on 2026-12-02
+- [ ] The follow-up search checks: `docs/search-checks.md`
 - [ ] **Owner:** links from other sites; before ads, a consent banner and an
       advertising section in the privacy policy, and API-Sports' terms (above)
 
@@ -419,8 +420,8 @@ can take about a second for a match nobody has opened yet.
       Search Console; the two Armenian ones after an indexing request)
 - [ ] **Owner, optional:** fix the Villarreal row in the production standings
       (goals against and goal difference are empty)
-- [ ] **Owner:** post the listings, read the Armenian texts, fill the GitHub
-      "About" fields
+- [x] **Owner:** read the Armenian texts (done 2026-12-02)
+- [ ] **Owner:** post the listings, fill the GitHub "About" fields
 
 ## Change log
 
