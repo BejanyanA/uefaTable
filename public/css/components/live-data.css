@@ -310,8 +310,8 @@ body.live-open header::before {
 }
 
 /* Wide screens: the day view's top row sits against the header from the
-   start, with the Back button on the same line at its left. The list keeps
-   clear of the button. */
+   start. The Back button keeps one place on all three tabs, the one it has
+   on Standings and Matches (owner, 2026-12-02); the lists keep clear of it. */
 @media (min-width: 769px) {
   .liveDataPage[data-live-tab="allGames"],
   .liveDataPage[data-live-tab="standings"],
@@ -323,13 +323,6 @@ body.live-open header::before {
   .liveDataPage[data-live-tab="standings"] .liveHeader,
   .liveDataPage[data-live-tab="matches"] .liveHeader {
     margin-top: 0;
-  }
-
-  /* Centred on the row (3.5rem tall); the button itself is 38px tall. */
-  .liveDataPage[data-live-tab="allGames"] .liveBackBtn {
-    top: calc(var(--live-top) + (3.5rem - 38px) / 2);
-    margin-top: 0;
-    margin-bottom: 0;
   }
 
   .liveDataPage[data-live-tab="allGames"] .liveWidgetCard,
