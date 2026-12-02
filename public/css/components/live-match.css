@@ -2005,11 +2005,14 @@ body.live-match-open .liveDataPage {
     display: block;
   }
 
+  /* Turned a quarter: the home team attacks to the right, so its left side
+     is at the top, and the away team's left is at the bottom (owner,
+     2026-12-02: Vinicius on the left wing stood on the right). */
   .lvd-player,
   .lvd-player--away.is-keeper,
   .lvd-player--home.is-keeper {
     left: var(--y);
-    top: var(--x);
+    top: calc(100% - var(--x));
   }
 
   .lvd-player--away.is-keeper {
