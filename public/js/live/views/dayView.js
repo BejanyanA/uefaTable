@@ -107,6 +107,11 @@ function createView(container, onPickDate) {
     collapsed: readCollapsed(),
     drawnKey: "",        // what the list currently shows, to know when to rebuild
     favRows: new Map(),  // match id -> row, in the Favorites block
+    // The sections on screen, kept to be reused when the list is rebuilt
+    // (competition key -> { sig, section, group, rows }): a star tapped must
+    // not draw every row and crest again (owner, 2026-12-03).
+    built: new Map(),
+    favContext: "",
     store: null,
     destroy() {},
   };
@@ -214,20 +219,42 @@ function draw(self, state, change, parts) {
     const anchor = sameDay(self, state.data) ? anchorOf(self) : null;
     self.drawnKey = key;
     self.drawnDate = state.data.date;
+    // What is drawn the same way as before is reused, not drawn again: rows
+    // keep their crests (no new images, nothing flashes). Only a section
+    // whose matches changed, or a row new to the Favorites block, is new.
+    const context = [state.data.date, currentLang, self.tz].join("|");
+    const oldFavRows = self.favContext === context ? new Map(self.favRows) : new Map();
+    const oldBuilt = self.built;
     self.rows.clear();
     self.groups.clear();
     self.favRows.clear();
-    const nodes = favorites.length > 0 ? [drawFavorites(self, favorites)] : [];
+    self.built = new Map();
+    self.favContext = context;
+    const nodes = favorites.length > 0 ? [drawFavorites(self, favorites, oldFavRows)] : [];
     if (groups.length === 0) {
       nodes.push(message(t(self.filter === "live" ? "live_no_live_matches" : "live_no_matches"), null, null, { className: "lv-message", picture: emptyArt() }));
     } else {
-      nodes.push(...groups.map((group) => drawGroup(self, group)));
+      for (const group of groups) {
+        const groupKey = group.competition.key;
+        const sig = [context, group.matches.map((m) => m.id).join(",")].join("#");
+        const kept = oldBuilt.get(groupKey);
+        if (kept && kept.sig === sig) {
+          self.groups.set(groupKey, kept.group);
+          for (const [id, row] of kept.rows) self.rows.set(id, row);
+          self.built.set(groupKey, kept);
+          nodes.push(kept.section);
+          continue;
+        }
+        const section = drawGroup(self, group);
+        self.built.set(groupKey, {
+          sig, section, group: self.groups.get(groupKey),
+          rows: group.matches.map((m) => [m.id, self.rows.get(m.id)]).filter(([, row]) => row),
+        });
+        nodes.push(section);
+      }
     }
-    list.replaceChildren(...nodes);
+    placeInOrder(list, nodes);
     if (anchor) keepAnchor(self, anchor);
-    updateCounts(self, state.data);
-    updateFavoriteCount(self, favorites);
-    return;
   }
 
   for (const group of groups) {
@@ -243,6 +270,16 @@ function draw(self, state, change, parts) {
   }
   updateCounts(self, state.data);
   updateFavoriteCount(self, favorites);
+}
+
+// Put `nodes` in `list` in this order, moving only what is not already in
+// its place: a section that stays is never taken out of the page.
+function placeInOrder(list, nodes) {
+  nodes.forEach((node, i) => {
+    const there = list.children[i];
+    if (there !== node) list.insertBefore(node, there || null);
+  });
+  while (list.children.length > nodes.length) list.lastElementChild.remove();
 }
 
 function sameDay(self, data) {
@@ -288,7 +325,8 @@ function favoritesShown(self, data) {
   return self.filter === "live" ? list.filter(isInPlay) : list;
 }
 
-function drawFavorites(self, matches) {
+// `reuse`: the block's rows drawn before, by match id, moved over as they are.
+function drawFavorites(self, matches, reuse = new Map()) {
   const collapsed = self.collapsed.has(FAVORITES_KEY);
   const section = el("section", "lv-group lv-fav-group");
   if (collapsed) section.classList.add("is-collapsed");
@@ -310,7 +348,7 @@ function drawFavorites(self, matches) {
   const date = data && data.date !== data.today ? data.date : null;
   for (const match of matches) {
     const competition = match.competitionInfo || null;
-    const row = buildRow(match, {
+    const row = reuse.get(match.id) || buildRow(match, {
       href: self.matchLink ? self.matchLink(match.id, date) : "#",
       timeZone: self.tz,
       onOpen: () => self.onOpenMatch?.(match.id, date, { match, competition }),

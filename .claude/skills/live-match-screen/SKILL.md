@@ -320,6 +320,12 @@ number included, with its longer form.
   while the visitor is scrolled into the list, the list is moved back so
   nothing shifts under the finger (`anchorOf` / `keepAnchor`; the site
   scrolls on the body).
+- **A star tapped never draws the list again** (owner, 2026-12-03: the
+  crests were loading again). A rebuild of the day's list reuses every
+  section whose matches did not change and every row already in the
+  Favorites block (`self.built`, `drawFavorites(..., reuse)`), and changes
+  the list in place (`placeInOrder`): only a new row is drawn. Keep it so
+  when touching the day list's drawing.
 - Starred competitions first: in the day's list under Favorites, and in the
   Standings and Matches lists with a small star (`ordered` in
   standingsView.js).
