@@ -11,7 +11,7 @@
 import { currentLang } from "../../modules/LanguageManager.js";
 import { countryName, t } from "../texts.js";
 import * as api from "../api.js";
-import { activeTimeZone } from "../settings.js";
+import { TIMEZONE_EVENT, activeTimeZone } from "../settings.js";
 import { drawPlayersTab, hasPlayers, warmPlayerPhotos } from "./competitionTabs.js";
 import { el, fadeRowEnds, icon, logo, message, showInRow, skeletonRows } from "./dom.js";
 import { enterSheet, leaveSheet, removeSheet, watchPullDown, watchSwipes } from "./sheet.js";
@@ -39,6 +39,18 @@ const MAX_AGE_MS = { overview: 5 * 60 * 1000, matches: 5 * 60 * 1000, squad: 6 *
 const RETRY_MS = [2500, 4000, 6000];
 
 let sheet = null;
+
+// Another language or time zone chosen while the page is open: its words,
+// country and kick-off times change at once, as on a match or a competition.
+function redraw() {
+  if (!sheet) return;
+  sheet.root.setAttribute("aria-label", t("live_team_title"));
+  sheet.close.setAttribute("aria-label", t("live_close"));
+  drawHead(sheet);
+  drawSheet(sheet);
+}
+document.addEventListener("app:language-changed", redraw);
+document.addEventListener(TIMEZONE_EVENT, redraw);
 
 // Show team `id` in `container`. `team` ({ id, name, logo }, optional): what
 // the tapped place knew, for the header at once. `tab`: the word from the
@@ -95,7 +107,7 @@ function createSheet(container, id, team, tab, rise, handlers) {
   panel.setAttribute("role", "tabpanel");
   body.append(track, panel);
   root.append(bar, body);
-  Object.assign(self, { title, seg, panel });
+  Object.assign(self, { title, seg, panel, close });
 
   container.append(root);
   enterSheet(root, rise);
