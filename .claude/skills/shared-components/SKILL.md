@@ -49,7 +49,7 @@ identical.
 
 | Need | Use | In |
 | --- | --- | --- |
-| A text in the visitor's language, "is there a text", a country name | `t(key, vars)`, `has(key)`, `countryName(name)` | `texts.js` |
+| A text in the visitor's language, "is there a text", a country name (ours in langMap, else by region code: our Armenian names, the browser's French and English) | `t(key, vars)`, `has(key)`, `countryName(name)`; `regionCode`, `ownRegionName` | `texts.js`, `countries.js` |
 | Dates, times, round names ("Matchday 14"), short dates ("2 Dec"), statuses, scores | `dateParts`, `localDate`, `kickoffTime`, `shortDate`, `roundName`, `matchStatus`, `scoreText`, ... | `format.js` |
 | Elements, crests and logos, icons, the ball | `el`, `logo`, `icon`, `ball` | `views/dom.js` |
 | A list of facts with a small picture each (a match's Info, a team's About) | `infoList(rows)`, `INFO_PICTURES` | `views/dom.js` |

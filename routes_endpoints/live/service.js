@@ -14,7 +14,7 @@ import { FEATURED, featuredCompetition, featuredIndex } from "./competitions.js"
 import { addDays, daysBetween, localDateOf, localDayWindow, utcDateOf, utcDatesOf } from "./day.js";
 import { detailsAnswer, detailsFreshFor, detailsRefreshSeconds, missingFreshFor } from "./details.js";
 import { isInPlay, isOver } from "./model.js";
-import { formOf, rankPlayers, splitMatches, squadGroups, tableExcerpt, tablesOf } from "./team.js";
+import { formOf, rankPlayers, splitMatches, squadGroups, tableExcerpt, tablesOf, withBirthCountries } from "./team.js";
 import { getProvider } from "./providers/index.js";
 
 const SECOND = 1000;
@@ -922,12 +922,39 @@ export async function getTeamMatches(env, ctx, { id, now }) {
   return { data: { season, upcoming, results, competitions: got.competitions }, meta: got.meta };
 }
 
+// The season's numbers of a team's players (the Player stats tab, and the
+// squad's birth countries): one stored copy for both. The number in the key
+// went up when birth countries were added (2026-12-03).
+function loadTeamPlayers(env, ctx, id, season, now, quota, fresh) {
+  return stored(env, ctx, {
+    key: `team-players:${id}:${season}:2`,
+    freshFor: () => fresh,
+    wait: false,
+    now,
+    mayRefresh: usedShare(quota) < STOP_AT,
+    fetcher: async () => {
+      const { players, quota: left } = await getProvider(env).getTeamPlayers(env, { id, season });
+      await recordQuota(env, left, Date.now());
+      return { players };
+    },
+  });
+}
+
+// The squad does not wait longer than this for the birth countries; without
+// them it is asked for again soon.
+const SQUAD_COUNTRIES_WAIT_MS = 4000;
+const SQUAD_AGAIN_SECONDS = 60;
+
 // GET /teams/{id}/squad: the players by position and the coach.
 export async function getTeamSquad(env, ctx, { id, now }) {
   await checkTeam(env, id);
   const quota = await readQuota(env, now);
   const share = usedShare(quota);
   const fresh = TEAM_FRESH.squad * (share >= SLOW_AT ? 2 : 1);
+  const totals = Promise.race([
+    loadTeamPlayers(env, ctx, id, currentSeason(now), now, quota, TEAM_FRESH.players * (share >= SLOW_AT ? 2 : 1)).catch(() => null),
+    new Promise((r) => setTimeout(() => r(null), SQUAD_COUNTRIES_WAIT_MS)),
+  ]);
   const copy = await stored(env, ctx, {
     key: `team-squad:${id}`,
     freshFor: () => fresh,
@@ -942,9 +969,10 @@ export async function getTeamSquad(env, ctx, { id, now }) {
   });
   const squad = copy.value.squad;
   if (!squad || (squad.players.length === 0 && !squad.coach)) throw new LiveError("not_found", 404);
+  const numbers = await totals;
   return {
-    data: { coach: squad.coach, groups: squadGroups(squad.players) },
-    meta: meta({ fetchedAt: copy.fetchedAt, stale: copy.stale, refreshAfterSeconds: Math.round(fresh / SECOND) }),
+    data: { coach: squad.coach, groups: squadGroups(withBirthCountries(squad.players, numbers?.value?.players)) },
+    meta: meta({ fetchedAt: copy.fetchedAt, stale: copy.stale, refreshAfterSeconds: numbers ? Math.round(fresh / SECOND) : SQUAD_AGAIN_SECONDS }),
   };
 }
 
@@ -957,18 +985,7 @@ export async function getTeamPlayers(env, ctx, { id, now }) {
   const fresh = TEAM_FRESH.players * (share >= SLOW_AT ? 2 : 1);
   const season = currentSeason(now);
   const [copy, infoCopy] = await Promise.all([
-    stored(env, ctx, {
-      key: `team-players:${id}:${season}`,
-      freshFor: () => fresh,
-      wait: false,
-      now,
-      mayRefresh: share < STOP_AT,
-      fetcher: async () => {
-        const { players, quota: left } = await getProvider(env).getTeamPlayers(env, { id, season });
-        await recordQuota(env, left, Date.now());
-        return { players };
-      },
-    }),
+    loadTeamPlayers(env, ctx, id, season, now, quota, fresh),
     loadTeamInfo(env, ctx, id, now, quota).catch(() => null),
   ]);
   const team = infoCopy?.value?.info?.team || null;

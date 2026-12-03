@@ -664,6 +664,8 @@ export function mapPlayerTotals(items, teamRefNumber) {
     };
     out.push(makePlayerTotals({
       player: { id: playerId(p.id), name: p.name, photo: p.photo || playerPhoto(p.id) },
+      // Where the player was born (their squad list does not say).
+      birthCountry: p.birth?.country || null,
       played: sum((x) => x.games?.appearences ?? x.games?.appearances),
       goals: sum((x) => x.goals?.total),
       assists: sum((x) => x.goals?.assists),

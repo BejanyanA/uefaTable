@@ -605,7 +605,7 @@ The team's matches of the season, all competitions:
   "data": {
     "coach": { "id": "co_2462", "name": "José Mourinho", "photo": "https://..." },
     "groups": [
-      { "position": "goalkeeper", "players": [ { "id": "p_730", "name": "T. Courtois", "photo": "https://...", "number": 1, "age": 33, "position": "goalkeeper" } ] },
+      { "position": "goalkeeper", "players": [ { "id": "p_730", "name": "T. Courtois", "photo": "https://...", "number": 1, "age": 33, "position": "goalkeeper", "birthCountry": "Belgium" } ] },
       { "position": "defender", "players": [ ] }
     ]
   }
@@ -616,7 +616,11 @@ The team's matches of the season, all competitions:
   `null` for players of no known position; inside, by shirt number (none
   last). Only groups with players.
 - `coach` may be `null`; any player field but `name` may be `null`.
-- `meta.refreshAfterSeconds`: 86400.
+- `birthCountry`: the country the player was born in, as the provider names
+  it in English (like a team's `country`); `null` when not known (a player
+  with no numbers this season).
+- `meta.refreshAfterSeconds`: 86400, or 60 when the birth countries were
+  not ready yet (asked again, they come).
 
 ### `GET /live/v1/teams/{id}/players`
 
@@ -633,6 +637,7 @@ team). A player without any of the ranked thing is not in that ranking.
 
 ## Change log
 
+- 2026-12-03: squad players have `birthCountry` (added field).
 - 2026-12-03: `GET /live/v1/teams/{id}` and its `/matches`, `/squad` and
   `/players` built on dev.
 

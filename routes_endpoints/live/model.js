@@ -325,7 +325,7 @@ export function makeTeamInfo({ team, country = null, founded = null, national = 
 }
 
 // One player of a team's squad. `position` is a POSITION value or null.
-export function makeSquadPlayer({ id = null, name, photo = null, number = null, age = null, position = null }) {
+export function makeSquadPlayer({ id = null, name, photo = null, number = null, age = null, position = null, birthCountry = null }) {
   return {
     id: id || null,
     name: String(name ?? ""),
@@ -333,6 +333,7 @@ export function makeSquadPlayer({ id = null, name, photo = null, number = null, 
     number: Number.isInteger(number) ? number : null,
     age: Number.isInteger(age) ? age : null,
     position: Object.values(POSITION).includes(position) ? position : null,
+    birthCountry: typeof birthCountry === "string" && birthCountry ? birthCountry : null,
   };
 }
 
@@ -342,10 +343,11 @@ export function makeCoach({ id = null, name, photo = null }) {
 
 // One player's numbers for one team over a season, all its competitions
 // together. Any number may be null when the provider does not have it.
-export function makePlayerTotals({ player, played = null, goals = null, assists = null, yellowCards = null, redCards = null }) {
+export function makePlayerTotals({ player, birthCountry = null, played = null, goals = null, assists = null, yellowCards = null, redCards = null }) {
   const n = (v) => (Number.isInteger(v) ? v : null);
   return {
     player: { id: player?.id || null, name: String(player?.name ?? ""), photo: player?.photo || null },
+    birthCountry: typeof birthCountry === "string" && birthCountry ? birthCountry : null,
     played: n(played),
     goals: n(goals),
     assists: n(assists),

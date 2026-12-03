@@ -238,3 +238,17 @@ Live). "{n}" is a number.
 | Founded | Fondé en | Հիմնադրվել է |
 | Capacity | Capacité | Տարողություն |
 | {n} years | {n} ans | {n} տարեկան |
+
+## 10. Country names (written on 2026-12-03)
+
+A player's country of birth now shows under the name in a team's Squad.
+French and English country names come from the browser. Armenian ones are
+ours, because many browsers have none: all 205 are in
+`public/js/live/countries.js` (the `ARMENIAN` list, one country a line, by
+its two-letter code). Two shortened on purpose: DR Congo is "ԿԴՀ", the USA
+is "ԱՄՆ" (as already on the site). Two new names in all three languages:
+
+| English | French | Armenian |
+| --- | --- | --- |
+| Wales | Pays de Galles | Ուելս |
+| Northern Ireland | Irlande du Nord | Հյուսիսային Իռլանդիա |

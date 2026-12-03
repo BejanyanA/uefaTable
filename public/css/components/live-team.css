@@ -89,7 +89,17 @@
   font-size: 0.8125rem;
 }
 
-/* Squad: the shirt number where a ranking has its place, the age at the end. */
+/* Squad: the shirt number where a ranking has its place, the country of
+   birth under the name, the age at the end. */
+.lvt-born {
+  overflow: hidden;
+  color: var(--lv-text-2);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .lv .lvt-number {
   width: 1.5rem;
 }

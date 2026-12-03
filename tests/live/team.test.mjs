@@ -5,7 +5,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mapCoach, mapPlayerTotals, mapSquad, mapTeamInfo, teamRef } from "../../routes_endpoints/live/providers/api-sports/map.js";
-import { formOf, rankPlayers, resultFor, splitMatches, squadGroups, tableExcerpt, tablesOf } from "../../routes_endpoints/live/team.js";
+import { formOf, rankPlayers, resultFor, splitMatches, squadGroups, tableExcerpt, tablesOf, withBirthCountries } from "../../routes_endpoints/live/team.js";
 
 test("team ids: ours in, theirs out, anything else refused", () => {
   assert.equal(teamRef("t_541"), 541);
@@ -49,7 +49,7 @@ test("squad, positions and the current coach", () => {
 
 test("a player's numbers for the team, all competitions together", () => {
   const totals = mapPlayerTotals([
-    { player: { id: 762, name: "Vinícius Júnior", photo: "v" }, statistics: [
+    { player: { id: 762, name: "Vinícius Júnior", photo: "v", birth: { date: "2000-07-12", place: "São Gonçalo", country: "Brazil" } }, statistics: [
       { team: { id: 541 }, league: { id: 140 }, games: { appearences: 13 }, goals: { total: 6, assists: 4 }, cards: { yellow: 2, yellowred: 0, red: 0 } },
       { team: { id: 541 }, league: { id: 2 }, games: { appearences: 5 }, goals: { total: 3, assists: null }, cards: { yellow: 1, yellowred: 1, red: null } },
     ] },
@@ -64,6 +64,19 @@ test("a player's numbers for the team, all competitions together", () => {
     ["p_762", 18, 9, 4, 3, 1],
     ["p_9", 2, null, null, null, null],
   ]);
+  assert.deepEqual(totals.map((x) => x.birthCountry), ["Brazil", null]);
+});
+
+test("the squad gets each player's birth country from the season's numbers", () => {
+  const squad = mapSquad([{ team: { id: 541 }, players: [
+    { id: 762, name: "Vinícius Júnior", number: 7, position: "Attacker" },
+    { id: 900, name: "Youngster", number: 40, position: "Midfielder" },
+  ] }]);
+  const totals = [{ player: { id: "p_762", name: "Vinícius Júnior" }, birthCountry: "Brazil" }];
+  const out = withBirthCountries(squad, totals);
+  assert.deepEqual(out.map((p) => [p.id, p.birthCountry]), [["p_762", "Brazil"], ["p_900", null]]);
+  assert.equal(out[0].number, 7, "the rest stays");
+  assert.deepEqual(withBirthCountries(squad, null).map((p) => p.birthCountry), [null, null], "numbers not there yet");
 });
 
 const HOUR = 3600 * 1000;
@@ -136,4 +149,22 @@ test("the team's players ranked like a competition's", () => {
   assert.deepEqual(ranked.yellowCards.map((l) => l.player.name), ["C"]);
   assert.deepEqual(ranked.redCards.map((l) => l.player.name), ["D"]);
   assert.equal(ranked.scorers[0].team.id, "t_541");
+});
+
+test("country names from the API find their region code", async () => {
+  const { regionCode } = await import("../../public/js/live/countries.js");
+  assert.equal(regionCode("Ukraine"), "UA");
+  assert.equal(regionCode("Côte d'Ivoire"), "CI");
+  assert.equal(regionCode("Korea Republic"), "KR");
+  assert.equal(regionCode("Congo DR"), "CD");
+  assert.equal(regionCode("Bosnia and Herzegovina"), "BA");
+  assert.equal(regionCode("Czech-Republic"), "CZ");
+  assert.equal(regionCode("Atlantis"), null);
+});
+
+test("every region code has its Armenian name", async () => {
+  const { ownRegionName, regionCode } = await import("../../public/js/live/countries.js");
+  assert.equal(ownRegionName(regionCode("Ukraine"), "am"), "Ուկրաինա");
+  assert.equal(ownRegionName(regionCode("Korea Republic"), "am"), "Հարավային Կորեա");
+  assert.equal(ownRegionName("UA", "fr"), null, "French comes from the browser");
 });

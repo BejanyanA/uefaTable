@@ -108,19 +108,20 @@ const GROUP_TITLES = {
   forward: "live_team_forwards",
 };
 
-// The coach, then the players by position: photo, name, shirt number and age.
+// The coach, then the players by position: photo, name and the country the
+// player was born in, shirt number and age.
 export function drawTeamSquad({ data }) {
   const nodes = [];
   if (data.coach) {
     nodes.push(el("h3", "lvd-section-title", t("live_team_coach")));
     const list = el("ul", "lvd-card lvc-leaders");
-    list.append(personRow(data.coach.name, data.coach.photo, null, null));
+    list.append(personRow({ name: data.coach.name, photo: data.coach.photo }));
     nodes.push(list);
   }
   for (const group of data.groups || []) {
     nodes.push(el("h3", "lvd-section-title", t(GROUP_TITLES[group.position] || "live_team_others")));
     const list = el("ul", "lvd-card lvc-leaders");
-    group.players.forEach((p, i) => list.append(personRow(p.name, p.photo, p.number, p.age, i < EAGER_PHOTOS)));
+    group.players.forEach((p, i) => list.append(personRow(p, i < EAGER_PHOTOS)));
     nodes.push(list);
   }
   return nodes.length > 0 ? nodes : [message(t("live_team_no_squad"))];
@@ -129,7 +130,7 @@ export function drawTeamSquad({ data }) {
 // The photos on the first screen load at once; the rest when scrolled to.
 const EAGER_PHOTOS = 10;
 
-function personRow(name, photoUrl, number, age, eager = false) {
+function personRow({ name, photo: photoUrl = null, number = null, age = null, birthCountry = null }, eager = false) {
   const row = el("li", "lvc-leader lvt-person");
   row.append(el("span", "lvc-rank lvt-number", Number.isInteger(number) ? String(number) : ""));
   const photo = el("img", "lvc-photo");
@@ -140,6 +141,8 @@ function personRow(name, photoUrl, number, age, eager = false) {
   photo.addEventListener("error", () => photo.classList.add("is-missing"), { once: true });
   const who = el("span", "lvc-who");
   who.append(el("span", "lvc-name", name));
+  // Where the player was born (owner, 2026-12-03), in the visitor's language.
+  if (birthCountry) who.append(el("span", "lvt-born", countryName(birthCountry)));
   row.append(photo, who);
   if (Number.isInteger(age)) row.append(el("span", "lvt-age", t("live_team_age", { n: age })));
   return row;

@@ -284,6 +284,9 @@ number included, with its longer form.
   page remembers the one before (`previous`). A match tapped on a team's
   page opens on the Live tab; Back brings the team back where it was
   (`behindTeam`).
+- **Squad:** coach, then players by position: shirt number, photo, name,
+  the country of birth under it (owner, 2026-12-03; from the season's player
+  numbers, so a player without any has none), age.
 - **Table tab:** every table the team is in (its league first), its row
   lighter. **Player stats:** the competition's rankings, without the team
   name under each player.

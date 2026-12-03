@@ -4,7 +4,7 @@
 // Pure functions: no fetch, no database, the time is passed in. These are the
 // rules every client would otherwise repeat, so they live here, once.
 
-import { POSITION, isOver, makeLeader } from "./model.js";
+import { POSITION, isOver, makeLeader, makeSquadPlayer } from "./model.js";
 
 // The team's side of a match, or null when it does not play in it.
 function sideOf(match, teamId) {
@@ -81,6 +81,13 @@ export function squadGroups(players) {
   return POSITION_ORDER
     .map((position) => ({ position, players: players.filter((p) => (p.position || null) === position).sort(byNumber) }))
     .filter((g) => g.players.length > 0);
+}
+
+// Each squad player's birth country, from the season's player numbers (the
+// squad list does not have it). Players not in those numbers keep null.
+export function withBirthCountries(players, totals) {
+  const born = new Map((totals || []).filter((x) => x.player?.id && x.birthCountry).map((x) => [x.player.id, x.birthCountry]));
+  return players.map((p) => makeSquadPlayer({ ...p, birthCountry: born.get(p.id) || p.birthCountry || null }));
 }
 
 // The team's players ranked as a competition's are (scorers, assists,
