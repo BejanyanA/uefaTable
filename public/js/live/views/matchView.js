@@ -12,10 +12,12 @@ import {
   dateParts, eventMinute, eventMinuteParts, familyName, initialName, kickoffDateTime, kickoffTime, localDate, matchStatus,
   scoreText, statShares, statText, updatedAgo,
 } from "../format.js";
+import { isMatchFavorite, toggleMatch } from "../favorites.js";
 import { createMatchStore } from "../matchStore.js";
 import { activeTimeZone, TIMEZONE_EVENT } from "../settings.js";
 import { INFO_PICTURES, ball, deviceLook, el, fadeRowEnds, icon, infoList, logo, message, showInRow, skeletonRows, tapTeam } from "./dom.js";
 import { enterSheet, leaveSheet, removeSheet, watchPullDown, watchSwipes } from "./sheet.js";
+import { repaintStar, starButton } from "./star.js";
 import { drawStandingsBlock } from "./table.js";
 
 // Info first, but a match opens on Summary (owner, 2026-11-29); Table right
@@ -119,7 +121,16 @@ function createView(container, id, preview, { tab = null, onTab = null, rise = t
   const track = el("div", "lvd-seg-track");
   track.append(seg);
   fadeRowEnds(seg);
-  bar.append(close, track, mini);
+  // The match's favorite star (owner, 2026-12-03), at the bar's right end.
+  // Until the match has loaded, the list's copy of it says which teams play.
+  const opened = {};
+  const matchNow = () => opened.self?.store?.state.data?.match || preview?.match || null;
+  const star = starButton({
+    className: "lvd-star",
+    isOn: () => isMatchFavorite(matchNow()),
+    toggle: () => { const m = matchNow(); if (m) toggleMatch(m); },
+  });
+  bar.append(close, track, star, mini);
   const body = el("div", "lvd-body");
   const head = el("section", "lvd-head");
   const note = el("div", "lv-note lvd-note");
@@ -151,13 +162,14 @@ function createView(container, id, preview, { tab = null, onTab = null, rise = t
     destroy() {},
   };
 
+  opened.self = self;
   root.dataset.tab = self.tab;
   // Statistics follow the device: iOS on Apple devices, Material (Android)
   // on Android (owner, 2026-11-29).
   root.dataset.look = deviceLook();
   drawTabs(self);
   listenForSwipes(self, body);
-  self.store = createMatchStore({ api, id, onChange: (state) => draw(self, state) });
+  self.store = createMatchStore({ api, id, onChange: (state) => { draw(self, state); repaintStar(star); } });
   self.store.start();
 
   const redraw = () => {

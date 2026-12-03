@@ -22,9 +22,10 @@ a promise and changes only by adding.
 
 - **Base:** `https://api.uefaresults.com` (production) or the dev API. All
   Live addresses start with `/live/v1/`.
-- **Reads are `GET`.** Public data needs no sign-in. Personal data (follows,
-  alerts) will need `Authorization: Bearer <token>`, the same token as the
-  rest of the API.
+- **Reads are `GET`.** Public data needs no sign-in. Personal data (a
+  visitor's favorites, later follows and alerts) needs
+  `Authorization: Bearer <token>`, the same token as the rest of the API.
+  The only write is saving one's own favorites (`POST`).
 - **Names and values are ours.** Nothing in a response depends on which data
   provider is behind the API.
 - **Ids are opaque text.** Store them and send them back unchanged. Do not
@@ -635,12 +636,85 @@ team). A player without any of the ranked thing is not in that ranking.
 `not_found` when no player has anything to rank.
 `meta.refreshAfterSeconds`: 43200.
 
+### Favorites (owner, 2026-12-03)
+
+A visitor stars teams, competitions and matches. The rule every client
+follows: **a match is a favorite when it was starred itself, or when one of
+its teams is a favorite and the match was not unstarred on its own.**
+Unstarring one match of a favorite team takes only that match away; the team
+and its other matches stay. A starred competition comes first in the lists
+(the day's list, right under Favorites; the Standings and Matches lists); its
+matches are not starred by it.
+
+Signed out, a client keeps the favorites on the device. Signed in, they are
+kept here, the same on every device; what was starred on the device before
+the first sign-in there joins the account, and signing out takes the
+account's favorites off the device.
+
+The favorites, as kept and as sent:
+
+```json
+{
+  "teams": [ { "id": "t_541", "name": "Real Madrid", "logo": "https://..." } ],
+  "competitions": [ "premier-league" ],
+  "matches": [ { "id": "m_1651661", "date": "2026-12-03" } ],
+  "except": [ { "id": "m_1570467", "date": "2026-11-30", "teams": ["t_540", "t_546"] } ]
+}
+```
+
+- `matches`: starred one by one; `date` is the UTC date of the kick-off.
+- `except`: matches of a favorite team unstarred one by one, with their two
+  teams (starring one of them again brings its matches back).
+- Limits: 50 teams, 50 competitions, 200 matches, 300 exceptions. Matches
+  and exceptions older than 30 days are dropped. Anything else in the body
+  is ignored; ids must be ids.
+
+### `GET /live/v1/favorites/matches`
+
+The favorite matches a list shows on top. The favorites come in the
+address, so this works the same signed in or not:
+`?teams=t_541,t_529&matches=m_1651661@2026-12-03&except=m_1570476`
+(at most 30 teams, 50 matches, 300 exceptions; one of `teams` or `matches`
+is needed, else `bad_request`).
+
+```json
+{
+  "data": {
+    "matches": [ { "id": "m_1651661", "competition": "copa-del-rey", "kickoff": "2026-12-03T18:00:00Z", "phase": "live", "home": { }, "away": { } } ],
+    "competitions": { "copa-del-rey": { "key": "copa-del-rey", "name": "Copa del Rey", "logo": "https://..." } }
+  }
+}
+```
+
+- `matches`: list matches (as in the day view, with `competition`), at most
+  20: those in play (by kick-off), then those to come within 7 days (soonest
+  first) plus each favorite team's next match however far, then those that
+  ended within 4 hours of their kick-off (latest first). Postponed and
+  cancelled ones are left out.
+- `competitions`: the competitions of those matches, by key.
+- Read from copies other screens keep anyway (a team's season of matches,
+  the day lists of the starred matches' dates within the kept days, the live
+  list); a team id we never listed is skipped.
+- `meta.refreshAfterSeconds`: 15 while one is in play, else until the next
+  kick-off (at most 600).
+
+### `GET /live/v1/me/favorites` and `POST /live/v1/me/favorites`
+
+The signed-in visitor's favorites (`Authorization: Bearer <token>`),
+`unauthorized` (401) without a valid token. `GET` gives them (empty lists
+for an account with none) with `updatedAt` (or `null`). `POST` replaces all
+of them with the JSON body (the shape above) and answers like `GET`. Errors:
+`bad_request` (not a JSON object), `too_large` (over 64 KB),
+`rate_limited` (over 60 saves a minute). `meta.refreshAfterSeconds`: 300.
+
 ### Still a sketch
 - Follows and alerts, signed-in only. What a user follows is stored by the API
   so the website and the apps agree.
 
 ## Change log
 
+- 2026-12-03: favorites: `GET /live/v1/favorites/matches`,
+  `GET` and `POST /live/v1/me/favorites` built on dev.
 - 2026-12-03: squad players have `birthCountry` and `birthFlag` (added
   fields).
 - 2026-12-03: `GET /live/v1/teams/{id}` and its `/matches`, `/squad` and

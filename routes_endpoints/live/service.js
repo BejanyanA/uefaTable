@@ -12,6 +12,7 @@ import {
 } from "./arrange.js";
 import { FEATURED, featuredCompetition, featuredIndex } from "./competitions.js";
 import { addDays, daysBetween, localDateOf, localDayWindow, utcDateOf, utcDatesOf } from "./day.js";
+import { cleanFavorites, datesToLookUp, pickFavoriteMatches } from "./favorites.js";
 import { detailsAnswer, detailsFreshFor, detailsRefreshSeconds, missingFreshFor } from "./details.js";
 import { isInPlay, isOver, makeSquadPlayer } from "./model.js";
 import { birthCountriesToAsk, formOf, oneNumberEach, rankPlayers, splitMatches, squadGroups, tableExcerpt, tablesOf, withBirthCountries } from "./team.js";
@@ -1034,5 +1035,101 @@ export async function getTeamPlayers(env, ctx, { id, now }) {
   return {
     data: { season, ...ranked },
     meta: meta({ fetchedAt: copy.fetchedAt, stale: copy.stale, refreshAfterSeconds: Math.round(fresh / SECOND) }),
+  };
+}
+
+// ---------------------------------------------------------------- favorites
+
+// GET /favorites/matches: the favorite matches the Live list shows on top
+// (owner, 2026-12-03). The favorites come in the query (readQuery in
+// favorites.js), so a visitor who is not signed in is served the same way.
+// It reads only stored copies that other screens keep anyway: each team's
+// season of matches (as its page), the day lists of the starred matches'
+// dates and the live list. A team nobody has shown costs no call.
+export async function getFavoriteMatches(env, ctx, { query, now }) {
+  const quota = await readQuota(env, now);
+  const season = currentSeason(now);
+
+  const teamCopies = await Promise.all(query.teams.map(async (id) => {
+    try {
+      await checkTeam(env, id);
+      return await loadTeamMatches(env, ctx, id, season, now, quota);
+    } catch {
+      return null;
+    }
+  }));
+  const dates = datesToLookUp(query.matches, now, DAYS_AHEAD);
+  const dayCopies = await Promise.all(dates.map((d) => loadDate(env, ctx, d, now, quota).catch(() => null)));
+
+  const wanted = new Set(query.matches.map((m) => m.id));
+  let found = [
+    ...teamCopies.flatMap((c) => c?.value.matches || []),
+    ...dayCopies.flatMap((c) => (c?.value.matches || []).filter((m) => wanted.has(m.id))),
+  ];
+  const competitions = Object.assign({}, ...teamCopies.map((c) => c?.value.competitions || {}), ...dayCopies.map((c) => c?.value.competitions || {}));
+  const parts = [...teamCopies, ...dayCopies].filter(Boolean);
+
+  if (found.some((m) => mayBeInPlay(m, now))) {
+    try {
+      const live = await loadLive(env, ctx, now, quota, { wait: false });
+      const fresher = new Map();
+      for (const e of live.value.ended || []) fresher.set(e.match.id, e.match);
+      for (const m of live.value.matches) fresher.set(m.id, m);
+      found = overlay(found, fresher);
+      Object.assign(competitions, live.value.competitions);
+      parts.push(live);
+    } catch {
+      // The stored copies are all there is.
+    }
+  }
+
+  const shown = pickFavoriteMatches(found, query, now);
+  const used = new Set(shown.map((m) => m.competition));
+  const oldParts = parts.filter((p) => p.stale);
+  const changing = parts.filter((p) => !(p.value?.matches?.length > 0 && p.value.matches.every(isOver)));
+  const fetchedAt = Math.min(now, ...(oldParts.length > 0 ? oldParts : changing).map((p) => p.fetchedAt));
+  return {
+    data: {
+      matches: shown.map(forList),
+      competitions: Object.fromEntries(Object.entries(competitions).filter(([key]) => used.has(key))),
+    },
+    meta: meta({
+      fetchedAt,
+      stale: oldParts.length > 0,
+      refreshAfterSeconds: shown.some((m) => mayBeInPlay(m, now)) ? LIVE_REFRESH_SECONDS : (dayRefreshSeconds(shown, now) ?? 600),
+    }),
+  };
+}
+
+// A signed-in visitor's favorites, the same on every device. One row per
+// account (db/migrations/003_live_favorites.sql).
+export async function getAccountFavorites(env, { userId, now }) {
+  const row = await env.core_data.prepare("SELECT body, updated_at FROM live_favorites WHERE user_id = ?").bind(userId).first();
+  let body = null;
+  try {
+    body = row ? JSON.parse(row.body) : null;
+  } catch {
+    body = null;
+  }
+  const favorites = cleanFavorites(body || {}, now);
+  const updatedAt = row?.updated_at || 0;
+  return {
+    data: { ...favorites, updatedAt: updatedAt ? new Date(updatedAt).toISOString().replace(/\.\d{3}Z$/, "Z") : null },
+    meta: meta({ fetchedAt: now, stale: false, refreshAfterSeconds: 300 }),
+  };
+}
+
+// The whole list replaces the stored one (the client keeps it and sends it
+// all on every change).
+export async function saveAccountFavorites(env, { userId, body, now }) {
+  const favorites = cleanFavorites(body, now);
+  if (!favorites) throw new LiveError("bad_request", 400);
+  await env.core_data.prepare(
+    `INSERT INTO live_favorites (user_id, body, updated_at) VALUES (?, ?, ?)
+     ON CONFLICT(user_id) DO UPDATE SET body = excluded.body, updated_at = excluded.updated_at`,
+  ).bind(userId, JSON.stringify(favorites), now).run();
+  return {
+    data: { ...favorites, updatedAt: new Date(now).toISOString().replace(/\.\d{3}Z$/, "Z") },
+    meta: meta({ fetchedAt: now, stale: false, refreshAfterSeconds: 300 }),
   };
 }

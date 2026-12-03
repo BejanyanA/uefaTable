@@ -1,0 +1,110 @@
+/* Favorites (owner, 2026-12-03): the star on a match row and in a sheet's
+ * bar (views/star.js), and the Favorites block on top of the day's list
+ * (dayView.js). Filled iOS yellow when starred, a faint outline otherwise. */
+
+.lv .lv-star,
+.lv .lvd-star {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.lv-star-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.lv .is-on > .lv-star-icon {
+  fill: currentColor;
+}
+
+/* On a row: at its right end, over the row's link, a 44px target. Phones
+   keep room for it on the right; the wide one-line rows have an empty
+   column there already. */
+.lv .lv-star {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--lv-radius);
+  background: none;
+  color: rgba(235, 235, 245, 0.3);
+  transform: translateY(-50%);
+}
+
+.lv .lv-star.is-on {
+  color: #ffd60a;
+}
+
+.lv .lv-star:focus-visible {
+  outline: 2px solid var(--lv-accent);
+  outline-offset: -4px;
+}
+
+.lv .lv-match.has-star {
+  padding-right: 2.75rem;
+}
+
+@container lv (min-width: 40rem) {
+  .lv .lv-match.has-star {
+    padding-right: 1rem;
+  }
+
+  .lv .lv-star {
+    right: 0.5rem;
+  }
+}
+
+@container lv (min-width: 60rem) {
+  .lv .lv-match.has-star {
+    padding-right: 1.25rem;
+  }
+}
+
+/* In a sheet's bar: the round glass button of the chevron (live-match.css),
+   on the right. */
+.lv .lvd-star {
+  margin-right: 0;
+  margin-left: 0.5rem;
+}
+
+.lv .lvd-star.is-on {
+  color: #ffd60a;
+}
+
+/* A competition's or a team's title stays in the middle: the star now
+   balances the chevron. */
+.lvs-bar:has(> .lvd-star) .lvs-sheet-title {
+  padding-right: 0;
+}
+
+/* The Favorites block's heading: a small star before the word. */
+.lv .lv-fav-mark {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: #ffd60a;
+}
+
+.lv .lv-fav-mark .lv-star-icon {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+/* A starred competition in the Standings and Matches lists. */
+.lv .lvs-fav-mark,
+.lv .lvs-fav-mark .lv-star-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.lv .lvs-fav-mark {
+  margin-right: 0.25rem;
+}

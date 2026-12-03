@@ -1,5 +1,5 @@
 // The Live menu on phones: a small iOS-style menu under the hamburger button
-// with Favorites (coming later) and Time zone, and the time zone sheet.
+// with Favorites and Time zone, and the time zone sheet.
 //
 // DOM only. The setting itself lives in ../settings.js.
 
@@ -85,7 +85,16 @@ export function toggleLiveMenu(button) {
   const zone = chosenTimeZone();
   const zoneValue = zone ? describeTimeZone(zone).city : t("live_tz_auto");
   menu.append(
-    row("star", t("live_favorites"), t("live_soon"), { disabled: true }),
+    // Favorites (owner, 2026-12-03): today's list from its top, where the
+    // Favorites block is.
+    row("star", t("live_favorites"), null, {
+      onClick: async () => {
+        closeMenu();
+        const [{ navigateTo }, { showFavorites }] = await Promise.all([import("../../modules/router.js"), import("./dayView.js")]);
+        navigateTo("livescores");
+        showFavorites();
+      },
+    }),
     row("globe", t("live_time_zone"), zoneValue, {
       onClick: () => { closeMenu(); openTimeZoneSheet(button); },
     }),

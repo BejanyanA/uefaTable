@@ -7,7 +7,7 @@ import { API_BASE } from "../services/config.js";
 
 const TIMEOUT_MS = 12000;
 
-async function get(path, params = {}) {
+async function get(path, params = {}, { token = null, body = undefined } = {}) {
   const url = new URL(API_BASE + path);
   for (const [name, value] of Object.entries(params)) {
     if (value !== null && value !== undefined && value !== "") url.searchParams.set(name, value);
@@ -15,8 +15,20 @@ async function get(path, params = {}) {
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const init = { signal: controller.signal };
+  // Only a visitor's own favorites need the sign-in token, and only saving
+  // them sends a body.
+  if (token || body !== undefined) {
+    init.headers = {};
+    if (token) init.headers.Authorization = `Bearer ${token}`;
+    if (body !== undefined) {
+      init.method = "POST";
+      init.headers["Content-Type"] = "application/json";
+      init.body = JSON.stringify(body);
+    }
+  }
   try {
-    const response = await fetch(url, { signal: controller.signal });
+    const response = await fetch(url, init);
     const body = await response.json().catch(() => null);
     if (body && body.success === true) return { ok: true, data: body.data, meta: body.meta || {} };
     return { ok: false, error: (body && body.error) || "unavailable" };
@@ -78,6 +90,22 @@ export function fetchCompetitionPlayers(key, season) {
 // league (`part` null), or one of its parts: "matches", "squad", "players".
 export function fetchTeam(id, part = null) {
   return get(`/live/v1/teams/${encodeURIComponent(id)}${part ? `/${part}` : ""}`);
+}
+
+// The favorite matches the Live list shows on top. `query`: { teams,
+// matches, except } as the address wants them (favorites.js, queryOf).
+export function fetchFavoriteMatches(query) {
+  return get("/live/v1/favorites/matches", query);
+}
+
+// A signed-in visitor's favorites, kept on our server.
+export function fetchMyFavorites(token) {
+  return get("/live/v1/me/favorites", {}, { token });
+}
+
+// All of a signed-in visitor's favorites, replacing the kept ones.
+export function saveMyFavorites(token, favorites) {
+  return get("/live/v1/me/favorites", {}, { token, body: favorites });
 }
 
 // Start fetching a match the visitor is about to open.

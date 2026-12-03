@@ -99,6 +99,7 @@ routes_endpoints/live/
   details.js         Pure: the match details answer, player marks, its fresh times
   model.js           Our shapes: builders and checks for match, team, event, competition
   competitions.js    The competitions we feature: our keys, names, order
+  favorites.js       Pure: what a visitor may keep, which favorite matches show
   cache.js           Stored copies in D1, one refresher at a time
   providers/
     index.js         Picks the provider named in env.LIVE_PROVIDER
@@ -190,6 +191,7 @@ public/js/live/
   matchStore.js  The same for one match's details. No DOM
   format.js    Small pure helpers: local time, phase -> text key, score text
   settings.js  The visitor's settings on this device (time zone); no drawing
+  favorites.js The visitor's favorites: device copy, account sync, the match rule
   views/       DOM only: dayView.js, matchView.js, dom.js (shared helpers),
                later standingsTable.js, picker.js ...
   headerTabs.js  DOM only: the tabs at the top of the screen, Back and menu buttons

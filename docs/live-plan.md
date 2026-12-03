@@ -400,13 +400,30 @@ can take about a second for a match nobody has opened yet.
 - [ ] **Owner:** try it on a real iPhone
 - [ ] Production: the API deploy and the site push, each on the owner's yes
 
-## Favorites (owner asked, to be built later)
+## Favorites (owner, 2026-12-03)
 
-- [ ] Favorites entry in the phone menu is there, marked "Soon"
-- [ ] Decide with the owner what a favorite is (team, competition, match)
-      and where favorites show (top of the day view, own list)
-- [ ] Stored on the server for signed-in users (`live-architecture`), on the
-      device otherwise
+- [x] What a favorite is (owner): a team, a competition or a match, each with
+      a star. A favorite team's matches are favorites too; unstarring one
+      match leaves the team and its other matches. A starred competition's
+      groups come first (owner's choice), its matches are not starred.
+- [x] Where they are kept (owner's choice, "Account and device"): on our
+      server for signed-in visitors (`live_favorites`, migration 003, applied
+      to dev), on the device otherwise; device favorites join the account at
+      the first sign-in there
+- [x] `GET /live/v1/favorites/matches`, `GET`/`POST /live/v1/me/favorites`
+- [x] Stars on every match row, and in the bar of a match's, a team's and a
+      competition's sheet
+- [x] A Favorites block on top of today's list (in play only under Live),
+      starred competitions first there and in the Standings and Matches
+      lists; the phone menu's Favorites opens today's list at its top
+- [x] Checked on the local site with the dev API: desktop and 375 px,
+      English and Armenian, signed out; the account part by tests against
+      the server's rules (no test account used)
+- [ ] **Owner:** try it signed in, on two devices
+- [ ] **Owner:** the new French and Armenian texts (`docs/texts-to-review.md`,
+      section 11)
+- [ ] Production: migration 003, the API deploy and the site push, each on
+      the owner's yes
 
 ## Stage 6: follows and in-site alerts (optional)
 
@@ -503,3 +520,5 @@ can take about a second for a match nobody has opened yet.
 - 2026-12-03: a team's page (Overview, Matches, Table, Squad, Player stats),
   opened by tapping a team anywhere on Live; the match's Table tab after
   Summary (owner). On dev.
+- 2026-12-03: favorites built on dev (teams, competitions, matches; device
+  and account; Favorites block on top of today's list).

@@ -65,12 +65,14 @@ identical.
 | A team's page (the sheet) and its tabs' content | `showTeam`, `hideTeam`, `isTeamOpen`; `drawTeamOverview`, `drawTeamMatches`, `drawTeamSquad` | `views/teamView.js`, `views/teamTabs.js` |
 | A sheet that rises, closes with the chevron or a pull down, swipes between tabs | `enterSheet`, `leaveSheet`, `removeSheet`, `watchPullDown`, `watchSwipes` | `views/sheet.js` |
 | A competition's tabs content (overview, rounds, players, team stats) | `drawOverviewTab`, `drawMatchesTab`, `drawPlayersTab`, `drawTeamsTab` | `views/competitionTabs.js` |
+| The favorite star (a match row, a sheet's bar) and the small star mark; every star repaints itself on a change | `starButton({ isOn, toggle, className })`, `favoriteMark(className)`, `repaintStar` | `views/star.js` |
+| The visitor's favorites (device and account), the match rule, the Live list's query | `isMatchFavorite`, `isTeamFavorite`, `isCompetitionFavorite`, `toggleMatch` / `toggleTeam` / `toggleCompetition`, `favoritesQuery`, `onFavoritesChange`, `syncFavorites` | `favorites.js` |
 | Calls to our Live API | `fetch...` functions | `api.js` |
 | The competitions we feature (keys, names, order, which have a table, French and Armenian search names) - used by the Live API and the site's server worker | `COMPETITIONS` | `public/js/shared/competitions.js` |
 | A Live page's head for search engines (title, description, heading, canonical, language links, structured data) for the Live screens and each competition's table and fixtures page | `livePageHead`, `liveScreenHead`, `liveCompetitionHead`, `liveScreenJsonLd`, `allLivePages` | `public/js/shared/liveSeo.js` |
 
 Shared CSS classes (style them once, there): `.lv-match` and its parts
-(live-day.css), `.lvd-seg-track` / `.lvd-seg` / `.lvd-seg-button`,
+(live-day.css), `.lv-star` / `.lvd-star` / `.lv-fav-mark` (live-favorites.css), `.lvd-seg-track` / `.lvd-seg` / `.lvd-seg-button`,
 `.lvd-card`, `.lvd-section-title`, `.lvd-st-*` table parts, `.lvd-close`
 (live-match.css), `.lvc-*` ranking rows (live-standings.css), `.lv-message`,
 `.lv-skel-row`, `.lv-team-tap` and the team page's `.lvt-*` (live-team.css).

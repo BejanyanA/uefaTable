@@ -1,6 +1,6 @@
 ---
 name: live-match-screen
-description: How the Live match details screen of uefaresults.com works and what the owner decided about it - the sheet that rises when a match row is tapped and its chevron close, the Info / Summary / Table / Lineups / Statistics tabs and their ?tab= address, tab swipes, the small score bar, the Lineups pitch (photos, names, signs, goalkeepers, lines, edge to edge), substitutions and injuries, the Table tab (All / Home / Away / Form, pinned header, sideways numbers, PTS band, zone lines and legend), the Standings and Matches tabs (competition lists in the visitor's own order, each competition in the same sheet), and a team's page opened by tapping a team (?team=, Overview / Matches / Table / Squad / Player stats). Use this whenever you change or review public/js/live/views/matchView.js, table.js, sheet.js, standingsView.js, teamView.js, teamTabs.js, live-match.css, live-standings.css, live-team.css, the match routing in liveData.js, or anything a visitor sees after tapping a match, and when the owner mentions the match screen, standings, league order, zone lines (Champions League / Europa League / relegation places), the pitch, line-ups, player photos or names, the match table, tabs, swiping, the sheet or closing a match. Read it before touching that code: many details there are deliberate fixes.
+description: How the Live match details screen of uefaresults.com works and what the owner decided about it - the sheet that rises when a match row is tapped and its chevron close, the Info / Summary / Table / Lineups / Statistics tabs and their ?tab= address, tab swipes, the small score bar, the Lineups pitch (photos, names, signs, goalkeepers, lines, edge to edge), substitutions and injuries, the Table tab (All / Home / Away / Form, pinned header, sideways numbers, PTS band, zone lines and legend), the Standings and Matches tabs (competition lists in the visitor's own order, each competition in the same sheet), a team's page opened by tapping a team (?team=, Overview / Matches / Table / Squad / Player stats), and the favorite stars and the Favorites block on top of the Live list. Use this whenever you change or review public/js/live/views/matchView.js, table.js, sheet.js, standingsView.js, teamView.js, teamTabs.js, live-match.css, live-standings.css, live-team.css, the match routing in liveData.js, or anything a visitor sees after tapping a match, and when the owner mentions the match screen, standings, league order, zone lines (Champions League / Europa League / relegation places), the pitch, line-ups, player photos or names, the match table, tabs, swiping, the sheet or closing a match. Read it before touching that code: many details there are deliberate fixes.
 ---
 
 # The Live match screen
@@ -300,7 +300,30 @@ number included, with its longer form.
   (`sideScroll` in table.js): captured at once, the click of a plain press
   went to the table and the row's team never opened.
 
-## 8. Pitfalls already met
+## 8. Favorites (owner, 2026-12-03)
+
+- **A star on every match row** (`buildRow` adds it, `views/star.js`), at
+  the row's right end over the row's link: phones keep 2.75rem for it on the
+  right, the wide one-line rows put it in their empty last column. Filled
+  iOS yellow (#ffd60a) when a favorite, a faint outline otherwise.
+- **A star in the bar** of a match's (after the tabs), a team's and a
+  competition's sheet (on the right, the chevron's round glass button,
+  `.lvd-star`); the title stays centred.
+- The rules (a favorite team's matches are favorites; unstarring one match
+  leaves the rest) live in `favorites.js` and on the server
+  (`routes_endpoints/live/favorites.js`); a view never decides them.
+- **The Favorites block** on top of today's list (`dayView.js`): in play
+  only under Live; its own answer (`GET /favorites/matches`), refreshed when
+  the API says. When it grows or shrinks while the visitor is scrolled into
+  the list, the list is moved back so nothing shifts under the finger
+  (`anchorOf` / `keepAnchor`; the site scrolls on the body).
+- Starred competitions first: in the day's list under Favorites, and in the
+  Standings and Matches lists with a small star (`ordered` in
+  standingsView.js).
+- The Live menu's Favorites opens today's whole list at its top
+  (`showFavorites` in dayView.js).
+
+## 9. Pitfalls already met
 
 - Every button and link in `.lv` has `touch-action: manipulation`. Without
   it two quick taps (Sort then Save, a tab then another) zoom the page in

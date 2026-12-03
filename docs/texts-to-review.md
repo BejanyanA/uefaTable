@@ -252,3 +252,14 @@ is "ԱՄՆ" (as already on the site). Two new names in all three languages:
 | --- | --- | --- |
 | Wales | Pays de Galles | Ուելս |
 | Northern Ireland | Irlande du Nord | Հյուսիսային Իռլանդիա |
+
+## 11. Favorites (written on 2026-12-03)
+
+The star on matches, teams and competitions, and the block on top of the
+Live list. "Favorites" was already in the Live menu; the other two are new.
+"Soon" next to it in the menu is gone.
+
+| English | French | Armenian |
+| --- | --- | --- |
+| Add to favorites | Ajouter aux favoris | Ավելացնել ընտրյալներին |
+| Remove from favorites | Retirer des favoris | Հեռացնել ընտրյալներից |

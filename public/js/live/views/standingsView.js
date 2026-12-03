@@ -16,12 +16,14 @@
 import { currentLang } from "../../modules/LanguageManager.js";
 import { countryName as country, t } from "../texts.js";
 import * as api from "../api.js";
+import { isCompetitionFavorite, onFavoritesChange, toggleCompetition } from "../favorites.js";
 import { activeTimeZone } from "../settings.js";
 import {
   drawMatchesTab, drawOverviewTab, drawPlayersTab, drawTeamsTab, hasPlayers, hasTeamStats, warmPlayerPhotos,
 } from "./competitionTabs.js";
 import { el, fadeRowEnds, icon, logo, message, showInRow, skeletonRows } from "./dom.js";
 import { enterSheet, leaveSheet, removeSheet, watchPullDown, watchSwipes } from "./sheet.js";
+import { favoriteMark, starButton } from "./star.js";
 import { drawStandingsBlock } from "./table.js";
 
 // What differs between the two tabs that use this view.
@@ -133,7 +135,10 @@ function ordered(competitions, saved) {
     ...competitions.map((c) => c.key).filter((key) => !FIRST.includes(key)),
   ];
   const keys = saved ? [...saved.filter((key) => byKey.has(key)), ...defaults.filter((key) => !saved.includes(key))] : defaults;
-  return keys.map((key) => byKey.get(key));
+  // Starred competitions first (owner, 2026-12-03), each keeping its place
+  // among them.
+  const list = keys.map((key) => byKey.get(key));
+  return [...list.filter((c) => isCompetitionFavorite(c.key)), ...list.filter((c) => !isCompetitionFavorite(c.key))];
 }
 
 // ---------------------------------------------------------------- view
@@ -180,8 +185,11 @@ function createView(container, mode) {
     if (self.sheet) { drawSheetHead(self); drawSheet(self); }
   };
   document.addEventListener("app:language-changed", redraw);
+  // A competition starred or unstarred in its sheet moves in the list.
+  const stopFavorites = onFavoritesChange(() => { if (self.status === "ready") drawList(self); });
   self.destroy = () => {
     document.removeEventListener("app:language-changed", redraw);
+    stopFavorites();
     closeSheet(self);
     root.remove();
   };
@@ -240,7 +248,9 @@ function drawRow(self, competition, list) {
     // click can open it in a new tab.
     const link = el("a", "lvs-link");
     link.href = `/${currentLang}/${self.settings.route}?league=${encodeURIComponent(competition.key)}`;
-    link.append(...parts, chevronRight());
+    link.append(...parts);
+    if (isCompetitionFavorite(competition.key)) link.append(favoriteMark("lv-fav-mark lvs-fav-mark"));
+    link.append(chevronRight());
     link.addEventListener("click", (e) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
@@ -347,7 +357,10 @@ function setLeague(self, key, tab = null, rise = true) {
   // Pulled down from the top, it closes as the chevron does.
   watchPullDown(root, leave);
   const title = el("div", "lvs-sheet-title");
-  bar.append(close, title);
+  // The competition's favorite star (owner, 2026-12-03): a starred
+  // competition comes first in the lists, its matches are not starred.
+  const star = starButton({ className: "lvd-star", isOn: () => isCompetitionFavorite(key), toggle: () => toggleCompetition(key) });
+  bar.append(close, title, star);
   const body = el("div", "lvd-body");
   // The competition's tabs, as the match screen's: a grey track whose row
   // scrolls and fades at its ends when the words do not fit.

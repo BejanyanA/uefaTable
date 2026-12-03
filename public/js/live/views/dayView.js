@@ -8,16 +8,25 @@
 import { currentLang } from "../../modules/LanguageManager.js";
 import { countryName as country, t } from "../texts.js";
 import * as api from "../api.js";
-import { dateParts, daysInRange, isInPlay, updatedAgo } from "../format.js";
+import { favoritesQuery, isCompetitionFavorite, onFavoritesChange, syncFavorites } from "../favorites.js";
+import { dateParts, daysInRange, isInPlay, localDate, updatedAgo } from "../format.js";
 import { activeTimeZone, TIMEZONE_EVENT } from "../settings.js";
 import { createDayStore } from "../store.js";
-import { el, logo, message, skeletonRows } from "./dom.js";
+import { el, icon, logo, message, skeletonRows } from "./dom.js";
 import { buildRow, updateRow } from "./matchRow.js";
+import { favoriteMark } from "./star.js";
 
 const SKELETON_ROWS = 9;
 // Competitions the visitor closed, remembered on this device.
 const COLLAPSED_KEY = "live_collapsed_v1";
 const MAX_COLLAPSED = 200;
+// The Favorites block (owner, 2026-12-03) opens and closes like a
+// competition, remembered under this key.
+const FAVORITES_KEY = "__favorites";
+// The Favorites block is asked for again at least this often, and never
+// more often than the live scores.
+const FAVORITES_MAX_WAIT_S = 600;
+const FAVORITES_MIN_WAIT_S = 15;
 
 let view = null;
 
@@ -41,6 +50,30 @@ export function showDay(container, { date = null, onPickDate, onOpenMatch, match
   view.onOpenLeague = onOpenLeague;
   view.leagueLink = leagueLink;
   view.store.show(date);
+  // Signed in or out since the last look: the favorites follow the account.
+  syncFavorites();
+}
+
+// The Live menu's Favorites: today's whole list (not only the matches in
+// play) from its top, where the Favorites block is. Done as soon as the
+// day is on screen.
+let favoritesAsked = false;
+
+export function showFavorites() {
+  favoritesAsked = true;
+  if (view) view.redraw?.();
+}
+
+function answerFavoritesAsk(self, state) {
+  if (!favoritesAsked || state.status !== "ready") return;
+  favoritesAsked = false;
+  self.filter = "all";
+  self.filterChosen = true;
+  if (state.requestedDate) {
+    self.onPickDate?.(null);
+    return;
+  }
+  document.body.scrollTo({ top: 0, behavior: "instant" });
 }
 
 // Stop refreshing and remove the view (the visitor left the tab).
@@ -77,6 +110,9 @@ function createView(container, onPickDate) {
     groups: new Map(),   // competition key -> { section, button, live, total, sr }
     collapsed: readCollapsed(),
     drawnKey: "",        // what the list currently shows, to know when to rebuild
+    // The Favorites block: its answer, the question it answers, its timer.
+    fav: { data: null, query: "", timer: null, asking: 0 },
+    favRows: new Map(),  // match id -> row, in the Favorites block
     store: null,
     destroy() {},
   };
@@ -106,14 +142,31 @@ function createView(container, onPickDate) {
   };
   document.addEventListener(TIMEZONE_EVENT, onTimeZone);
 
-  const onVisibility = () => self.store.setVisible(document.visibilityState === "visible");
-  const onLanguage = () => { self.drawnKey = ""; draw(self, self.store.state, {}, { bar, note, filters, list, announcer }); };
+  const redraw = () => draw(self, self.store.state, {}, { bar, note, filters, list, announcer });
+  self.redraw = redraw;
+  const onVisibility = () => {
+    const visible = document.visibilityState === "visible";
+    self.store.setVisible(visible);
+    if (visible) {
+      syncFavorites();
+      askFavorites(self);
+    } else {
+      clearTimeout(self.fav.timer);
+    }
+  };
+  const onLanguage = () => { self.drawnKey = ""; redraw(); };
+  // A star tapped anywhere: the block asks again, starred competitions move.
+  const stopFavorites = onFavoritesChange(() => { askFavorites(self); redraw(); });
+  askFavorites(self);
   const clock = setInterval(() => drawNote(self.store.state, note), 30000);
   document.addEventListener("visibilitychange", onVisibility);
   document.addEventListener("app:language-changed", onLanguage);
 
   self.destroy = () => {
     self.store.stop();
+    stopFavorites();
+    clearTimeout(self.fav.timer);
+    self.fav.asking += 1;
     clearInterval(clock);
     document.removeEventListener("visibilitychange", onVisibility);
     document.removeEventListener("app:language-changed", onLanguage);
@@ -141,6 +194,7 @@ function draw(self, state, change, parts) {
     }
   }
 
+  answerFavoritesAsk(self, state);
   drawDayBar(self, state, bar, parts);
   drawFilters(self, state, filters, parts);
   drawNote(state, note);
@@ -162,17 +216,31 @@ function draw(self, state, change, parts) {
   // language, a filter, matches added or removed). A score refresh touches
   // just the rows it concerns, so nothing moves under the finger.
   const groups = visibleGroups(state.data, self.filter);
-  const key = [state.data.date, currentLang, self.filter, groups.map((g) => `${g.competition.key}:${g.matches.map((m) => m.id).join(",")}`).join("|")].join("#");
+  const favorites = favoritesShown(self, state.data);
+  const key = [
+    state.data.date, currentLang, self.filter,
+    favorites.map((m) => m.id).join(","),
+    groups.map((g) => `${g.competition.key}:${g.matches.map((m) => m.id).join(",")}`).join("|"),
+  ].join("#");
   if (key !== self.drawnKey) {
+    // The list is rebuilt: what the visitor is looking at stays where it is
+    // on screen, even when the Favorites block above it grows or shrinks.
+    const anchor = sameDay(self, state.data) ? anchorOf(self) : null;
     self.drawnKey = key;
+    self.drawnDate = state.data.date;
     self.rows.clear();
     self.groups.clear();
+    self.favRows.clear();
+    const nodes = favorites.length > 0 ? [drawFavorites(self, favorites)] : [];
     if (groups.length === 0) {
-      list.replaceChildren(message(t(self.filter === "live" ? "live_no_live_matches" : "live_no_matches"), null, null, { className: "lv-message", picture: emptyArt() }));
+      nodes.push(message(t(self.filter === "live" ? "live_no_live_matches" : "live_no_matches"), null, null, { className: "lv-message", picture: emptyArt() }));
     } else {
-      list.replaceChildren(...groups.map((group) => drawGroup(self, group)));
+      nodes.push(...groups.map((group) => drawGroup(self, group)));
     }
+    list.replaceChildren(...nodes);
+    if (anchor) keepAnchor(self, anchor);
     updateCounts(self, state.data);
+    updateFavoriteCount(self, favorites);
     return;
   }
 
@@ -182,7 +250,129 @@ function draw(self, state, change, parts) {
       if (row) updateRow(row, match, change.changedScores?.has(match.id), announcer, self.tz);
     }
   }
+  for (const match of favorites) {
+    const row = self.favRows.get(match.id);
+    // Its score is announced once, by its competition's row.
+    if (row) updateRow(row, match, false, null, self.tz);
+  }
   updateCounts(self, state.data);
+  updateFavoriteCount(self, favorites);
+}
+
+function sameDay(self, data) {
+  return self.drawnDate === data.date;
+}
+
+// The first competition at least partly on screen, and how far from the top
+// of the screen it is. Only once the list's top has scrolled away: at the
+// top, a Favorites block that arrives is meant to be seen.
+function anchorOf(self) {
+  const list = self.root.querySelector(".lv-list");
+  if (!list || list.getBoundingClientRect().top >= 0) return null;
+  for (const [key, group] of self.groups) {
+    if (key === FAVORITES_KEY) continue;
+    const box = group.section.getBoundingClientRect();
+    if (box.bottom > 0) return box.top > window.innerHeight ? null : { key, top: box.top };
+  }
+  return null;
+}
+
+function keepAnchor(self, anchor) {
+  const group = self.groups.get(anchor.key);
+  if (!group) return;
+  const moved = group.section.getBoundingClientRect().top - anchor.top;
+  // The site scrolls on the body (liveData.js, scrollToY); the window stays
+  // at its top.
+  if (Math.abs(moved) >= 1) document.body.scrollBy({ top: moved, behavior: "instant" });
+}
+
+// ---------------------------------------------------------------- favorites
+
+// Ask the API for the favorite matches (owner, 2026-12-03), and again when
+// it says to, while the screen is in view. Nothing is asked without
+// favorites.
+function askFavorites(self) {
+  clearTimeout(self.fav.timer);
+  const query = favoritesQuery();
+  const text = query ? JSON.stringify(query) : "";
+  if (text !== self.fav.query) {
+    self.fav.query = text;
+    self.fav.data = null;
+  }
+  if (!query) {
+    self.redraw?.();
+    return;
+  }
+  if (document.visibilityState === "hidden") return;
+  const asking = ++self.fav.asking;
+  api.fetchFavoriteMatches(query).then((result) => {
+    if (asking !== self.fav.asking || text !== self.fav.query) return;
+    if (result.ok) self.fav.data = result.data;
+    const wait = result.ok && Number.isFinite(result.meta?.refreshAfterSeconds) ? result.meta.refreshAfterSeconds : 60;
+    self.fav.timer = setTimeout(() => askFavorites(self), Math.min(FAVORITES_MAX_WAIT_S, Math.max(FAVORITES_MIN_WAIT_S, wait)) * 1000);
+    self.redraw?.();
+  });
+}
+
+// What the Favorites block shows: only above today's matches; under the
+// Live filter, only the favorite matches in play. A match the day's list
+// has fresher (a score refreshed every few seconds) is shown from there.
+function favoritesShown(self, data) {
+  if (!self.fav.data || !data || data.date !== data.today) return [];
+  const fresher = new Map(data.groups.flatMap((g) => g.matches).map((m) => [m.id, m]));
+  const list = self.fav.data.matches.map((m) => {
+    const day = fresher.get(m.id);
+    return day ? { ...m, ...day, competition: m.competition } : m;
+  });
+  return self.filter === "live" ? list.filter(isInPlay) : list;
+}
+
+function drawFavorites(self, matches) {
+  const collapsed = self.collapsed.has(FAVORITES_KEY);
+  const section = el("section", "lv-group lv-fav-group");
+  if (collapsed) section.classList.add("is-collapsed");
+  const head = el("h3", "lv-group-head");
+  const button = el("button", "lv-group-toggle");
+  button.type = "button";
+  button.setAttribute("aria-expanded", String(!collapsed));
+  const names = el("span", "lv-group-names");
+  names.append(el("span", "lv-group-name", t("live_favorites")));
+  const { count, live, total, sr } = countParts();
+  button.append(favoriteMark(), names, count, sr, chevronIcon());
+  button.addEventListener("click", () => setCollapsed(self, FAVORITES_KEY, !self.collapsed.has(FAVORITES_KEY)));
+  head.append(button);
+
+  const list = el("ul", "lv-matches");
+  list.id = "lv-group-favorites";
+  button.setAttribute("aria-controls", list.id);
+  const competitions = self.fav.data?.competitions || {};
+  const today = self.store.state.data?.today;
+  for (const match of matches) {
+    const competition = competitions[match.competition] || null;
+    // Matches of other days carry their day over the time.
+    const row = buildRow(match, {
+      href: self.matchLink ? self.matchLink(match.id, null) : "#",
+      timeZone: self.tz,
+      showDate: localDate(match.kickoff, self.tz) !== today,
+      onOpen: () => self.onOpenMatch?.(match.id, null, { match, competition }),
+    });
+    self.favRows.set(match.id, row);
+    list.append(row.node);
+  }
+  section.append(head, list);
+  self.groups.set(FAVORITES_KEY, { section, button, live, total, sr, text: "", lang: "" });
+  return section;
+}
+
+function updateFavoriteCount(self, matches) {
+  const shown = self.groups.get(FAVORITES_KEY);
+  if (!shown) return;
+  const live = matches.filter(isInPlay).length;
+  const total = matches.length;
+  shown.live.textContent = String(live);
+  shown.live.classList.toggle("has-live", live > 0);
+  shown.total.textContent = `/${total}`;
+  shown.sr.textContent = t("live_count_title", { live, total });
 }
 
 // ---------------------------------------------------------------- open / closed competitions
@@ -235,10 +425,15 @@ function updateCounts(self, data) {
 }
 
 function visibleGroups(data, filter) {
-  if (filter !== "live") return data.groups;
-  return data.groups
-    .map((g) => ({ ...g, matches: g.matches.filter(isInPlay) }))
-    .filter((g) => g.matches.length > 0);
+  const groups = filter !== "live"
+    ? data.groups
+    : data.groups
+      .map((g) => ({ ...g, matches: g.matches.filter(isInPlay) }))
+      .filter((g) => g.matches.length > 0);
+  // Starred competitions first, right under Favorites (owner, 2026-12-03),
+  // in the API's order among them.
+  const starred = groups.filter((g) => isCompetitionFavorite(g.competition.key));
+  return starred.length === 0 ? groups : [...starred, ...groups.filter((g) => !isCompetitionFavorite(g.competition.key))];
 }
 
 function drawDayBar(self, state, bar, viewParts) {
@@ -426,6 +621,20 @@ function drawNote(state, note) {
   note.textContent = old || state.error ? t(ago.key, { n: ago.n }) : "";
 }
 
+// live / total, shown while a group is closed. Screen readers get it in words.
+function countParts() {
+  const count = el("span", "lv-group-count");
+  count.setAttribute("aria-hidden", "true");
+  const live = el("span", "lv-group-count-live");
+  const total = el("span", "lv-group-count-total");
+  count.append(live, total);
+  return { count, live, total, sr: el("span", "lv-sr") };
+}
+
+function chevronIcon() {
+  return icon('<path d="M6 9l6 6 6-6"/>', "lv-group-chevron", { strokeWidth: 2.4 });
+}
+
 function drawGroup(self, group) {
   const { competition } = group;
   const key = competition.key;
@@ -448,24 +657,8 @@ function drawGroup(self, group) {
   const place = competition.country ? country(competition.country.name) : (competition.featured ? "" : t("live_international"));
   if (place) names.append(el("span", "lv-group-country", place));
 
-  // live / total, shown while closed. Screen readers get it in words.
-  const count = el("span", "lv-group-count");
-  count.setAttribute("aria-hidden", "true");
-  const live = el("span", "lv-group-count-live");
-  const total = el("span", "lv-group-count-total");
-  count.append(live, total);
-  const sr = el("span", "lv-sr");
-
-  const chevron = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  chevron.setAttribute("class", "lv-group-chevron");
-  chevron.setAttribute("viewBox", "0 0 24 24");
-  chevron.setAttribute("fill", "none");
-  chevron.setAttribute("stroke", "currentColor");
-  chevron.setAttribute("stroke-width", "2.4");
-  chevron.setAttribute("stroke-linecap", "round");
-  chevron.setAttribute("stroke-linejoin", "round");
-  chevron.setAttribute("aria-hidden", "true");
-  chevron.innerHTML = '<path d="M6 9l6 6 6-6"/>';
+  const { count, live, total, sr } = countParts();
+  const chevron = chevronIcon();
 
   button.addEventListener("click", () => setCollapsed(self, key, !self.collapsed.has(key)));
   if (withTable) {

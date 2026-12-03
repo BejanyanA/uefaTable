@@ -88,7 +88,8 @@ body.live-sheet-coming #leaguesWidgetContainer > .lv:not(.lvd) {
 
 /* The chevron that takes the match down, before the tabs: the round iOS
    button (round on purpose, like the Back button; corner-radius skill). */
-.lv .lvd-close {
+.lv .lvd-close,
+.lv .lvd-star {
   flex: none;
   display: grid;
   place-items: center;
@@ -112,7 +113,8 @@ body.live-sheet-coming #leaguesWidgetContainer > .lv:not(.lvd) {
   -webkit-tap-highlight-color: transparent;
 }
 
-.lv .lvd-close:active {
+.lv .lvd-close:active,
+.lv .lvd-star:active {
   background: rgba(120, 120, 128, 0.36);
 }
 
@@ -122,7 +124,8 @@ body.live-sheet-coming #leaguesWidgetContainer > .lv:not(.lvd) {
 }
 
 @media (hover: hover) {
-  .lv .lvd-close:hover {
+  .lv .lvd-close:hover,
+  .lv .lvd-star:hover {
     background: rgba(120, 120, 128, 0.36);
   }
 }

@@ -11,10 +11,12 @@
 import { currentLang } from "../../modules/LanguageManager.js";
 import { countryName, t } from "../texts.js";
 import * as api from "../api.js";
+import { isTeamFavorite, toggleTeam } from "../favorites.js";
 import { TIMEZONE_EVENT, activeTimeZone } from "../settings.js";
 import { drawPlayersTab, hasPlayers, warmPlayerPhotos } from "./competitionTabs.js";
 import { el, fadeRowEnds, icon, logo, message, showInRow, skeletonRows } from "./dom.js";
 import { enterSheet, leaveSheet, removeSheet, watchPullDown, watchSwipes } from "./sheet.js";
+import { starButton } from "./star.js";
 import { drawStandingsBlock } from "./table.js";
 import { drawTeamMatches, drawTeamOverview, drawTeamSquad } from "./teamTabs.js";
 
@@ -98,7 +100,14 @@ function createSheet(container, id, team, tab, rise, handlers) {
   close.addEventListener("click", leave);
   watchPullDown(root, leave);
   const title = el("div", "lvs-sheet-title");
-  bar.append(close, title);
+  // The team's favorite star (owner, 2026-12-03): its matches become
+  // favorites too.
+  const star = starButton({
+    className: "lvd-star",
+    isOn: () => isTeamFavorite(id),
+    toggle: () => toggleTeam(parts.get(keyOf("overview", id))?.data?.team || self.team || { id }),
+  });
+  bar.append(close, title, star);
   const body = el("div", "lvd-body");
   const track = el("div", "lvd-seg-track lvc-tabs");
   const seg = el("div", "lvd-seg");

@@ -6,7 +6,9 @@ import { currentLang } from "../../modules/LanguageManager.js";
 import { t } from "../texts.js";
 import * as api from "../api.js";
 import { kickoffTime, localDate, matchStatus, redCards, scoreText, shortDate } from "../format.js";
+import { isMatchFavorite, toggleMatch } from "../favorites.js";
 import { el, logo } from "./dom.js";
+import { starButton } from "./star.js";
 
 // How long a row stays highlighted after its score changes.
 const FLASH_MS = 2200;
@@ -24,6 +26,7 @@ function drawSide(parts, which) {
 // `showDate`: the day ("5 Dec") on a small line above the time, for
 // lists that run over several days (a competition's rounds, owner
 // 2026-11-30). It sits in data-date, so updateRow never touches it.
+// Every row has the favorite star at its right end (owner, 2026-12-03).
 export function buildRow(match, { href = "#", onOpen = null, timeZone, showDate = false } = {}) {
   const node = el("li", "lv-match");
   const parts = {};
@@ -63,6 +66,8 @@ export function buildRow(match, { href = "#", onOpen = null, timeZone, showDate 
     onOpen();
   });
   node.append(link);
+  node.classList.add("has-star");
+  node.append(starButton({ isOn: () => isMatchFavorite(match), toggle: () => toggleMatch(match) }));
   const row = { node, parts, last: {} };
   updateRow(row, match, false, null, timeZone);
   return row;

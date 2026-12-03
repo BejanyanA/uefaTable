@@ -11,13 +11,20 @@
 // provider call we did not plan.
 
 import { jsonResponse } from "../../utils/helper.js";
+import { verifyToken } from "../../utils/jwt.js";
+import { isRateLimited } from "../../utils/rateLimit.js";
 import { isValidDate, isValidTimeZone } from "./day.js";
+import { readQuery } from "./favorites.js";
 import {
-  LiveError, getCompetitionMatches, getCompetitionPlayers, getCompetitionStandings, getCompetitions, getDay, getLive, getMatch,
-  getTeam, getTeamMatches, getTeamPlayers, getTeamSquad,
+  LiveError, getAccountFavorites, getCompetitionMatches, getCompetitionPlayers, getCompetitionStandings, getCompetitions, getDay, getFavoriteMatches, getLive, getMatch,
+  getTeam, getTeamMatches, getTeamPlayers, getTeamSquad, saveAccountFavorites,
 } from "./service.js";
 
 const PREFIX = "/live/v1";
+// A favorites list is a few KB; anything far bigger is not one.
+const MAX_FAVORITES_BYTES = 64 * 1024;
+// Saves per account per minute: a fan starring quickly stays well under it.
+const SAVES_PER_MINUTE = 60;
 
 function ok({ data, meta }) {
   const response = jsonResponse({ success: true, data, meta });
@@ -37,14 +44,53 @@ export function isLivePath(pathname) {
   return pathname === PREFIX || pathname.startsWith(PREFIX + "/");
 }
 
-export async function handleLive(request, env, ctx) {
-  if (request.method !== "GET") return fail("method_not_allowed", 405);
+// The signed-in account behind a request, or null.
+async function accountOf(request, env) {
+  const header = request.headers.get("Authorization") || "";
+  if (!header.startsWith("Bearer ")) return null;
+  try {
+    const payload = await verifyToken(header.slice(7), env.JWT_SECRET);
+    return Number.isInteger(payload?.id) ? payload.id : null;
+  } catch {
+    return null;
+  }
+}
 
+// /me/favorites: the signed-in visitor's favorites (GET), or all of them
+// replaced (POST, the whole list as JSON).
+async function myFavorites(request, env, now) {
+  const userId = await accountOf(request, env);
+  if (userId === null) return fail("unauthorized", 401);
+  if (request.method === "GET") return ok(await getAccountFavorites(env, { userId, now }));
+  if (await isRateLimited(env, `live-favorites:${userId}`, SAVES_PER_MINUTE, 60)) return fail("rate_limited", 429);
+  const raw = await request.text();
+  if (raw.length > MAX_FAVORITES_BYTES) return fail("too_large", 413);
+  let body = null;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return fail("bad_request", 400);
+  }
+  return ok(await saveAccountFavorites(env, { userId, body, now }));
+}
+
+export async function handleLive(request, env, ctx) {
   const url = new URL(request.url);
   const path = url.pathname.slice(PREFIX.length).replace(/\/+$/, "");
   const now = Date.now();
+  // Only a visitor's own favorites are written; everything else is read.
+  const writes = path === "/me/favorites" && request.method === "POST";
+  if (request.method !== "GET" && !writes) return fail("method_not_allowed", 405);
 
   try {
+    if (path === "/me/favorites") return await myFavorites(request, env, now);
+
+    if (path === "/favorites/matches") {
+      const query = readQuery(url.searchParams);
+      if (!query) return fail("bad_request", 400);
+      return ok(await getFavoriteMatches(env, ctx, { query, now }));
+    }
+
     if (path === "/competitions") return ok(getCompetitions(now));
 
     if (path === "/matches") {
