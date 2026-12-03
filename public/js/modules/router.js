@@ -574,6 +574,8 @@ const routes = {
                 match: query ? query.get("match") : null,
                 matchTab: query ? query.get("tab") : null,
                 league: query ? query.get("league") : null,
+                team: query ? query.get("team") : null,
+                teamTab: query ? query.get("teamtab") : null,
             });
         },
         onLeave: () => {
@@ -589,6 +591,8 @@ const routes = {
             openLiveData("standings", {
                 league: query ? query.get("league") : null,
                 matchTab: query ? query.get("tab") : null,
+                team: query ? query.get("team") : null,
+                teamTab: query ? query.get("teamtab") : null,
             });
         },
         onLeave: () => {
@@ -604,6 +608,8 @@ const routes = {
             openLiveData("matches", {
                 league: query ? query.get("league") : null,
                 matchTab: query ? query.get("tab") : null,
+                team: query ? query.get("team") : null,
+                teamTab: query ? query.get("teamtab") : null,
             });
         },
         onLeave: () => {

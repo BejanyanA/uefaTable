@@ -1,0 +1,108 @@
+// A team's page: its matches split into those to come and those played, its
+// form, the tables it is in, its squad by position and its players' rankings.
+//
+// Pure functions: no fetch, no database, the time is passed in. These are the
+// rules every client would otherwise repeat, so they live here, once.
+
+import { POSITION, isOver, makeLeader } from "./model.js";
+
+// The team's side of a match, or null when it does not play in it.
+function sideOf(match, teamId) {
+  if (match.home?.team?.id === teamId) return "home";
+  if (match.away?.team?.id === teamId) return "away";
+  return null;
+}
+
+const byKickoff = (a, b) => Date.parse(a.kickoff) - Date.parse(b.kickoff) || String(a.id).localeCompare(String(b.id));
+
+// Its matches still to come (and in play), soonest first, and those over,
+// latest first.
+export function splitMatches(matches) {
+  const sorted = [...matches].sort(byKickoff);
+  return {
+    upcoming: sorted.filter((m) => !isOver(m)),
+    results: sorted.filter(isOver).reverse(),
+  };
+}
+
+// How a played match went for the team: "W", "D", "L", or null when it was
+// not played to a result (postponed, cancelled, abandoned).
+export function resultFor(match, teamId) {
+  const which = sideOf(match, teamId);
+  if (!which || match.phase !== "finished") return null;
+  const mine = match[which];
+  const theirs = match[which === "home" ? "away" : "home"];
+  if (mine.winner === true) return "W";
+  if (theirs.winner === true) return "L";
+  if (Number.isInteger(mine.score) && Number.isInteger(theirs.score)) {
+    if (mine.score > theirs.score) return "W";
+    if (mine.score < theirs.score) return "L";
+    return "D";
+  }
+  return null;
+}
+
+// The last five results, oldest first (as tables give form). `results`:
+// latest first, as splitMatches gives them.
+export function formOf(results, teamId) {
+  return results.map((m) => resultFor(m, teamId)).filter(Boolean).slice(0, 5).reverse();
+}
+
+// The competitions of the season that keep a table, the one it plays most
+// matches in first (its league): [{ competition, season }].
+export function tablesOf(matches, tableSeasons) {
+  const count = new Map();
+  for (const m of matches) count.set(m.competition, (count.get(m.competition) || 0) + 1);
+  return Object.entries(tableSeasons || {})
+    .filter(([key, season]) => count.has(key) && Number.isInteger(season))
+    .sort((a, b) => count.get(b[0]) - count.get(a[0]) || a[0].localeCompare(b[0]))
+    .map(([competition, season]) => ({ competition, season }));
+}
+
+// The team's place in a competition's table and the places around it:
+// { name, rows } (`name`: the group's name, or null), or null when it is not
+// in the table. `size` rows, the team's in the middle where it can be.
+export function tableExcerpt(standings, teamId, size = 5) {
+  for (const table of standings?.tables || []) {
+    const at = table.rows.findIndex((r) => r.team?.id === teamId);
+    if (at < 0) continue;
+    const start = Math.max(0, Math.min(at - Math.floor(size / 2), table.rows.length - size));
+    return { name: table.name || null, rows: table.rows.slice(start, start + size) };
+  }
+  return null;
+}
+
+// The squad by position, goalkeepers first, each by shirt number (players
+// without one last, by name). Players of no known position come last.
+const POSITION_ORDER = [POSITION.GOALKEEPER, POSITION.DEFENDER, POSITION.MIDFIELDER, POSITION.FORWARD, null];
+
+export function squadGroups(players) {
+  const byNumber = (a, b) => (a.number ?? 1000) - (b.number ?? 1000) || a.name.localeCompare(b.name);
+  return POSITION_ORDER
+    .map((position) => ({ position, players: players.filter((p) => (p.position || null) === position).sort(byNumber) }))
+    .filter((g) => g.players.length > 0);
+}
+
+// The team's players ranked as a competition's are (scorers, assists,
+// yellow and red cards), each up to 20 lines, best first. A player with
+// none of the thing ranked is left out of that ranking. Ties: fewer games
+// first, then by name.
+const RANKED = [
+  ["scorers", "goals", "assists"],
+  ["assists", "assists", "goals"],
+  ["yellowCards", "yellowCards", "redCards"],
+  ["redCards", "redCards", "yellowCards"],
+];
+export const RANKING_SIZE = 20;
+
+export function rankPlayers(totals, team) {
+  const out = {};
+  for (const [name, field, then] of RANKED) {
+    out[name] = totals
+      .filter((x) => Number.isInteger(x[field]) && x[field] > 0)
+      .sort((a, b) => b[field] - a[field] || (b[then] ?? 0) - (a[then] ?? 0) || (a.played ?? 0) - (b.played ?? 0) || a.player.name.localeCompare(b.player.name))
+      .slice(0, RANKING_SIZE)
+      .map((x, i) => makeLeader({ rank: i + 1, player: x.player, team, played: x.played, goals: x.goals, assists: x.assists, yellowCards: x.yellowCards, redCards: x.redCards }));
+  }
+  return out;
+}

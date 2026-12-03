@@ -247,7 +247,8 @@ body.live-sheet-coming #leaguesWidgetContainer > .lv:not(.lvd) {
 
 /* The frosted band behind the top of the screen (live-data.css) reaches
    down to the bottom of the score bar while it shows. */
-.liveDataPage[data-live-tab="allGames"]:has(.lvd.has-mini:not(.is-leaving))::before {
+/* Not while a team's page lies over the match (live-team.css). */
+.liveDataPage[data-live-tab="allGames"]:has(.lvd.has-mini:not(.is-leaving)):not(:has(.lvt:not(.is-leaving)))::before {
   height: calc(var(--lv-sticky-top) + 3.5rem + 2.75rem - 0.5rem);
 }
 

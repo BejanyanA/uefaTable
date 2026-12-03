@@ -74,6 +74,12 @@ export function fetchCompetitionPlayers(key, season) {
   return get(`/live/v1/competitions/${encodeURIComponent(key)}/players`, { season });
 }
 
+// A team's page: the team, its next and last matches, form and place in its
+// league (`part` null), or one of its parts: "matches", "squad", "players".
+export function fetchTeam(id, part = null) {
+  return get(`/live/v1/teams/${encodeURIComponent(id)}${part ? `/${part}` : ""}`);
+}
+
 // Start fetching a match the visitor is about to open.
 export function prefetchMatch(id) {
   const hit = recent.get(id);

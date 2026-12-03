@@ -30,8 +30,9 @@ const RETRY_WAITS_MS = [150, 300, 600, 1000];
 
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-// GET one endpoint. Returns the "response" array and what is left of the
-// day's allowance.
+// GET one endpoint. Returns the "response" array, what is left of the day's
+// allowance and, for the endpoints that answer in pages, which page this is
+// of how many ({ current, total }, else null).
 export async function request(env, path, params = {}) {
   for (let attempt = 0; ; attempt++) {
     try {
@@ -83,5 +84,6 @@ async function requestOnce(env, path, params) {
   }
   if (!Array.isArray(body?.response)) throw new ProviderError("bad_answer", "no response list");
 
-  return { items: body.response, quota: readQuota(res.headers) };
+  const paging = body.paging && Number.isInteger(body.paging.total) ? { current: body.paging.current, total: body.paging.total } : null;
+  return { items: body.response, quota: readQuota(res.headers), paging };
 }

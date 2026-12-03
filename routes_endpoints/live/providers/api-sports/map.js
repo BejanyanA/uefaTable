@@ -5,7 +5,8 @@
 import { featuredCompetition } from "../../competitions.js";
 import {
   DECIDED_BY, EVENT, MISSING_REASON, PERIOD, PHASE, POSITION, STANDING_ZONE, STAT_FORMAT, STATS, VAR_DECISION,
-  makeCompetition, makeEvent, makeLeader, makeLineup, makeLineupPlayer, makeMatch, makeMissingPlayer, makeSide, makeStanding, makeTeam,
+  makeCoach, makeCompetition, makeEvent, makeLeader, makeLineup, makeLineupPlayer, makeMatch, makeMissingPlayer, makePlayerTotals,
+  makeSide, makeSquadPlayer, makeStanding, makeTeam, makeTeamInfo,
 } from "../../model.js";
 import { competitionKey } from "./competitions.js";
 
@@ -590,6 +591,84 @@ export function mapLeaders(items, leagueRef) {
       penalties: st.penalty?.scored,
       yellowCards: st.cards?.yellow,
       redCards: (st.cards?.red ?? 0) + (st.cards?.yellowred ?? 0),
+    }));
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- teams
+
+// Their team id for one of our team ids ("t_541"), or null if it is not one
+// of ours.
+export function teamRef(id) {
+  const m = /^t_(\d+)$/.exec(String(id));
+  return m ? Number(m[1]) : null;
+}
+
+// /teams?id= -> what we know of the team, or null.
+export function mapTeamInfo(items) {
+  const x = Array.isArray(items) ? items[0] : null;
+  if (!x?.team?.id) return null;
+  return makeTeamInfo({
+    team: makeTeam({ id: `t_${x.team.id}`, name: x.team.name, logo: x.team.logo }),
+    country: x.team.country || null,
+    founded: x.team.founded,
+    national: x.team.national,
+    venue: x.venue ? { name: x.venue.name, city: x.venue.city, capacity: x.venue.capacity } : null,
+  });
+}
+
+// Their squad positions, in words.
+const SQUAD_POSITIONS = {
+  goalkeeper: POSITION.GOALKEEPER,
+  defender: POSITION.DEFENDER,
+  midfielder: POSITION.MIDFIELDER,
+  attacker: POSITION.FORWARD,
+};
+
+// /players/squads?team= -> the squad's players, in their order.
+export function mapSquad(items) {
+  const players = Array.isArray(items) && Array.isArray(items[0]?.players) ? items[0].players : [];
+  return players.filter((p) => p && p.name).map((p) => makeSquadPlayer({
+    id: playerId(p.id),
+    name: p.name,
+    photo: p.photo || playerPhoto(p.id),
+    number: p.number,
+    age: p.age,
+    position: SQUAD_POSITIONS[String(p.position || "").toLowerCase()] || null,
+  }));
+}
+
+// /coachs?team= -> the team's coach now, or null. They list every coach the
+// team ever had: the current one has a spell at this team with no end.
+export function mapCoach(items, teamRefNumber) {
+  const list = Array.isArray(items) ? items : [];
+  const now = list.find((c) => Array.isArray(c?.career) && c.career.some((x) => x?.team?.id === teamRefNumber && !x.end));
+  if (!now || !now.name) return null;
+  return makeCoach({ id: Number.isInteger(now.id) ? `co_${now.id}` : null, name: now.name, photo: now.photo || null });
+}
+
+// /players?team=&season= (one page) -> each player's numbers for this team,
+// all competitions together. Their lines for another team (a player who
+// moved during the season) are left out.
+export function mapPlayerTotals(items, teamRefNumber) {
+  const out = [];
+  for (const item of Array.isArray(items) ? items : []) {
+    const p = item?.player;
+    if (!p || !p.name) continue;
+    const lines = (Array.isArray(item.statistics) ? item.statistics : []).filter((x) => x?.team?.id === teamRefNumber);
+    if (lines.length === 0) continue;
+    const sum = (read) => {
+      const values = lines.map(read).filter(Number.isInteger);
+      return values.length > 0 ? values.reduce((a, b) => a + b, 0) : null;
+    };
+    out.push(makePlayerTotals({
+      player: { id: playerId(p.id), name: p.name, photo: p.photo || playerPhoto(p.id) },
+      played: sum((x) => x.games?.appearences ?? x.games?.appearances),
+      goals: sum((x) => x.goals?.total),
+      assists: sum((x) => x.goals?.assists),
+      yellowCards: sum((x) => x.cards?.yellow),
+      redCards: sum((x) => (Number.isInteger(x.cards?.red) || Number.isInteger(x.cards?.yellowred) ? (x.cards?.red ?? 0) + (x.cards?.yellowred ?? 0) : null)),
     }));
   }
   return out;

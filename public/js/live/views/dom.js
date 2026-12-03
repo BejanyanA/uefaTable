@@ -160,3 +160,68 @@ export function segmented(options, current, onPick, { label = null } = {}) {
   if (pressed) requestAnimationFrame(() => showInRow(bar, pressed, "instant"));
   return track;
 }
+
+// The pictures of those lists: a clock (kick-off), a stadium, a whistle
+// (referee), a globe (country), a calendar (founded), people (capacity).
+export const INFO_PICTURES = {
+  kickoff: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  // A stadium seen from above: the stands around a pitch with its halfway
+  // line and centre circle.
+  venue: '<rect x="2" y="4.5" width="20" height="15" rx="7.5"/><rect x="6.5" y="8.5" width="11" height="7" rx="1"/><path d="M12 8.5v7"/><circle cx="12" cy="12" r="1.6"/>',
+  referee: '<circle cx="8.5" cy="14" r="5"/><circle cx="8.5" cy="14" r="1.3"/><path d="M11.5 10L20.5 6.5V10.5L13 13"/>',
+  country: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5s1.2-6.2 3.6-8.5z"/>',
+  founded: '<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/>',
+  capacity: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.5-3.2 2.6-5 5.5-5s5 1.8 5.5 5"/><circle cx="16.5" cy="9" r="2.4"/><path d="M15.5 14.1c2.6-.3 4.6 1.4 5 4.4"/>',
+  coach: '<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20c.6-4 3.3-6.5 7-6.5s6.4 2.5 7 6.5"/>',
+};
+
+// A list of facts as iOS lists them, each row a small picture and its value
+// (a match's kick-off, ground and referee; a team's country, founding year
+// and ground). The word stays for screen readers and as a tooltip.
+// `rows`: [{ picture (SVG paths), label, value }]; rows without a value are
+// left out. Styles: .lvd-info (live-match.css).
+export function infoList(rows) {
+  const info = el("dl", "lvd-card lvd-info");
+  for (const { picture, label, value } of rows) {
+    if (value === null || value === undefined || value === "") continue;
+    const line = el("div", "lvd-info-row");
+    const term = el("dt", "lvd-info-term");
+    term.title = label;
+    term.append(icon(picture, "lvd-info-icon", { strokeWidth: 1.7 }), el("span", "lv-sr", label));
+    line.append(term, el("dd", null, String(value)));
+    info.append(line);
+  }
+  return info;
+}
+
+// Makes a team's place on screen (a crest and name in a match's header, a
+// row of a table) open the team's page (owner, 2026-12-03). A press that
+// moved (a table's numbers dragged sideways, a scroll) is not a tap.
+// `focusable`: false where the node sits inside a part screen readers skip
+// (a table's drawn grid); its readable copy gets its own button.
+// Styles: .lv-team-tap (live-team.css).
+const TAP_SLOP_PX = 8;
+
+export function tapTeam(node, team, onOpen, { focusable = true } = {}) {
+  if (!onOpen || !team?.id) return node;
+  node.classList.add("lv-team-tap");
+  let from = null;
+  node.addEventListener("pointerdown", (e) => { from = { x: e.clientX, y: e.clientY }; }, { passive: true });
+  node.addEventListener("click", (e) => {
+    const moved = from && (Math.abs(e.clientX - from.x) > TAP_SLOP_PX || Math.abs(e.clientY - from.y) > TAP_SLOP_PX);
+    from = null;
+    if (moved && e.detail > 0) return;
+    onOpen(team);
+  });
+  if (focusable) {
+    node.setAttribute("role", "button");
+    node.tabIndex = 0;
+    node.setAttribute("aria-label", team.name);
+    node.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      onOpen(team);
+    });
+  }
+  return node;
+}

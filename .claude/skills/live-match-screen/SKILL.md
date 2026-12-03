@@ -1,6 +1,6 @@
 ---
 name: live-match-screen
-description: How the Live match details screen of uefaresults.com works and what the owner decided about it - the sheet that rises when a match row is tapped and its chevron close, the Info / Summary / Lineups / Statistics / Table tabs and their ?tab= address, tab swipes, the small score bar, the Lineups pitch (photos, names, signs, goalkeepers, lines, edge to edge), substitutions and injuries, the Table tab (All / Home / Away / Form, pinned header, sideways numbers, PTS band, zone lines and legend), and the Standings and Matches tabs (competition lists in the visitor's own order, each competition in the same sheet). Use this whenever you change or review public/js/live/views/matchView.js, table.js, sheet.js, standingsView.js, live-match.css, live-standings.css, the match routing in liveData.js, or anything a visitor sees after tapping a match, and when the owner mentions the match screen, standings, league order, zone lines (Champions League / Europa League / relegation places), the pitch, line-ups, player photos or names, the match table, tabs, swiping, the sheet or closing a match. Read it before touching that code: many details there are deliberate fixes.
+description: How the Live match details screen of uefaresults.com works and what the owner decided about it - the sheet that rises when a match row is tapped and its chevron close, the Info / Summary / Table / Lineups / Statistics tabs and their ?tab= address, tab swipes, the small score bar, the Lineups pitch (photos, names, signs, goalkeepers, lines, edge to edge), substitutions and injuries, the Table tab (All / Home / Away / Form, pinned header, sideways numbers, PTS band, zone lines and legend), the Standings and Matches tabs (competition lists in the visitor's own order, each competition in the same sheet), and a team's page opened by tapping a team (?team=, Overview / Matches / Table / Squad / Player stats). Use this whenever you change or review public/js/live/views/matchView.js, table.js, sheet.js, standingsView.js, teamView.js, teamTabs.js, live-match.css, live-standings.css, live-team.css, the match routing in liveData.js, or anything a visitor sees after tapping a match, and when the owner mentions the match screen, standings, league order, zone lines (Champions League / Europa League / relegation places), the pitch, line-ups, player photos or names, the match table, tabs, swiping, the sheet or closing a match. Read it before touching that code: many details there are deliberate fixes.
 ---
 
 # The Live match screen
@@ -56,7 +56,8 @@ Also read `ios-mobile-style` (phones look like iOS), `corner-radius` and
 
 ## 2. Tabs and the address
 
-- Tabs, in order: Info, Summary (shown first), Lineups, Statistics, Table.
+- Tabs, in order: Info, Summary (shown first), Table, Lineups, Statistics
+  (Table after Summary: owner, 2026-12-03).
 - **When the tabs do not fit** (phones), the row scrolls sideways and fades
   out at an end where more tabs are hidden (owner, 2026-11-30): no word looks
   cut off at the track's edge. The grey track is a wrapper
@@ -264,7 +265,33 @@ number included, with its longer form.
   season once a day per competition, so a finished World Cup still shows its
   groups instead of an empty next season.
 
-## 7. Pitfalls already met
+## 7. A team's page (`teamView.js`, `teamTabs.js`, `live-team.css`)
+
+- **Tapping a team opens its page** (owner, 2026-12-03): a match's crests
+  and names, the Summary table, the match's Table tab, a competition's
+  Table, Overview and Team stats rows, and team tables on a team's page, on
+  every Live tab. `tapTeam` (dom.js) makes a node tappable; a press that
+  moved more than 8px (a table dragged sideways, a scroll) is not a tap.
+- **The same sheet as a competition's** (`lvs-sheet lvt`): chevron, crest,
+  name and country, a pinned tab row: Overview, Matches, Table, Squad,
+  Player stats. It lies over what was open, which stays in the page, hidden
+  (`.lv-has-team`), and shows again where it was left.
+- **The address:** `?team=t_541` (and `?teamtab=matches|table|squad|players`,
+  none for Overview) added to the current address, so a refresh or a shared
+  link opens it over the same screen. Opening pushes one history entry;
+  Back, the chevron and Escape take it away (`openTeam`, `closeTeam` in
+  liveData.js, the same `backPending` guard). A team opened on a team's
+  page remembers the one before (`previous`). A match tapped on a team's
+  page opens on the Live tab; Back brings the team back where it was
+  (`behindTeam`).
+- **Table tab:** every table the team is in (its league first), its row
+  lighter. **Player stats:** the competition's rankings, without the team
+  name under each player.
+- **A mouse drag on a table captures the pointer only once it moves**
+  (`sideScroll` in table.js): captured at once, the click of a plain press
+  went to the table and the row's team never opened.
+
+## 8. Pitfalls already met
 
 - Every button and link in `.lv` has `touch-action: manipulation`. Without
   it two quick taps (Sort then Save, a tab then another) zoom the page in

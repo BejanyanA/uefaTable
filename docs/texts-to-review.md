@@ -211,3 +211,30 @@ Too long to copy here; read them on the site:
 
 - **French:** La version complète à 32 clubs, étape par étape : créer votre propre Ligue des champions.
 - **Armenian:** Ամբողջական տարբերակը՝ 32 ակումբով, քայլ առ քայլ՝ ստեղծեք ձեր սեփական Չեմպիոնների լիգան։
+
+## 9. A team's page (written on 2026-12-03)
+
+The tabs and headings of the new team page (opened by tapping a team on
+Live). "{n}" is a number.
+
+| English | French | Armenian |
+| --- | --- | --- |
+| Team | Équipe | Թիմ |
+| Squad | Effectif | Կազմ |
+| Next match | Prochain match | Հաջորդ խաղը |
+| Last matches | Derniers matchs | Վերջին խաղերը |
+| Form | Forme | Վերջին հինգ խաղը |
+| Upcoming | À venir | Առաջիկա |
+| Results | Résultats | Արդյունքներ |
+| No squad yet. | Effectif pas encore connu. | Կազմը դեռ հայտնի չէ։ |
+| Coach | Entraîneur | Մարզիչ |
+| Goalkeepers | Gardiens | Դարպասապահներ |
+| Defenders | Défenseurs | Պաշտպաններ |
+| Midfielders | Milieux | Կիսապաշտպաններ |
+| Forwards | Attaquants | Հարձակվողներ |
+| Other players | Autres joueurs | Այլ խաղացողներ |
+| About | Infos | Տեղեկություններ |
+| Country | Pays | Երկիր |
+| Founded | Fondé en | Հիմնադրվել է |
+| Capacity | Capacité | Տարողություն |
+| {n} years | {n} ans | {n} տարեկան |

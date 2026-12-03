@@ -5,13 +5,14 @@
 // under it. DOM only; text through textContent.
 
 import { has, t } from "../texts.js";
-import { el, logo, segmented } from "./dom.js";
+import { el, logo, segmented, tapTeam } from "./dom.js";
 
 // `data`: { tables, zones } from the API. `highlight`: team ids drawn
 // lighter (a match's two teams). `view`: "all", "home", "away" or "form";
 // `onView(next)` when the visitor picks another. Returns the nodes and the
 // view actually drawn (one the data does not allow falls back to "all").
-export function drawStandingsBlock({ data, highlight = new Set(), highlightFirst = false, view = "all", onView = null }) {
+// `onOpenTeam(team)`: a row tapped opens that team's page.
+export function drawStandingsBlock({ data, highlight = new Set(), highlightFirst = false, view = "all", onView = null, onOpenTeam = null }) {
   const lit = (table) => table.rows.some((r) => highlight.has(r.team.id));
   const tables = highlightFirst ? [...data.tables].sort((a, b) => Number(lit(b)) - Number(lit(a))) : data.tables;
   // Only the views the data allows (an older copy has no home and away).
@@ -29,7 +30,7 @@ export function drawStandingsBlock({ data, highlight = new Set(), highlightFirst
   const columns = shown === "form" ? FORM_COLUMNS : STANDING_COLUMNS;
   for (const table of tables) {
     if (table.name) nodes.push(el("h2", "lvd-section-title", table.name));
-    nodes.push(drawStandingsTable(tableView(table, shown), highlight, columns));
+    nodes.push(drawStandingsTable(tableView(table, shown), highlight, columns, onOpenTeam));
   }
   // The coloured lines mean places in the full table: only there, with
   // their legend.
@@ -38,6 +39,18 @@ export function drawStandingsBlock({ data, highlight = new Set(), highlightFirst
     if (legend) nodes.push(legend);
   }
   return { nodes, view: shown };
+}
+
+// The last five results as small W / D / L marks, oldest first as the API
+// gives them. Shared by the Form table and a team's page.
+export function formMarks(form, className) {
+  const marks = el("span", className);
+  for (const result of (form || []).slice(-5)) {
+    const mark = el("span", `lvd-st-result is-${result.toLowerCase()}`, t(`live_form_${result}`));
+    mark.title = t(`live_form_${result}_long`);
+    marks.append(mark);
+  }
+  return marks;
 }
 
 // Each zone's colour (owner, 2026-11-30: each league's own lines). iOS
@@ -162,7 +175,7 @@ const STANDING_COLUMNS = [
   { key: "goalsAgainst", label: "live_col_ga", long: "live_col_ga_long" },
 ];
 
-function drawStandingsTable(table, ids, columns) {
+function drawStandingsTable(table, ids, columns, onOpenTeam) {
   const valueText = (r, key) => {
     const value = r[key];
     return key === "goalDifference" && value > 0 ? `+${value}` : String(value ?? "");
@@ -210,23 +223,20 @@ function drawStandingsTable(table, ids, columns) {
     inner.append(el("span", "lvd-st-rank", String(r.rank)), logo(r.team.logo, 20, "lvd-table-crest"));
     left.append(inner);
     bodyLeft.append(left);
+    // Both halves of the row open the team; the drawn grid is skipped by
+    // screen readers, which get a button in the table read out below.
+    tapTeam(left, r.team, onOpenTeam, { focusable: false });
 
     const right = el("div", `lvd-st-row${mine}`);
     right.append(el("span", "lvd-st-c c-team lvd-st-name", r.team.name));
     for (const c of columns) {
       if (c.key === "form") {
-        const marks = el("span", `lvd-st-c c-form lvd-st-form-marks`);
-        // The latest five, oldest first, as the provider gives them.
-        for (const result of (r.form || []).slice(-5)) {
-          const mark = el("span", `lvd-st-result is-${result.toLowerCase()}`, t(`live_form_${result}`));
-          mark.title = t(`live_form_${result}_long`);
-          marks.append(mark);
-        }
-        right.append(marks);
+        right.append(formMarks(r.form, "lvd-st-c c-form lvd-st-form-marks"));
       } else {
         right.append(el("span", `lvd-st-c c-${c.key}`, valueText(r, c.key)));
       }
     }
+    tapTeam(right, r.team, onOpenTeam, { focusable: false });
     bodyStrip.append(right);
   }
   bodyClip.append(bodyStrip);
@@ -240,7 +250,16 @@ function drawStandingsTable(table, ids, columns) {
   sr.append(srHead);
   for (const r of table.rows) {
     const row = el("tr");
-    row.append(el("td", null, `${r.rank} ${r.team.name}`));
+    const name = el("td", null, `${r.rank} `);
+    if (onOpenTeam) {
+      const open = el("button", "lv-sr-button", r.team.name);
+      open.type = "button";
+      open.addEventListener("click", () => onOpenTeam(r.team));
+      name.append(open);
+    } else {
+      name.append(r.team.name);
+    }
+    row.append(name);
     for (const c of columns) {
       row.append(el("td", null, c.key === "form" ? (r.form || []).map((x) => t(`live_form_${x}_long`)).join(", ") : valueText(r, c.key)));
     }
@@ -294,11 +313,13 @@ function sideScroll(card, area, strips, clip) {
   area.addEventListener("pointerdown", (e) => {
     stop();
     v = 0;
-    drag = { id: e.pointerId, from: e.clientX, start: x, lastX: e.clientX, lastT: e.timeStamp };
-    if (e.pointerType === "mouse") area.setPointerCapture(e.pointerId);
+    drag = { id: e.pointerId, from: e.clientX, start: x, lastX: e.clientX, lastT: e.timeStamp, mouse: e.pointerType === "mouse" };
   });
   area.addEventListener("pointermove", (e) => {
     if (!drag || e.pointerId !== drag.id) return;
+    // A mouse keeps the drag once it really moves: captured at once, the
+    // click of a plain press would go to the table, not the row's team.
+    if (drag.mouse && Math.abs(e.clientX - drag.from) > 3 && !area.hasPointerCapture(e.pointerId)) area.setPointerCapture(e.pointerId);
     const dt = e.timeStamp - drag.lastT;
     if (dt > 0) v = 0.8 * ((drag.lastX - e.clientX) / dt) + 0.2 * v;
     drag.lastX = e.clientX;

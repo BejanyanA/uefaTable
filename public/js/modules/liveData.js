@@ -109,18 +109,23 @@ async function showMatchView(container, matchId, date, matchTab = null) {
    // forgot openMatch, so it is taken from what that tap left.
    if ((!openMatch || openMatch.id !== matchId) && fromCompetition && fromCompetition.id === matchId) openMatch = fromCompetition;
    fromCompetition = null;
+   // Back from a match opened on a team's page: the match under that team.
+   if ((!openMatch || openMatch.id !== matchId) && behindTeamMatch && behindTeamMatch.id === matchId) openMatch = behindTeamMatch;
    // Opened straight from an address (a shared link, a reload).
    if (!openMatch || openMatch.id !== matchId) openMatch = { id: matchId, date, fromList: false };
    matchViewModule = matchViewModule || await import("../live/views/matchView.js");
    if (currentTab !== "allGames" || !openMatch || openMatch.id !== matchId) return;
+   // Shown again as it was (a team's page over it closed): where it was.
+   const shownAlready = matchViewModule.isMatchOpen(matchId);
    matchViewModule.showMatch(container, {
       id: matchId,
       preview: openMatch.preview || null,
       tab: TAB_RE.test(matchTab || "") ? matchTab : null,
       onTab: showMatchTabInAddress,
+      onOpenTeam: openTeamFromPage,
       rise: openMatch.fromList,
    });
-   scrollToY(0);
+   if (!shownAlready) scrollToY(0);
 }
 
 // ---------- a competition's table over the day's list (owner, 2026-11-30) ----------
@@ -161,6 +166,7 @@ async function showDayLeague(container, league, date, tab = null) {
          if (path !== location.pathname + location.search) history.replaceState(history.state, "", path);
       },
       ...COMPETITION_MATCHES,
+      onOpenTeam: openTeamFromPage,
    });
    if (!wasOpen) scrollToY(0);
 }
@@ -226,22 +232,169 @@ document.addEventListener("click", (e) => {
    // The Back button is back where the match's chevron was the moment the
    // match closes: a second tap of a quick double tap must not leave Live.
    const justClosed = performance.now() - closedAt < 450;
-   if (!openMatch && !openLeague && !dayLeague && !justClosed) return;
+   if (!openTeam && !openMatch && !openLeague && !dayLeague && !justClosed) return;
    e.preventDefault();
    e.stopImmediatePropagation();
    if (justClosed) return;
-   if (openMatch) closeMatch();
+   if (openTeam) closeTeam();
+   else if (openMatch) closeMatch();
    else if (dayLeague) closeDayLeague();
    else closeLeague();
 }, true);
 document.addEventListener("keydown", (e) => {
-   if (e.key !== "Escape" || (!openMatch && !openLeague && !dayLeague) || e.defaultPrevented) return;
+   if (e.key !== "Escape" || (!openTeam && !openMatch && !openLeague && !dayLeague) || e.defaultPrevented) return;
    // An open menu or sheet takes Escape first.
    if (document.querySelector(".lv-menu, .lv-sheet")) return;
-   if (openMatch) closeMatch();
+   if (openTeam) closeTeam();
+   else if (openMatch) closeMatch();
    else if (dayLeague) closeDayLeague();
    else closeLeague();
 });
+
+// ---------- a team's page (owner, 2026-12-03) ----------
+// Opened by tapping a team (a match's crests and names, any table's rows, a
+// competition's rankings) on any Live tab. It lies over what was open, and
+// the address keeps both: ?team=t_541 (and ?teamtab=squad) are added to the
+// current address, so Back takes the team away and shows what was under it
+// where it was left (public/js/live/views/teamView.js).
+let teamModule = null;
+// { id, team, tab, fromList, underY, previous }: `team` what the tap knew
+// (name, crest) for the header at once; `underY` where the page under it
+// was scrolled; `previous` the team whose page it was opened from.
+let openTeam = null;
+// A match tapped on a team's page opens on its own and the team goes; Back
+// brings the team (and the match under it) back as they were.
+let behindTeam = null; // { team, y }
+let behindTeamMatch = null;
+const TEAM_RE = /^[A-Za-z0-9_-]{1,40}$/;
+
+// The current address with the team (none: `id` null).
+function teamAddress(id, tab = null) {
+   const route = location.pathname.slice(`/${currentLang}/`.length) || TAB_TO_ROUTE[currentTab];
+   const query = new URLSearchParams(location.search);
+   query.delete("team");
+   query.delete("teamtab");
+   if (id) query.set("team", id);
+   if (id && tab) query.set("teamtab", tab);
+   const text = query.toString();
+   return text ? `${route}?${text}` : route;
+}
+
+function openTeamFromPage(team) {
+   if (!team || !TEAM_RE.test(team.id || "")) return;
+   const open = () => {
+      if (!liveIsOpen || (openTeam && openTeam.id === team.id)) return;
+      openTeam = { id: team.id, team, tab: null, fromList: true, underY: currentScrollY(), previous: openTeam };
+      navigateTo(teamAddress(team.id));
+   };
+   // A tap while the address still goes back from the last sheet waits.
+   if (backPending) backPending.then = open;
+   else open();
+}
+
+function scrollBackTo(y) {
+   scrollToY(y);
+   requestAnimationFrame(() => scrollToY(y));
+}
+
+async function showTeamView(id, tab = null) {
+   const key = TEAM_RE.test(id || "") ? id : null;
+   if (!key) {
+      if (openTeam) {
+         const y = openTeam.fromList ? openTeam.underY : null;
+         openTeam = null;
+         if (teamModule) teamModule.hideTeam();
+         if (y !== null) scrollBackTo(y);
+      } else if (teamModule) {
+         // Gone for a match tapped on its page (behindTeam keeps it).
+         teamModule.hideTeam();
+      }
+      finishBack();
+      return;
+   }
+   let y = null;
+   if (!openTeam || openTeam.id !== key) {
+      if (openTeam && openTeam.previous && openTeam.previous.id === key) {
+         // Back from a team opened on this one's page.
+         y = openTeam.fromList ? openTeam.underY : null;
+         openTeam = openTeam.previous;
+      } else if (behindTeam && behindTeam.team.id === key) {
+         // Back from a match opened on its page.
+         y = behindTeam.y;
+         openTeam = behindTeam.team;
+      } else {
+         // Opened straight from an address (a shared link, a reload).
+         openTeam = { id: key, team: null, tab: null, fromList: false, underY: 0, previous: null };
+      }
+   }
+   behindTeam = null;
+   behindTeamMatch = null;
+   const wanted = openTeam;
+   wanted.tab = TAB_RE.test(tab || "") ? tab : null;
+   teamModule = teamModule || await import("../live/views/teamView.js");
+   if (openTeam !== wanted) return;
+   const wasOpen = teamModule.isTeamOpen(key);
+   mountTeam(wanted, !wasOpen && wanted.fromList && y === null);
+   finishBack();
+   if (y !== null) scrollBackTo(y);
+   else if (!wasOpen) scrollToY(0);
+}
+
+function mountTeam(record, rise) {
+   const container = document.getElementById("leaguesWidgetContainer");
+   if (!container || !teamModule) return;
+   teamModule.showTeam(container, {
+      id: record.id,
+      team: record.team,
+      tab: record.tab,
+      rise,
+      onClose: closeTeam,
+      onTab: (word) => {
+         if (openTeam !== record || backPending) return;
+         record.tab = word;
+         const path = `/${currentLang}/${teamAddress(record.id, word)}`;
+         if (path !== location.pathname + location.search) history.replaceState(history.state, "", path);
+      },
+      onOpenTeam: openTeamFromPage,
+      matchLink: (matchId) => `/${currentLang}/${liveAddress({ match: matchId })}`,
+      onOpenMatch: (match, competition) => {
+         if (openTeam !== record || backPending) return;
+         behindTeam = { team: record, y: currentScrollY() };
+         behindTeamMatch = openMatch;
+         openTeam = null;
+         openMatchFromCompetition(match, competition);
+      },
+   });
+}
+
+// Down from a team's page: to what was under it (the team it was opened
+// from, a match, a competition, a list), where it was left.
+function closeTeam() {
+   if (!openTeam || backPending) return;
+   closedAt = performance.now();
+   const closing = openTeam;
+   if (closing.fromList) {
+      // What was under it shows at once; the address follows with Back.
+      openTeam = closing.previous;
+      if (openTeam) mountTeam(openTeam, false);
+      else if (teamModule) teamModule.hideTeam();
+      scrollBackTo(closing.underY);
+      backPending = { then: null, timer: setTimeout(finishBack, 1000) };
+      history.back();
+   } else {
+      openTeam = null;
+      if (teamModule) teamModule.hideTeam();
+      navigateTo(teamAddress(null), { replace: true });
+   }
+}
+
+// Leaving a Live tab. What a match opened on a team's page will come back
+// to (behindTeam) is kept: that match is on the Live tab, the team maybe on
+// another.
+function hideTeamView() {
+   openTeam = null;
+   if (teamModule) teamModule.hideTeam();
+}
 
 // ---------- Standings tab (owner, 2026-11-30) ----------
 // Our own list of competitions and, with ?league=, that competition's
@@ -333,6 +486,7 @@ const COMPETITION_MATCHES = {
 const LEAGUE_HANDLERS = {
    onOpenLeague: openLeagueFromList,
    onCloseLeague: closeLeague,
+   onOpenTeam: (team) => openTeamFromPage(team),
    onTab: (word) => {
       if (!openLeague || backPending) return;
       const query = new URLSearchParams({ league: openLeague.key });
@@ -428,7 +582,7 @@ function disableHeaderTabs() {
    if (headerTabs) headerTabs.setEnabled(false);
 }
 
-export async function openLiveData(tab = "allGames", { date = null, match = null, matchTab = null, league = null } = {}) {
+export async function openLiveData(tab = "allGames", { date = null, match = null, matchTab = null, league = null, team = null, teamTab = null } = {}) {
    setLiveDataVisible(true);
    // The styles lay the page out a little differently for our own day view.
    const livePage = document.getElementById("liveDataPage");
@@ -445,10 +599,12 @@ export async function openLiveData(tab = "allGames", { date = null, match = null
    // is what shows, so the tab bar, the Back button and the list under the
    // sheet stay hidden while its code loads (owner, 2026-12-02: they flashed
    // for a moment first).
-   const sheetComing = MATCH_RE.test(match || "") || LEAGUE_RE.test(league || "");
+   const sheetComing = MATCH_RE.test(match || "") || LEAGUE_RE.test(league || "") || TEAM_RE.test(team || "");
    document.body.classList.toggle("live-sheet-coming", sheetComing);
    try {
       await showTab(tab, { date, match, matchTab, league });
+      // A team's page lies over whatever the rest of the address opened.
+      if (TAB_TO_ROUTE[currentTab] === TAB_TO_ROUTE[tab]) await showTeamView(team, teamTab);
    } finally {
       document.body.classList.remove("live-sheet-coming");
    }
@@ -480,6 +636,7 @@ async function showTab(tab, { date, match, matchTab, league }) {
 }
 
 export function closeLiveData() {
+   hideTeamView();
    setLiveDataVisible(false);
    disableHeaderTabs();
    document.body.classList.remove("live-open");

@@ -14,20 +14,21 @@ import {
 } from "../format.js";
 import { createMatchStore } from "../matchStore.js";
 import { activeTimeZone, TIMEZONE_EVENT } from "../settings.js";
-import { ball, deviceLook, el, fadeRowEnds, icon, logo, message, showInRow, skeletonRows } from "./dom.js";
+import { INFO_PICTURES, ball, deviceLook, el, fadeRowEnds, icon, infoList, logo, message, showInRow, skeletonRows, tapTeam } from "./dom.js";
 import { enterSheet, leaveSheet, removeSheet, watchPullDown, watchSwipes } from "./sheet.js";
 import { drawStandingsBlock } from "./table.js";
 
-// Info first, but a match opens on Summary (owner, 2026-11-29).
+// Info first, but a match opens on Summary (owner, 2026-11-29); Table right
+// after Summary (owner, 2026-12-03).
 // `address`: the tab's word in the page address (?tab=), so a refresh or a
 // shared link opens the same tab (owner, 2026-11-30). Summary, the first
 // one shown, has none.
 const TABS = [
   { key: "info", label: "live_info_tab", address: "info" },
   { key: "summary", label: "live_summary", address: null },
+  { key: "table", label: "live_table_tab", address: "table" },
   { key: "lineups", label: "live_lineups", address: "lineups" },
   { key: "stats", label: "live_statistics", address: "statistics" },
-  { key: "table", label: "live_table_tab", address: "table" },
 ];
 // The whole table is asked for again after this long (the API's own pace).
 const STANDINGS_REFRESH_MS = 30 * 60 * 1000;
@@ -44,15 +45,6 @@ const ICONS = {
 
 // The pitch markings, standing up (phones) and lying down (wide screens);
 // the styles show one of them.
-// The Info tab's pictures: a clock (kick-off), a stadium, a whistle (referee).
-const INFO_ICONS = {
-  kickoff: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-  // A stadium seen from above: the stands around a pitch with its halfway
-  // line and centre circle.
-  venue: '<rect x="2" y="4.5" width="20" height="15" rx="7.5"/><rect x="6.5" y="8.5" width="11" height="7" rx="1"/><path d="M12 8.5v7"/><circle cx="12" cy="12" r="1.6"/>',
-  referee: '<circle cx="8.5" cy="14" r="5"/><circle cx="8.5" cy="14" r="1.3"/><path d="M11.5 10L20.5 6.5V10.5L13 13"/>',
-};
-
 // No outer lines (owner, 2026-11-30): the grass's own edges are the goal
 // and side lines; the halfway line crosses it all, and the boxes open onto
 // the edge.
@@ -78,13 +70,18 @@ let view = null;
 // knows: the score card shows it at once while the details load.
 // `tab`: the tab's word from the page address, or null for Summary.
 // `onTab(word | null)` is called when the visitor picks another tab, so the
-// address can follow.
+// address can follow. `onOpenTeam(team)`: a team tapped (its crest and name
+// at the top, its row in a table) opens its page.
 // `rise`: false for a match opened from the address (a refresh, a shared
 // link), which is in place at once instead of rising.
-export function showMatch(container, { id, preview = null, tab = null, onTab = null, rise = true }) {
-  if (view && view.id === id && container.contains(view.root)) return;
+export function showMatch(container, { id, preview = null, tab = null, onTab = null, onOpenTeam = null, rise = true }) {
+  if (view && view.id === id && container.contains(view.root)) {
+    view.onOpenTeam = onOpenTeam;
+    return;
+  }
   hideMatch();
   view = createView(container, id, preview, { tab, onTab, rise });
+  view.onOpenTeam = onOpenTeam;
 }
 
 export function hideMatch() {
@@ -93,8 +90,9 @@ export function hideMatch() {
   view = null;
 }
 
-export function isMatchOpen() {
-  return Boolean(view);
+// `id`: that match in particular.
+export function isMatchOpen(id = null) {
+  return Boolean(view) && (!id || view.id === id);
 }
 
 function createView(container, id, preview, { tab = null, onTab = null, rise = true } = {}) {
@@ -458,7 +456,7 @@ function drawHead(self, data) {
     const lost = match.phase === "finished" && match[which].winner === false;
     box.classList.toggle("is-loser", lost);
     box.append(logo(match[which].team.logo, 56, "lvd-crest"), el("span", "lvd-team-name", match[which].team.name));
-    return box;
+    return tapTeam(box, match[which].team, (team) => self.onOpenTeam?.(team));
   };
 
   const center = el("div", "lvd-center");
@@ -577,14 +575,14 @@ function drawSummary(self, data) {
     }
     out.push(list);
   }
-  const table = drawTable(data);
+  const table = drawTable(self, data);
   if (table) out.push(...table);
   return out;
 }
 
 // The two teams' places in their competition's table, under the events:
 // place, crest, name, played, goal difference, points.
-function drawTable(data) {
+function drawTable(self, data) {
   const { table, competition } = data;
   if (!table || !table.rows || table.rows.length === 0) return null;
   const name = [competition?.name, table.name].filter(Boolean).join(" - ");
@@ -610,7 +608,7 @@ function drawTable(data) {
 
   const body = el("tbody");
   for (const r of table.rows) {
-    const row = el("tr");
+    const row = tapTeam(el("tr"), r.team, (team) => self.onOpenTeam?.(team));
     const team = el("td", "lvd-table-team");
     const inner = el("span", "lvd-table-team-inner");
     inner.append(logo(r.team.logo, 20, "lvd-table-crest"), el("span", "lvd-table-name", r.team.name));
@@ -667,6 +665,7 @@ function drawStandings(self, data) {
     highlight: ids,
     // In a group stage the match's group comes first.
     highlightFirst: true,
+    onOpenTeam: (team) => self.onOpenTeam?.(team),
     view: self.tableView,
     onView: (next) => {
       self.tableView = next;
@@ -680,24 +679,14 @@ function drawStandings(self, data) {
 
 // ---- Info: when and where, as iOS lists it: a label and its value per row
 
+// Each row is a small picture and its value (owner, 2026-11-29).
 function drawInfo(self, data) {
   const { match } = data;
-  const info = el("dl", "lvd-card lvd-info");
-  // Each row is a small picture and its value (owner, 2026-11-29); the word
-  // stays for screen readers and as a tooltip.
-  const row = (iconName, label, value) => {
-    if (!value) return;
-    const line = el("div", "lvd-info-row");
-    const term = el("dt", "lvd-info-term");
-    term.title = label;
-    term.append(icon(INFO_ICONS[iconName], "lvd-info-icon", { strokeWidth: 1.7 }), el("span", "lv-sr", label));
-    line.append(term, el("dd", null, value));
-    info.append(line);
-  };
-  row("kickoff", t("live_kickoff"), kickoffDateTime(match.kickoff, currentLang, self.tz));
-  if (data.venue) row("venue", t("live_venue"), [data.venue.name, data.venue.city].filter(Boolean).join(", "));
-  row("referee", t("live_referee"), data.referee);
-  return [info];
+  return [infoList([
+    { picture: INFO_PICTURES.kickoff, label: t("live_kickoff"), value: kickoffDateTime(match.kickoff, currentLang, self.tz) },
+    { picture: INFO_PICTURES.venue, label: t("live_venue"), value: data.venue ? [data.venue.name, data.venue.city].filter(Boolean).join(", ") : null },
+    { picture: INFO_PICTURES.referee, label: t("live_referee"), value: data.referee },
+  ])];
 }
 
 function divider(text) {

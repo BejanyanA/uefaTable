@@ -54,8 +54,8 @@ const TABS = [
 const tabByAddress = (word, first) => TABS.find((x) => x.address === word)?.key || first;
 const addressOf = (self, key) => (key === self.firstTab ? null : TABS.find((x) => x.key === key)?.address || null);
 // The handlers a sheet needs from its page: onCloseLeague, onTab(word),
-// matchLink(id), onOpenMatch(match, competition).
-const HANDLERS = ["onCloseLeague", "onTab", "matchLink", "onOpenMatch"];
+// matchLink(id), onOpenMatch(match, competition), onOpenTeam(team).
+const HANDLERS = ["onCloseLeague", "onTab", "matchLink", "onOpenMatch", "onOpenTeam"];
 
 // Show the list, and the sheet of `league` (a competition key) or none.
 // `rise`: false for a sheet opened from the address (a refresh, a shared
@@ -596,19 +596,21 @@ function drawTab(self) {
     sheet.playersView = shown;
     return nodes;
   }
-  if (sheet.tab === "teams") return drawTeamsTab({ table: got.data, matches: seasons.get(key)?.data || null });
+  const onOpenTeam = (team) => self.onOpenTeam?.(team);
+  if (sheet.tab === "teams") return drawTeamsTab({ table: got.data, matches: seasons.get(key)?.data || null, onOpenTeam });
   if (sheet.tab === "overview") {
     return drawOverviewTab({
       table: tables.get(key)?.data || null,
       matches: got.data,
       players: leaders.get(key)?.status === "ready" ? leaders.get(key).data : null,
-      timeZone, matchLink, onOpenMatch,
+      timeZone, matchLink, onOpenMatch, onOpenTeam,
       onTab: (next) => pickTab(self, next),
     });
   }
   const { nodes, view: shown } = drawStandingsBlock({
     data: got.data,
     view: sheet.view,
+    onOpenTeam,
     onView: (next) => {
       sheet.view = next;
       drawSheet(self);

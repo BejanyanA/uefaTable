@@ -9,7 +9,7 @@ or approve it. Every step is first done on dev
 (https://dev.uefatable.pages.dev); production steps are listed separately and
 each needs your yes.
 
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-03
 
 ## Where we are
 
@@ -382,6 +382,24 @@ can take about a second for a match nobody has opened yet.
 - [ ] Optional: fetch ahead every match in play, not only featured ones
       (about 200 to 400 more calls on a busy day; decide with the owner)
 
+## Team page (owner, 2026-12-03)
+
+- [x] `GET /live/v1/teams/{id}` (overview), `/matches`, `/squad`,
+      `/players`; only for team ids we have listed; budget lines added
+- [x] Opened by tapping a team: a match's crests and names, the Summary
+      table, the match's Table tab, a competition's Table, Overview and Team
+      stats, and any team table on a team's page; on every Live tab
+- [x] Tabs Overview, Matches, Table, Squad, Player stats; the address holds
+      the team (`?team=t_541`, `?teamtab=squad`) on top of what was open, and
+      Back, the chevron and Escape return to it where it was left
+- [x] The match screen's Table tab moved right after Summary (owner)
+- [x] Checked on the local site with the dev API: desktop and 375 px, English
+      and Armenian
+- [ ] **Owner:** the new French and Armenian texts (`docs/texts-to-review.md`,
+      section 9)
+- [ ] **Owner:** try it on a real iPhone
+- [ ] Production: the API deploy and the site push, each on the owner's yes
+
 ## Favorites (owner asked, to be built later)
 
 - [ ] Favorites entry in the phone menu is there, marked "Soon"
@@ -482,3 +500,6 @@ can take about a second for a match nobody has opened yet.
 - 2026-12-01: Live pages opened to Google (screens and competition pages,
   three languages), addresses renamed to livescores / standings / matches
   with permanent redirects, the day list made faster; plan tidied.
+- 2026-12-03: a team's page (Overview, Matches, Table, Squad, Player stats),
+  opened by tapping a team anywhere on Live; the match's Table tab after
+  Summary (owner). On dev.

@@ -6,7 +6,7 @@
 import { currentLang } from "../../modules/LanguageManager.js";
 import { t } from "../texts.js";
 import { dateParts, localDate, roundName } from "../format.js";
-import { el, icon, logo, message, segmented } from "./dom.js";
+import { el, icon, logo, message, segmented, tapTeam } from "./dom.js";
 import { buildRow } from "./matchRow.js";
 
 // ---------------------------------------------------------------- matches
@@ -120,7 +120,7 @@ export function hasTeamStats(table) {
   return Boolean(table) && (table.tables || []).some((x) => x.rows.length > 1);
 }
 
-export function drawTeamsTab({ table, matches }) {
+export function drawTeamsTab({ table, matches, onOpenTeam = null }) {
   const rows = (table.tables || []).flatMap((x) => x.rows);
   // Clean sheets and matches without a goal, from the finished matches.
   const byTeam = new Map();
@@ -145,13 +145,7 @@ export function drawTeamsTab({ table, matches }) {
     usable.sort((a, b) => (stat.most ? b.v - a.v : a.v - b.v) || a.played - b.played || a.team.name.localeCompare(b.team.name));
     nodes.push(el("h3", "lvd-section-title", t(stat.label)));
     const list = el("ol", "lvd-card lvc-leaders");
-    usable.slice(0, TEAM_ROWS).forEach((x, i) => {
-      const row = el("li", "lvc-leader lvc-leader--team");
-      const who = el("span", "lvc-who");
-      who.append(el("span", "lvc-name", x.team.name));
-      row.append(el("span", "lvc-rank", String(i + 1)), logo(x.team.logo, 24, "lvc-crest"), who, el("span", "lvc-value", String(x.v)));
-      list.append(row);
-    });
+    usable.slice(0, TEAM_ROWS).forEach((x, i) => list.append(teamLine(i + 1, x.team, x.v, { onOpenTeam })));
     nodes.push(list);
   }
   return nodes.length > 0 ? nodes : [message(t("live_comp_no_stats"))];
@@ -161,7 +155,7 @@ export function drawTeamsTab({ table, matches }) {
 
 // The competition at a glance: its current matches, the top of its table
 // and its top scorers, each with a way to the full tab.
-export function drawOverviewTab({ table, matches, players, timeZone, matchLink, onOpenMatch, onTab }) {
+export function drawOverviewTab({ table, matches, players, timeZone, matchLink, onOpenMatch, onTab, onOpenTeam = null }) {
   const nodes = [];
 
   const rounds = matches?.rounds || [];
@@ -177,13 +171,7 @@ export function drawOverviewTab({ table, matches, players, timeZone, matchLink, 
   if (first && first.rows.length > 0) {
     nodes.push(sectionHead(first.name || t("live_table_tab"), () => onTab("table")));
     const list = el("ol", "lvd-card lvc-leaders");
-    for (const r of first.rows.slice(0, 5)) {
-      const row = el("li", "lvc-leader lvc-leader--team");
-      const who = el("span", "lvc-who");
-      who.append(el("span", "lvc-name", r.team.name));
-      row.append(el("span", "lvc-rank", String(r.rank)), logo(r.team.logo, 24, "lvc-crest"), who, el("span", "lvc-value", String(r.points)));
-      list.append(row);
-    }
+    for (const r of first.rows.slice(0, 5)) list.append(teamLine(r.rank, r.team, r.points, { onOpenTeam }));
     nodes.push(list);
   }
 
@@ -198,8 +186,20 @@ export function drawOverviewTab({ table, matches, players, timeZone, matchLink, 
 
 // ---------------------------------------------------------------- small parts
 
-// A section heading with "See all" at its right.
-function sectionHead(text, onAll) {
+// One team in a short ranking (the top of a table, a team statistic, a
+// team's own place): place, crest, name, value. `mine`: drawn lighter (the
+// team whose page this is). `onOpenTeam(team)`: a tap opens its page.
+// Shared by the competition's and the team's tabs.
+export function teamLine(rank, team, value, { onOpenTeam = null, mine = false } = {}) {
+  const row = el("li", `lvc-leader lvc-leader--team${mine ? " is-mine" : ""}`);
+  const who = el("span", "lvc-who");
+  who.append(el("span", "lvc-name", team.name));
+  row.append(el("span", "lvc-rank", String(rank)), logo(team.logo, 24, "lvc-crest"), who, el("span", "lvc-value", String(value)));
+  return tapTeam(row, team, onOpenTeam);
+}
+
+// A section heading with "See all" at its right. Shared with the team's tabs.
+export function sectionHead(text, onAll) {
   const head = el("div", "lvc-section-head");
   head.append(el("h3", "lvd-section-title", text));
   const all = el("button", "lvc-see-all", t("live_see_all"));

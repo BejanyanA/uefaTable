@@ -5,7 +5,10 @@
 // allowance: { matches, competitions, quota }.
 
 import { ProviderError, request } from "./client.js";
-import { currentSeasonOf, fixtureRef, mapFixtures, mapLeaders, mapMatchDetails, mapMissing, mapStandings } from "./map.js";
+import {
+  currentSeasonOf, fixtureRef, mapCoach, mapFixtures, mapLeaders, mapMatchDetails, mapMissing, mapPlayerTotals, mapSquad,
+  mapStandings, mapTeamInfo, teamRef,
+} from "./map.js";
 import { competitionRef } from "./competitions.js";
 
 export { ProviderError };
@@ -81,9 +84,7 @@ export async function getTopPlayers(env, { competition, season }) {
   const answers = await Promise.all(RANKINGS.map(([, path]) => request(env, path, { league: ref, season })));
   const players = {};
   RANKINGS.forEach(([name], i) => { players[name] = mapLeaders(answers[i].items, ref); });
-  // The lowest allowance left among the four answers.
-  const quota = answers.map((a) => a.quota).filter(Boolean).sort((a, b) => a.remainingToday - b.remainingToday)[0] || null;
-  return { players, quota };
+  return { players, quota: lowestQuota(answers) };
 }
 
 // The season a competition is in now, as the provider counts it (a
@@ -102,4 +103,49 @@ export async function getMissingPlayers(env, { id }) {
   if (!ref) return { missing: [], quota: null };
   const { items, quota } = await request(env, "/injuries", { fixture: ref });
   return { missing: mapMissing(items), quota };
+}
+
+// The lowest allowance left among several answers.
+function lowestQuota(answers) {
+  return answers.map((a) => a.quota).filter(Boolean).sort((a, b) => a.remainingToday - b.remainingToday)[0] || null;
+}
+
+// What is known of one team (name, crest, country, founded, ground):
+// { info } or { info: null } when the provider has no such team.
+export async function getTeam(env, { id }) {
+  const ref = teamRef(id);
+  if (!ref) return { info: null, quota: null };
+  const { items, quota } = await request(env, "/teams", { id: ref });
+  return { info: mapTeamInfo(items), quota };
+}
+
+// Every match of one team in one season, all its competitions:
+// { matches, competitions, tableSeasons }, as getMatchesByDate.
+export function getTeamMatches(env, { id, season }) {
+  const ref = teamRef(id);
+  if (!ref || !Number.isInteger(season)) return Promise.resolve({ matches: [], competitions: {}, tableSeasons: {}, quota: null });
+  return fixtures(env, { team: ref, season, timezone: "UTC" });
+}
+
+// A team's squad now and its coach: { squad: { players, coach } }. Two calls.
+export async function getSquad(env, { id }) {
+  const ref = teamRef(id);
+  if (!ref) return { squad: null, quota: null };
+  const answers = await Promise.all([request(env, "/players/squads", { team: ref }), request(env, "/coachs", { team: ref })]);
+  return { squad: { players: mapSquad(answers[0].items), coach: mapCoach(answers[1].items, ref) }, quota: lowestQuota(answers) };
+}
+
+// Each player's numbers for one team over a season: { players: [totals] }.
+// They answer 20 players a page: the first page says how many there are,
+// the others are asked for together (a squad is 2 or 3 pages).
+const MAX_PLAYER_PAGES = 4;
+
+export async function getTeamPlayers(env, { id, season }) {
+  const ref = teamRef(id);
+  if (!ref || !Number.isInteger(season)) return { players: [], quota: null };
+  const first = await request(env, "/players", { team: ref, season });
+  const pages = Math.min(first.paging?.total || 1, MAX_PLAYER_PAGES);
+  const rest = await Promise.all(Array.from({ length: pages - 1 }, (_, i) => request(env, "/players", { team: ref, season, page: i + 2 })));
+  const answers = [first, ...rest];
+  return { players: answers.flatMap((a) => mapPlayerTotals(a.items, ref)), quota: lowestQuota(answers) };
 }

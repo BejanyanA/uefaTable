@@ -307,3 +307,49 @@ export function makeLeader({ rank, player, team, played = null, goals = null, as
     redCards: n(redCards),
   };
 }
+
+// ---------------------------------------------------------------- teams
+
+// What is known of a club or a national team, for its own page.
+// `venue`: { name, city, capacity } or null.
+export function makeTeamInfo({ team, country = null, founded = null, national = false, venue = null }) {
+  return {
+    team,
+    country: country ? String(country) : null,
+    founded: Number.isInteger(founded) ? founded : null,
+    national: Boolean(national),
+    venue: venue && venue.name
+      ? { name: String(venue.name), city: venue.city ? String(venue.city) : null, capacity: Number.isInteger(venue.capacity) && venue.capacity > 0 ? venue.capacity : null }
+      : null,
+  };
+}
+
+// One player of a team's squad. `position` is a POSITION value or null.
+export function makeSquadPlayer({ id = null, name, photo = null, number = null, age = null, position = null }) {
+  return {
+    id: id || null,
+    name: String(name ?? ""),
+    photo: photo || null,
+    number: Number.isInteger(number) ? number : null,
+    age: Number.isInteger(age) ? age : null,
+    position: Object.values(POSITION).includes(position) ? position : null,
+  };
+}
+
+export function makeCoach({ id = null, name, photo = null }) {
+  return { id: id || null, name: String(name ?? ""), photo: photo || null };
+}
+
+// One player's numbers for one team over a season, all its competitions
+// together. Any number may be null when the provider does not have it.
+export function makePlayerTotals({ player, played = null, goals = null, assists = null, yellowCards = null, redCards = null }) {
+  const n = (v) => (Number.isInteger(v) ? v : null);
+  return {
+    player: { id: player?.id || null, name: String(player?.name ?? ""), photo: player?.photo || null },
+    played: n(played),
+    goals: n(goals),
+    assists: n(assists),
+    yellowCards: n(yellowCards),
+    redCards: n(redCards),
+  };
+}

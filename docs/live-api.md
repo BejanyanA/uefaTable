@@ -522,11 +522,119 @@ lines, best first:
   player tab then).
 - `meta.refreshAfterSeconds`: 21600 for our competitions, 43200 for others.
 
+### `GET /live/v1/teams/{id}` - a team
+
+A team's page (since 2026-12-03). `{id}` is a team id from any list or
+table (`t_541`); an id we never listed is `not_found` without a provider
+call. The season is the current one (a European season, named by its first
+year).
+
+```json
+{
+  "success": true,
+  "data": {
+    "team": { "id": "t_541", "name": "Real Madrid", "logo": "https://.../541.png" },
+    "country": "Spain",
+    "founded": 1902,
+    "national": false,
+    "venue": { "name": "Estadio Santiago Bernabéu", "city": "Madrid", "capacity": 85454 },
+    "season": 2026,
+    "nextMatch": { "id": "m_1570474", "competition": "la-liga", "round": "Regular Season - 15", "kickoff": "2026-12-06T15:15:00Z", "phase": "scheduled", "home": { }, "away": { } },
+    "lastMatches": [ { "id": "m_1570561", "competition": "la-liga", "phase": "finished", "...": "..." } ],
+    "form": ["W", "W", "W", "L", "W"],
+    "standing": {
+      "competition": { "key": "la-liga", "name": "La Liga", "...": "..." },
+      "season": 2026,
+      "name": null,
+      "rows": [ { "rank": 1, "team": { "id": "t_529", "name": "Barcelona", "logo": "..." }, "played": 15, "points": 42, "...": "..." } ]
+    },
+    "tables": [
+      { "competition": { "key": "la-liga", "...": "..." }, "season": 2026 },
+      { "competition": { "key": "champions-league", "...": "..." }, "season": 2026 }
+    ],
+    "competitions": { "la-liga": { "key": "la-liga", "name": "La Liga", "...": "..." } }
+  },
+  "meta": { "updatedAt": "2026-12-03T15:29:36Z", "refreshAfterSeconds": 21600, "stale": false }
+}
+```
+
+- `country`, `founded`, `venue` (and each of its fields but `name`) may be
+  `null`. `national`: a national team.
+- `nextMatch`: the match in play, else the next to come, or `null`.
+  `lastMatches`: up to 5 matches over, latest first (postponed and cancelled
+  ones included, with their phase). Both in the list shape of
+  `GET /live/v1/matches`; `competitions` holds the competitions they name.
+- `form`: up to 5 results (`W`, `D`, `L`), oldest first, as in standings.
+  A shoot-out counts for its winner.
+- `standing`: five rows of the table of the first competition in `tables`,
+  the team's row among them, in the standings row shape; `name` is the
+  group's name in a table of groups. `null` when the table is not to hand
+  yet (it is the next time).
+- `tables`: the competitions of the season with a table that the team plays
+  in, the one it plays most matches in first. Their whole tables come from
+  `GET /live/v1/competitions/{key}/standings?season=`.
+- `meta.refreshAfterSeconds`: 15 while one of its matches is in play (scores
+  come from the live list), else as for a competition's matches but never
+  under 1800.
+
+### `GET /live/v1/teams/{id}/matches`
+
+The team's matches of the season, all competitions:
+
+```json
+{
+  "data": {
+    "season": 2026,
+    "upcoming": [ { "id": "m_1570474", "competition": "la-liga", "...": "..." } ],
+    "results": [ { "id": "m_1570561", "competition": "la-liga", "...": "..." } ],
+    "competitions": { "la-liga": { }, "champions-league": { } }
+  }
+}
+```
+
+- `upcoming`: in play and to come, soonest first. `results`: over, latest
+  first. Matches in the list shape; their ids open with
+  `GET /live/v1/matches/{id}`.
+- `meta.refreshAfterSeconds` as for `GET /live/v1/teams/{id}`.
+- `not_found` when the team has no matches this season.
+
+### `GET /live/v1/teams/{id}/squad`
+
+```json
+{
+  "data": {
+    "coach": { "id": "co_2462", "name": "José Mourinho", "photo": "https://..." },
+    "groups": [
+      { "position": "goalkeeper", "players": [ { "id": "p_730", "name": "T. Courtois", "photo": "https://...", "number": 1, "age": 33, "position": "goalkeeper" } ] },
+      { "position": "defender", "players": [ ] }
+    ]
+  }
+}
+```
+
+- `groups` in the order goalkeeper, defender, midfielder, forward, then
+  `null` for players of no known position; inside, by shirt number (none
+  last). Only groups with players.
+- `coach` may be `null`; any player field but `name` may be `null`.
+- `meta.refreshAfterSeconds`: 86400.
+
+### `GET /live/v1/teams/{id}/players`
+
+The team's players ranked over the season, all competitions together, in
+the shape of `GET /live/v1/competitions/{key}/players` (`season`,
+`scorers`, `assists`, `yellowCards`, `redCards`; each line's `team` is this
+team). A player without any of the ranked thing is not in that ranking.
+`not_found` when no player has anything to rank.
+`meta.refreshAfterSeconds`: 43200.
+
 ### Still a sketch
 - Follows and alerts, signed-in only. What a user follows is stored by the API
   so the website and the apps agree.
 
 ## Change log
+
+- 2026-12-03: `GET /live/v1/teams/{id}` and its `/matches`, `/squad` and
+  `/players` built on dev.
 
 - 2026-11-30: `GET /live/v1/competitions/{key}/matches` and
   `GET /live/v1/competitions/{key}/players` built on dev.

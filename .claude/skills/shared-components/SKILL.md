@@ -52,12 +52,17 @@ identical.
 | A text in the visitor's language, "is there a text", a country name | `t(key, vars)`, `has(key)`, `countryName(name)` | `texts.js` |
 | Dates, times, round names ("Matchday 14"), short dates ("2 Dec"), statuses, scores | `dateParts`, `localDate`, `kickoffTime`, `shortDate`, `roundName`, `matchStatus`, `scoreText`, ... | `format.js` |
 | Elements, crests and logos, icons, the ball | `el`, `logo`, `icon`, `ball` | `views/dom.js` |
+| A list of facts with a small picture each (a match's Info, a team's About) | `infoList(rows)`, `INFO_PICTURES` | `views/dom.js` |
+| A team on screen that opens its page when tapped (match header, table rows, rankings) | `tapTeam(node, team, onOpen, { focusable })` | `views/dom.js` |
 | An error, empty or info box | `message(text, actionLabel, onAction, { className, picture })` | `views/dom.js` |
 | Loading rows | `skeletonRows(count, label, { className, head })` | `views/dom.js` |
 | An iOS segmented switch (All / Home / Away / Form, Goals / Assists ...) | `segmented(options, current, onPick, { label })` | `views/dom.js` |
 | A row that scrolls sideways: fade its ends, keep the chosen item in view | `fadeRowEnds(row)`, `showInRow(row, button)` | `views/dom.js` |
 | A match card in any list (day list, competition rounds, overview) | `buildRow(match, { href, onOpen, timeZone, showDate })`, `updateRow` | `views/matchRow.js` |
-| A whole standings table with zone lines and legend | `drawStandingsBlock({ data, highlight, view, onView })`, `ZONE_COLORS` | `views/table.js` |
+| A whole standings table with zone lines and legend | `drawStandingsBlock({ data, highlight, view, onView, onOpenTeam })`, `ZONE_COLORS` | `views/table.js` |
+| The last five results as W / D / L marks (Form table, a team's page) | `formMarks(form, className)` | `views/table.js` |
+| A ranking row of a team, a section title with "See all" | `teamLine(rank, team, value, { onOpenTeam, mine })`, `sectionHead(text, onAll)` | `views/competitionTabs.js` |
+| A team's page (the sheet) and its tabs' content | `showTeam`, `hideTeam`, `isTeamOpen`; `drawTeamOverview`, `drawTeamMatches`, `drawTeamSquad` | `views/teamView.js`, `views/teamTabs.js` |
 | A sheet that rises, closes with the chevron or a pull down, swipes between tabs | `enterSheet`, `leaveSheet`, `removeSheet`, `watchPullDown`, `watchSwipes` | `views/sheet.js` |
 | A competition's tabs content (overview, rounds, players, team stats) | `drawOverviewTab`, `drawMatchesTab`, `drawPlayersTab`, `drawTeamsTab` | `views/competitionTabs.js` |
 | Calls to our Live API | `fetch...` functions | `api.js` |
@@ -68,7 +73,7 @@ Shared CSS classes (style them once, there): `.lv-match` and its parts
 (live-day.css), `.lvd-seg-track` / `.lvd-seg` / `.lvd-seg-button`,
 `.lvd-card`, `.lvd-section-title`, `.lvd-st-*` table parts, `.lvd-close`
 (live-match.css), `.lvc-*` ranking rows (live-standings.css), `.lv-message`,
-`.lv-skel-row`.
+`.lv-skel-row`, `.lv-team-tap` and the team page's `.lvt-*` (live-team.css).
 
 Server (routes_endpoints/live): `stored()` for every copy kept in the
 database (freshness, one fetch at a time, background refresh),

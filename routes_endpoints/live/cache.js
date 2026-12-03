@@ -33,6 +33,16 @@ export async function listsMatch(env, id) {
   return Boolean(row);
 }
 
+// True if a stored day, the live list, a season's matches or a table holds
+// this team id. Asked only before the first fetch of a team's page, so
+// nobody can make us call the provider for teams we never showed.
+export async function listsTeam(env, id) {
+  const row = await env.core_data
+    .prepare(`SELECT 1 AS found FROM live_cache WHERE (key LIKE 'date:%' OR key = 'live' OR key LIKE 'matches:%' OR key LIKE 'standings:%') AND instr(body, ?) > 0 LIMIT 1`)
+    .bind(`"id":${JSON.stringify(String(id))}`).first();
+  return Boolean(row);
+}
+
 // Which of these keys have a stored copy.
 export async function existing(env, keys) {
   if (keys.length === 0) return new Set();
