@@ -118,11 +118,11 @@ body.live-sheet-coming #leaguesWidgetContainer > .lv:not(.lvd) {
   background: rgba(120, 120, 128, 0.36);
 }
 
-/* A little bigger (owner, 2026-12-03), like the star across the bar; the
-   round button keeps its size. */
+/* Bigger (owner, 2026-12-03, asked twice): 26px in the 36px round
+   button, which keeps its size. */
 .lvd-close-icon {
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
 }
 
 @media (hover: hover) {
