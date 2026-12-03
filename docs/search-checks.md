@@ -40,6 +40,27 @@ uefaresults.com.
       error" under Discovery, while the Sitemaps report itself says
       Success, 138 pages, last read 1 Dec: a passing state, nothing to do.
 
+## Reading of 2026-12-03 (early look, nothing to fix)
+
+- Pages report (last update 30 Nov, behind URL inspection): 27 indexed,
+  128 not indexed. 93 "Crawled - currently not indexed": the competition
+  pages (?league=), the 9 Live screens and /fr/about; 33 "Page with
+  redirect": the old /live-standings and /live-matches addresses (301 to
+  the new ones, checked); 2 "Not found (404)": /cdn-cgi/l/email-protection
+  (old) and https://api.uefaresults.com/ (the API's root, not a page).
+  Live URL inspection the same day: /en/livescores and
+  /en/matches?league=ligue-1 are "URL is on Google", so the report has not
+  caught up yet.
+- Performance, last 7 days (data to 1 Dec): 19 clicks, 219 impressions,
+  8.7% click rate, position 22.6. /champions-league-tournament/ 5 clicks,
+  48 impressions, position 6.5 (was 24 impressions in 3 months);
+  /fr/champions-league-tournament/ 5 clicks from 9 impressions;
+  /custom-leagues/ 5 clicks, position 16.3. First impressions for
+  /en/livescores (position 45) and /en/matches?league=premier-league
+  (position 13). French "résultats" searches: positions 32-52.
+- Sitemaps: read 1 Dec, Success, 138 pages. Messages: none new since
+  19 Nov.
+
 ## From 2026-12-04: indexing
 
 - [ ] Pages report: the 9 Live screens (/en, /fr, /am + live,
