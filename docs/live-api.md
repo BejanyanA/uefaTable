@@ -616,6 +616,10 @@ The team's matches of the season, all competitions:
   `null` for players of no known position; inside, by shirt number (none
   last). Only groups with players.
 - `coach` may be `null`; any player field but `name` may be `null`.
+- `number`: a shirt number is given to one player only. The provider lists
+  the club's young players with their own team's numbers; a number that
+  comes twice stays with the player who played more this season (the older
+  one if neither did), the other gets `null`.
 - `birthCountry`: the country the player was born in, as the provider names
   it in English (like a team's `country`); `null` when not known (a player
   with no numbers this season).

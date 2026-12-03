@@ -5,7 +5,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mapCoach, mapPlayerTotals, mapSquad, mapTeamInfo, teamRef } from "../../routes_endpoints/live/providers/api-sports/map.js";
-import { formOf, rankPlayers, resultFor, splitMatches, squadGroups, tableExcerpt, tablesOf, withBirthCountries } from "../../routes_endpoints/live/team.js";
+import { formOf, oneNumberEach, rankPlayers, resultFor, splitMatches, squadGroups, tableExcerpt, tablesOf, withBirthCountries } from "../../routes_endpoints/live/team.js";
 
 test("team ids: ours in, theirs out, anything else refused", () => {
   assert.equal(teamRef("t_541"), 541);
@@ -167,4 +167,12 @@ test("every region code has its Armenian name", async () => {
   assert.equal(ownRegionName(regionCode("Ukraine"), "am"), "Ուկրաինա");
   assert.equal(ownRegionName(regionCode("Korea Republic"), "am"), "Հարավային Կորեա");
   assert.equal(ownRegionName("UA", "fr"), null, "French comes from the browser");
+});
+
+test("a shirt number stays with one player", () => {
+  const p = (id, number, age) => ({ id, name: id, number, age });
+  const squad = [p("young7", 7, 18), p("star7", 7, 25), p("keeper13", 13, 26), p("young13", 13, 18), p("alone", 9, 30), p("none", null, 20)];
+  const totals = [{ player: { id: "star7" }, played: 20 }, { player: { id: "young7" }, played: 0 }];
+  const out = Object.fromEntries(oneNumberEach(squad, totals).map((x) => [x.id, x.number]));
+  assert.deepEqual(out, { young7: null, star7: 7, keeper13: 13, young13: null, alone: 9, none: null }, "more games first, then the older");
 });

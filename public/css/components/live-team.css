@@ -123,3 +123,10 @@
 .lvd-section-title + .lvt-comp {
   margin-top: 0.25rem;
 }
+
+/* The team's crest in the header, bigger than a competition's logo (owner,
+   2026-12-03). */
+.lvt .lvs-sheet-logo {
+  width: 34px;
+  height: 34px;
+}

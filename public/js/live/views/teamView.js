@@ -263,7 +263,7 @@ function drawHead(self) {
   const url = team?.logo || null;
   if (url !== head.logoUrl) {
     head.logo?.remove();
-    head.logo = url ? logo(url, 24, "lvs-sheet-logo") : null;
+    head.logo = url ? logo(url, 34, "lvs-sheet-logo") : null;
     if (head.logo) self.title.prepend(head.logo);
     head.logoUrl = url;
   }

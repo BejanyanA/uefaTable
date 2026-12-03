@@ -286,7 +286,11 @@ number included, with its longer form.
   (`behindTeam`).
 - **Squad:** coach, then players by position: shirt number, photo, name,
   the country of birth under it (owner, 2026-12-03; from the season's player
-  numbers, so a player without any has none), age.
+  numbers, so a player without any has none), age. A shirt number shows
+  once: the provider lists young players with their own team's numbers, so a
+  repeated number stays with the player who played more (`oneNumberEach`).
+- **The crest in the header is 34px**, bigger than a competition's 24px
+  logo (owner, 2026-12-03).
 - **Table tab:** every table the team is in (its league first), its row
   lighter. **Player stats:** the competition's rankings, without the team
   name under each player.

@@ -90,6 +90,25 @@ export function withBirthCountries(players, totals) {
   return players.map((p) => makeSquadPlayer({ ...p, birthCountry: born.get(p.id) || p.birthCountry || null }));
 }
 
+// One shirt number, one player. The provider lists the club's young players
+// with the numbers of their own team (Real Madrid's Castilla), so a number
+// may come twice: it stays with the player who played more this season (the
+// older one when that does not tell), the others show none (owner,
+// 2026-12-03).
+export function oneNumberEach(players, totals) {
+  const played = new Map((totals || []).filter((x) => x.player?.id).map((x) => [x.player.id, x.played ?? 0]));
+  const holder = new Map();
+  const rank = (p) => [played.get(p.id) ?? 0, p.age ?? 0];
+  for (const p of players) {
+    if (!Number.isInteger(p.number)) continue;
+    const have = holder.get(p.number);
+    if (!have) { holder.set(p.number, p); continue; }
+    const [a, b] = [rank(p), rank(have)];
+    if (a[0] > b[0] || (a[0] === b[0] && a[1] > b[1])) holder.set(p.number, p);
+  }
+  return players.map((p) => (Number.isInteger(p.number) && holder.get(p.number) !== p ? { ...p, number: null } : p));
+}
+
 // The team's players ranked as a competition's are (scorers, assists,
 // yellow and red cards), each up to 20 lines, best first. A player with
 // none of the thing ranked is left out of that ranking. Ties: fewer games

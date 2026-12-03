@@ -14,7 +14,7 @@ import { FEATURED, featuredCompetition, featuredIndex } from "./competitions.js"
 import { addDays, daysBetween, localDateOf, localDayWindow, utcDateOf, utcDatesOf } from "./day.js";
 import { detailsAnswer, detailsFreshFor, detailsRefreshSeconds, missingFreshFor } from "./details.js";
 import { isInPlay, isOver } from "./model.js";
-import { formOf, rankPlayers, splitMatches, squadGroups, tableExcerpt, tablesOf, withBirthCountries } from "./team.js";
+import { formOf, oneNumberEach, rankPlayers, splitMatches, squadGroups, tableExcerpt, tablesOf, withBirthCountries } from "./team.js";
 import { getProvider } from "./providers/index.js";
 
 const SECOND = 1000;
@@ -971,7 +971,7 @@ export async function getTeamSquad(env, ctx, { id, now }) {
   if (!squad || (squad.players.length === 0 && !squad.coach)) throw new LiveError("not_found", 404);
   const numbers = await totals;
   return {
-    data: { coach: squad.coach, groups: squadGroups(withBirthCountries(squad.players, numbers?.value?.players)) },
+    data: { coach: squad.coach, groups: squadGroups(oneNumberEach(withBirthCountries(squad.players, numbers?.value?.players), numbers?.value?.players)) },
     meta: meta({ fetchedAt: copy.fetchedAt, stale: copy.stale, refreshAfterSeconds: numbers ? Math.round(fresh / SECOND) : SQUAD_AGAIN_SECONDS }),
   };
 }
