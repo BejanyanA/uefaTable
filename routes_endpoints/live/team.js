@@ -83,11 +83,20 @@ export function squadGroups(players) {
     .filter((g) => g.players.length > 0);
 }
 
-// Each squad player's birth country, from the season's player numbers (the
-// squad list does not have it). Players not in those numbers keep null.
-export function withBirthCountries(players, totals) {
+// Each squad player's birth country (the squad list does not have it): from
+// the season's player numbers, else from `looked` ({ id: country }, asked
+// for one by one). Players in neither keep null.
+export function withBirthCountries(players, totals, looked = null) {
   const born = new Map((totals || []).filter((x) => x.player?.id && x.birthCountry).map((x) => [x.player.id, x.birthCountry]));
-  return players.map((p) => makeSquadPlayer({ ...p, birthCountry: born.get(p.id) || p.birthCountry || null }));
+  return players.map((p) => makeSquadPlayer({ ...p, birthCountry: born.get(p.id) || looked?.[p.id] || p.birthCountry || null }));
+}
+
+// The squad players whose birth country is still to be asked for: not in
+// the season's numbers and never asked (`looked` keeps null for "asked, not
+// known"), at most `max`.
+export function birthCountriesToAsk(players, totals, looked, max) {
+  const known = new Set((totals || []).filter((x) => x.player?.id && x.birthCountry).map((x) => x.player.id));
+  return players.filter((p) => p.id && !known.has(p.id) && !(looked && p.id in looked)).map((p) => p.id).slice(0, max);
 }
 
 // One shirt number, one player. The provider lists the club's young players

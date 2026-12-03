@@ -44,7 +44,7 @@ The All tab shows every match of the day.
 | Missing players (injuries, suspensions) | one match, only when someone opens it | 60 min before kick-off, then 24 h | about 1 or 2 calls per opened match; a few hundred on a busy day |
 | Match details fetched ahead | one match of a featured competition, once, while it is in play (3 per live refresh at most) | then as above, only when someone opens it | about 80 (a full day of featured matches) |
 | A team's page (overview and matches) | one team: its details (7 days) and its season's matches, all competitions (30 min within 3 hours of one of its matches, else 6 h; in-play scores come from the live list) | only when someone opens the team | about 15 per team on its match day, 5 otherwise |
-| A team's squad and players | squad and coach: 2 calls, 24 h; players' numbers: 2 or 3 calls (pages of 20), 12 h, one copy for Player stats and the squad's birth countries (no extra call) | only when someone opens those tabs | about 8 per team a day |
+| A team's squad and players | squad and coach: 2 calls, 24 h; players' numbers: 2 or 3 calls (pages of 20), 12 h, one copy for Player stats and the squad's birth countries; players without numbers (young ones) get theirs one call each, once, kept 90 days (about 5 to 15 per team, the first time only) | only when someone opens those tabs | about 8 per team a day |
 | **Total** | | | **about 5,600 without teams, about three quarters of the daily limit; every 100 teams opened on a match day add up to about 2,000, held by the guard below** |
 
 Per minute this is at most about 16 calls against a limit of 300.

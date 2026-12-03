@@ -621,10 +621,9 @@ The team's matches of the season, all competitions:
   comes twice stays with the player who played more this season (the older
   one if neither did), the other gets `null`.
 - `birthCountry`: the country the player was born in, as the provider names
-  it in English (like a team's `country`); `null` when not known (a player
-  with no numbers this season).
-- `meta.refreshAfterSeconds`: 86400, or 60 when the birth countries were
-  not ready yet (asked again, they come).
+  it in English (like a team's `country`); `null` when not known.
+- `meta.refreshAfterSeconds`: 86400, or 60 while some birth countries are
+  still being looked up (asked again, they come).
 
 ### `GET /live/v1/teams/{id}/players`
 

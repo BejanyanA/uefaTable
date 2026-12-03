@@ -6,8 +6,8 @@
 
 import { ProviderError, request } from "./client.js";
 import {
-  currentSeasonOf, fixtureRef, mapCoach, mapFixtures, mapLeaders, mapMatchDetails, mapMissing, mapPlayerTotals, mapSquad,
-  mapStandings, mapTeamInfo, teamRef,
+  currentSeasonOf, fixtureRef, mapBirthCountry, mapCoach, mapFixtures, mapLeaders, mapMatchDetails, mapMissing, mapPlayerTotals,
+  mapSquad, mapStandings, mapTeamInfo, playerRef, teamRef,
 } from "./map.js";
 import { competitionRef } from "./competitions.js";
 
@@ -133,6 +133,17 @@ export async function getSquad(env, { id }) {
   if (!ref) return { squad: null, quota: null };
   const answers = await Promise.all([request(env, "/players/squads", { team: ref }), request(env, "/coachs", { team: ref })]);
   return { squad: { players: mapSquad(answers[0].items), coach: mapCoach(answers[1].items, ref) }, quota: lowestQuota(answers) };
+}
+
+// The country each of a few players was born in: { countries: { id:
+// country | null }, quota }. One call a player (their squad list does not
+// say; their season numbers do, but only for players who have numbers).
+export async function getBirthCountries(env, { ids }) {
+  const wanted = ids.filter((id) => playerRef(id));
+  const answers = await Promise.all(wanted.map((id) => request(env, "/players/profiles", { player: playerRef(id) })));
+  const countries = {};
+  wanted.forEach((id, i) => { countries[id] = mapBirthCountry(answers[i].items); });
+  return { countries, quota: lowestQuota(answers) };
 }
 
 // Each player's numbers for one team over a season: { players: [totals] }.

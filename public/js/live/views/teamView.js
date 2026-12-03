@@ -37,6 +37,8 @@ const MAX_AGE_MS = { overview: 5 * 60 * 1000, matches: 5 * 60 * 1000, squad: 6 *
 // The first fetch of a part can take the server a few seconds (it asks the
 // provider then): while it says "unavailable" it is asked again a few times.
 const RETRY_MS = [2500, 4000, 6000];
+// An answer asking to be fetched again within this is fetched again by itself.
+const SOON_MS = 2 * 60 * 1000;
 
 let sheet = null;
 
@@ -158,6 +160,9 @@ function load(self, part, extra = null, attempt = 0) {
       const refresh = Number.isFinite(result.meta?.refreshAfterSeconds) ? result.meta.refreshAfterSeconds * 1000 : null;
       parts.set(key, { status: "ready", data: result.data, at: Date.now(), refresh });
       if (part === "players") warmPlayerPhotos(result.data);
+      // A squad still missing some birth countries says to ask again soon:
+      // asked once more while the page is open.
+      if (part === "squad" && refresh && refresh <= SOON_MS) setTimeout(() => { if (sheet === self) load(self, part); }, refresh);
     } else if (result.error === "not_found") parts.set(key, { status: "none", data: null, at: Date.now() });
     else if (!before?.data) parts.set(key, { status: "error", data: null, at: Date.now() });
     if (sheet !== self) return;

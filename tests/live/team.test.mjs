@@ -4,8 +4,8 @@
 // /players/squads, /coachs and /players answers, trimmed to a few lines.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mapCoach, mapPlayerTotals, mapSquad, mapTeamInfo, teamRef } from "../../routes_endpoints/live/providers/api-sports/map.js";
-import { formOf, oneNumberEach, rankPlayers, resultFor, splitMatches, squadGroups, tableExcerpt, tablesOf, withBirthCountries } from "../../routes_endpoints/live/team.js";
+import { mapBirthCountry, mapCoach, mapPlayerTotals, mapSquad, mapTeamInfo, playerRef, teamRef } from "../../routes_endpoints/live/providers/api-sports/map.js";
+import { birthCountriesToAsk, formOf, oneNumberEach, rankPlayers, resultFor, splitMatches, squadGroups, tableExcerpt, tablesOf, withBirthCountries } from "../../routes_endpoints/live/team.js";
 
 test("team ids: ours in, theirs out, anything else refused", () => {
   assert.equal(teamRef("t_541"), 541);
@@ -175,4 +175,18 @@ test("a shirt number stays with one player", () => {
   const totals = [{ player: { id: "star7" }, played: 20 }, { player: { id: "young7" }, played: 0 }];
   const out = Object.fromEntries(oneNumberEach(squad, totals).map((x) => [x.id, x.number]));
   assert.deepEqual(out, { young7: null, star7: 7, keeper13: 13, young13: null, alone: 9, none: null }, "more games first, then the older");
+});
+
+test("birth countries of players without season numbers: asked once each", () => {
+  assert.equal(playerRef("p_762"), 762);
+  assert.equal(playerRef("762"), null);
+  assert.equal(mapBirthCountry([{ player: { id: 9, birth: { date: "2007-01-01", place: "Madrid", country: "Spain" } } }]), "Spain");
+  assert.equal(mapBirthCountry([]), null);
+  const squad = [{ id: "p_1", name: "A" }, { id: "p_2", name: "B" }, { id: "p_3", name: "C" }, { id: null, name: "D" }];
+  const totals = [{ player: { id: "p_1" }, birthCountry: "Brazil" }];
+  assert.deepEqual(birthCountriesToAsk(squad, totals, null, 25), ["p_2", "p_3"]);
+  assert.deepEqual(birthCountriesToAsk(squad, totals, { p_2: null }, 25), ["p_3"], "asked and not known: not again");
+  assert.deepEqual(birthCountriesToAsk(squad, totals, null, 1), ["p_2"]);
+  const out = withBirthCountries(squad, totals, { p_2: "Spain", p_3: null });
+  assert.deepEqual(out.map((p) => p.birthCountry), ["Brazil", "Spain", null, null]);
 });

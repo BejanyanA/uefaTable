@@ -14,7 +14,7 @@ import { FEATURED, featuredCompetition, featuredIndex } from "./competitions.js"
 import { addDays, daysBetween, localDateOf, localDayWindow, utcDateOf, utcDatesOf } from "./day.js";
 import { detailsAnswer, detailsFreshFor, detailsRefreshSeconds, missingFreshFor } from "./details.js";
 import { isInPlay, isOver } from "./model.js";
-import { formOf, oneNumberEach, rankPlayers, splitMatches, squadGroups, tableExcerpt, tablesOf, withBirthCountries } from "./team.js";
+import { birthCountriesToAsk, formOf, oneNumberEach, rankPlayers, splitMatches, squadGroups, tableExcerpt, tablesOf, withBirthCountries } from "./team.js";
 import { getProvider } from "./providers/index.js";
 
 const SECOND = 1000;
@@ -945,6 +945,32 @@ function loadTeamPlayers(env, ctx, id, season, now, quota, fresh) {
 const SQUAD_COUNTRIES_WAIT_MS = 4000;
 const SQUAD_AGAIN_SECONDS = 60;
 
+// Players without season numbers (young players who have not played) get
+// their birth country one call each, once: it does not change. At most this
+// many calls a time; kept for 90 days.
+const BIRTH_ASK_MAX = 25;
+const BIRTH_FRESH = 90 * 24 * HOUR;
+
+function loadBirthCountries(env, ctx, id, players, totals, now, quota) {
+  const toAsk = (value) => birthCountriesToAsk(players, totals, value?.countries, BIRTH_ASK_MAX);
+  return stored(env, ctx, {
+    key: `team-born:${id}`,
+    // New players without numbers: asked for at once.
+    freshFor: (value) => (toAsk(value).length > 0 ? 0 : BIRTH_FRESH),
+    wait: true,
+    now,
+    mayRefresh: usedShare(quota) < SLOW_AT,
+    fetcher: async (have) => {
+      const before = have?.value?.countries || {};
+      const ids = toAsk(have?.value);
+      if (ids.length === 0) return { countries: before };
+      const { countries, quota: left } = await getProvider(env).getBirthCountries(env, { ids });
+      await recordQuota(env, left, Date.now());
+      return { countries: { ...before, ...countries } };
+    },
+  });
+}
+
 // GET /teams/{id}/squad: the players by position and the coach.
 export async function getTeamSquad(env, ctx, { id, now }) {
   await checkTeam(env, id);
@@ -970,9 +996,20 @@ export async function getTeamSquad(env, ctx, { id, now }) {
   const squad = copy.value.squad;
   if (!squad || (squad.players.length === 0 && !squad.coach)) throw new LiveError("not_found", 404);
   const numbers = await totals;
+  const seasonTotals = numbers?.value?.players || null;
+  // The rest, one by one: only once the season's numbers are here (they
+  // cover most players), and not waited for long.
+  const looked = numbers && birthCountriesToAsk(squad.players, seasonTotals, null, 1).length > 0
+    ? await Promise.race([
+      loadBirthCountries(env, ctx, id, squad.players, seasonTotals, now, quota).catch(() => null),
+      new Promise((r) => setTimeout(() => r(null), SQUAD_COUNTRIES_WAIT_MS)),
+    ])
+    : null;
+  const countries = looked?.value?.countries || null;
+  const complete = numbers && birthCountriesToAsk(squad.players, seasonTotals, countries, 1).length === 0;
   return {
-    data: { coach: squad.coach, groups: squadGroups(oneNumberEach(withBirthCountries(squad.players, numbers?.value?.players), numbers?.value?.players)) },
-    meta: meta({ fetchedAt: copy.fetchedAt, stale: copy.stale, refreshAfterSeconds: numbers ? Math.round(fresh / SECOND) : SQUAD_AGAIN_SECONDS }),
+    data: { coach: squad.coach, groups: squadGroups(oneNumberEach(withBirthCountries(squad.players, seasonTotals, countries), seasonTotals)) },
+    meta: meta({ fetchedAt: copy.fetchedAt, stale: copy.stale, refreshAfterSeconds: complete ? Math.round(fresh / SECOND) : SQUAD_AGAIN_SECONDS }),
   };
 }
 

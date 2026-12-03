@@ -605,6 +605,18 @@ export function teamRef(id) {
   return m ? Number(m[1]) : null;
 }
 
+// Our player id -> theirs, or null.
+export function playerRef(id) {
+  const m = /^p_(\d+)$/.exec(String(id));
+  return m ? Number(m[1]) : null;
+}
+
+// /players/profiles?player= -> the country the player was born in, or null.
+export function mapBirthCountry(items) {
+  const p = Array.isArray(items) ? items[0]?.player : null;
+  return (typeof p?.birth?.country === "string" && p.birth.country) || null;
+}
+
 // /teams?id= -> what we know of the team, or null.
 export function mapTeamInfo(items) {
   const x = Array.isArray(items) ? items[0] : null;
