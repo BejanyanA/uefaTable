@@ -18,6 +18,20 @@
   fill: currentColor;
 }
 
+/* The star itself a little bigger than the 18px icons around it (owner,
+   2026-12-03): on a match row, and in a team's, a competition's and a
+   match's bar. Only the star: the round button and the row's 44px target
+   keep their size. */
+.lv .lv-star .lv-star-icon {
+  width: 22px;
+  height: 22px;
+}
+
+.lv .lvd-star .lv-star-icon {
+  width: 22px;
+  height: 22px;
+}
+
 /* On a row: at its right end, over the row's link, a 44px target. Phones
    keep room for it on the right; the wide one-line rows have an empty
    column there already. */
