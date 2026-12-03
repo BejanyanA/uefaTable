@@ -288,7 +288,7 @@ number included, with its longer form.
   the country of birth under it with its flag (owner, 2026-12-03; from the
   season's player numbers, else the player's profile, once; none when the
   provider does not know it, owner: leave it empty), age. Flags are
-  rectangles 20x15 with square corners (`.lvt-flag`). A shirt number shows
+  round, 16px, like the player photos (`.lvt-flag`, owner). A shirt number shows
   once: the provider lists young players with their own team's numbers, so a
   repeated number stays with the player who played more (`oneNumberEach`).
 - **The crest in the header is 34px**, bigger than a competition's 24px

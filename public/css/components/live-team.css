@@ -107,13 +107,14 @@
   white-space: nowrap;
 }
 
-/* A flag is drawn as it is: square corners (a 12px corner would make so
-   small a flag an oval; corner-radius skill, "tiny marks"). A fine line
-   keeps a white flag's edge on the dark rows. */
+/* A flag: round like the player photos (owner, 2026-12-03; corner-radius
+   skill, round on purpose), its middle shown. A fine line keeps a white
+   flag's edge on the dark rows. */
 .lvt-flag {
   flex: none;
-  width: 20px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
   object-fit: cover;
   box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.18);
 }

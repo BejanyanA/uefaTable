@@ -127,12 +127,12 @@ export function drawTeamSquad({ data }) {
   return nodes.length > 0 ? nodes : [message(t("live_team_no_squad"))];
 }
 
-// A country's flag, 4:3, its box kept while it loads; a flag that fails to
-// load goes.
+// A country's flag, round like the player photos (owner, 2026-12-03), its
+// box kept while it loads; a flag that fails to load goes.
 function flag(url) {
   const img = el("img", "lvt-flag");
-  img.width = 20;
-  img.height = 15;
+  img.width = 16;
+  img.height = 16;
   img.alt = "";
   img.loading = "lazy";
   img.decoding = "async";
