@@ -13,7 +13,7 @@ import {
 import { FEATURED, featuredCompetition, featuredIndex } from "./competitions.js";
 import { addDays, daysBetween, localDateOf, localDayWindow, utcDateOf, utcDatesOf } from "./day.js";
 import { detailsAnswer, detailsFreshFor, detailsRefreshSeconds, missingFreshFor } from "./details.js";
-import { isInPlay, isOver } from "./model.js";
+import { isInPlay, isOver, makeSquadPlayer } from "./model.js";
 import { birthCountriesToAsk, formOf, oneNumberEach, rankPlayers, splitMatches, squadGroups, tableExcerpt, tablesOf, withBirthCountries } from "./team.js";
 import { getProvider } from "./providers/index.js";
 
@@ -1007,8 +1007,11 @@ export async function getTeamSquad(env, ctx, { id, now }) {
     : null;
   const countries = looked?.value?.countries || null;
   const complete = numbers && birthCountriesToAsk(squad.players, seasonTotals, countries, 1).length === 0;
+  const provider = getProvider(env);
+  const players = withBirthCountries(squad.players, seasonTotals, countries)
+    .map((p) => makeSquadPlayer({ ...p, birthFlag: p.birthCountry ? provider.countryFlag?.(p.birthCountry) : null }));
   return {
-    data: { coach: squad.coach, groups: squadGroups(oneNumberEach(withBirthCountries(squad.players, seasonTotals, countries), seasonTotals)) },
+    data: { coach: squad.coach, groups: squadGroups(oneNumberEach(players, seasonTotals)) },
     meta: meta({ fetchedAt: copy.fetchedAt, stale: copy.stale, refreshAfterSeconds: complete ? Math.round(fresh / SECOND) : SQUAD_AGAIN_SECONDS }),
   };
 }

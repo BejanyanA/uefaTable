@@ -152,7 +152,7 @@ test("the team's players ranked like a competition's", () => {
 });
 
 test("country names from the API find their region code", async () => {
-  const { regionCode } = await import("../../public/js/live/countries.js");
+  const { regionCode } = await import("../../public/js/shared/countries.js");
   assert.equal(regionCode("Ukraine"), "UA");
   assert.equal(regionCode("Côte d'Ivoire"), "CI");
   assert.equal(regionCode("Korea Republic"), "KR");
@@ -163,7 +163,7 @@ test("country names from the API find their region code", async () => {
 });
 
 test("every region code has its Armenian name", async () => {
-  const { ownRegionName, regionCode } = await import("../../public/js/live/countries.js");
+  const { ownRegionName, regionCode } = await import("../../public/js/shared/countries.js");
   assert.equal(ownRegionName(regionCode("Ukraine"), "am"), "Ուկրաինա");
   assert.equal(ownRegionName(regionCode("Korea Republic"), "am"), "Հարավային Կորեա");
   assert.equal(ownRegionName("UA", "fr"), null, "French comes from the browser");
@@ -189,4 +189,12 @@ test("birth countries of players without season numbers: asked once each", () =>
   assert.deepEqual(birthCountriesToAsk(squad, totals, null, 1), ["p_2"]);
   const out = withBirthCountries(squad, totals, { p_2: "Spain", p_3: null });
   assert.deepEqual(out.map((p) => p.birthCountry), ["Brazil", "Spain", null, null]);
+});
+
+test("a country's flag from its English name", async () => {
+  const { countryFlag } = await import("../../routes_endpoints/live/providers/api-sports/map.js");
+  assert.equal(countryFlag("Ukraine"), "https://media.api-sports.io/flags/ua.svg");
+  assert.equal(countryFlag("England"), "https://media.api-sports.io/flags/gb-eng.svg");
+  assert.equal(countryFlag("Northern-Ireland"), "https://media.api-sports.io/flags/gb-nir.svg");
+  assert.equal(countryFlag("Atlantis"), null);
 });

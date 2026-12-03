@@ -3,6 +3,7 @@
 // Pure functions, tested against the saved answers in ./samples.
 
 import { featuredCompetition } from "../../competitions.js";
+import { homeNation, regionCode } from "../../../../public/js/shared/countries.js";
 import {
   DECIDED_BY, EVENT, MISSING_REASON, PERIOD, PHASE, POSITION, STANDING_ZONE, STAT_FORMAT, STATS, VAR_DECISION,
   makeCoach, makeCompetition, makeEvent, makeLeader, makeLineup, makeLineupPlayer, makeMatch, makeMissingPlayer, makePlayerTotals,
@@ -603,6 +604,13 @@ export function mapLeaders(items, leagueRef) {
 export function teamRef(id) {
   const m = /^t_(\d+)$/.exec(String(id));
   return m ? Number(m[1]) : null;
+}
+
+// A country's flag on their image server (SVG), from its English name, or
+// null for a name we cannot place.
+export function countryFlag(name) {
+  const code = homeNation(name) || regionCode(name)?.toLowerCase();
+  return code ? `https://media.api-sports.io/flags/${code}.svg` : null;
 }
 
 // Our player id -> theirs, or null.

@@ -127,10 +127,24 @@ export function drawTeamSquad({ data }) {
   return nodes.length > 0 ? nodes : [message(t("live_team_no_squad"))];
 }
 
+// A country's flag, 4:3, its box kept while it loads; a flag that fails to
+// load goes.
+function flag(url) {
+  const img = el("img", "lvt-flag");
+  img.width = 20;
+  img.height = 15;
+  img.alt = "";
+  img.loading = "lazy";
+  img.decoding = "async";
+  img.src = url;
+  img.addEventListener("error", () => img.remove(), { once: true });
+  return img;
+}
+
 // The photos on the first screen load at once; the rest when scrolled to.
 const EAGER_PHOTOS = 10;
 
-function personRow({ name, photo: photoUrl = null, number = null, age = null, birthCountry = null }, eager = false) {
+function personRow({ name, photo: photoUrl = null, number = null, age = null, birthCountry = null, birthFlag = null }, eager = false) {
   const row = el("li", "lvc-leader lvt-person");
   row.append(el("span", "lvc-rank lvt-number", Number.isInteger(number) ? String(number) : ""));
   const photo = el("img", "lvc-photo");
@@ -141,8 +155,14 @@ function personRow({ name, photo: photoUrl = null, number = null, age = null, bi
   photo.addEventListener("error", () => photo.classList.add("is-missing"), { once: true });
   const who = el("span", "lvc-who");
   who.append(el("span", "lvc-name", name));
-  // Where the player was born (owner, 2026-12-03), in the visitor's language.
-  if (birthCountry) who.append(el("span", "lvt-born", countryName(birthCountry)));
+  // Where the player was born, with its flag (owner, 2026-12-03), in the
+  // visitor's language.
+  if (birthCountry) {
+    const born = el("span", "lvt-born");
+    if (birthFlag) born.append(flag(birthFlag));
+    born.append(el("span", "lvt-born-name", countryName(birthCountry)));
+    who.append(born);
+  }
   row.append(photo, who);
   if (Number.isInteger(age)) row.append(el("span", "lvt-age", t("live_team_age", { n: age })));
   return row;

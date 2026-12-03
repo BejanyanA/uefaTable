@@ -325,7 +325,7 @@ export function makeTeamInfo({ team, country = null, founded = null, national = 
 }
 
 // One player of a team's squad. `position` is a POSITION value or null.
-export function makeSquadPlayer({ id = null, name, photo = null, number = null, age = null, position = null, birthCountry = null }) {
+export function makeSquadPlayer({ id = null, name, photo = null, number = null, age = null, position = null, birthCountry = null, birthFlag = null }) {
   return {
     id: id || null,
     name: String(name ?? ""),
@@ -334,6 +334,7 @@ export function makeSquadPlayer({ id = null, name, photo = null, number = null, 
     age: Number.isInteger(age) ? age : null,
     position: Object.values(POSITION).includes(position) ? position : null,
     birthCountry: typeof birthCountry === "string" && birthCountry ? birthCountry : null,
+    birthFlag: typeof birthFlag === "string" && birthFlag.startsWith("https://") ? birthFlag : null,
   };
 }
 

@@ -1,12 +1,13 @@
 // The countries the API names in English ("Ukraine", "Korea Republic",
 // "Côte d'Ivoire") and their two-letter region codes, so the page can show
 // them in the visitor's language with the browser's own country names
-// (Intl.DisplayNames, texts.js countryName). Names in langMap (live_country_*)
+// (Intl.DisplayNames, live/texts.js countryName), and the Live API can pick
+// each country's flag. Shared by the website and the API Worker. Names in langMap (live_country_*)
 // come first; this table covers every other country a player may be born in
 // or a team may come from. Armenian names are ours (below). Pure data, no DOM.
 //
-// England, Scotland, Wales and Northern Ireland have no region code: they
-// are in langMap.
+// England, Scotland, Wales and Northern Ireland have no region code: their
+// names are in langMap, and `homeNation` names them for the flags.
 
 // The name as `regionCode` compares it: lower case, no accents, words only.
 export function plainCountry(name) {
@@ -449,6 +450,12 @@ const OWN_NAMES = { am: new Map(ARMENIAN.trim().split("\n").map((line) => [line.
 // Our own name of a region in one of the site's languages, or null.
 export function ownRegionName(code, lang) {
   return OWN_NAMES[lang]?.get(code) || null;
+}
+
+// England, Scotland, Wales, Northern Ireland: their own subdivision codes.
+const HOME_NATIONS = new Map([["england", "gb-eng"], ["scotland", "gb-sct"], ["wales", "gb-wls"], ["northern ireland", "gb-nir"]]);
+export function homeNation(name) {
+  return HOME_NATIONS.get(plainCountry(name)) || null;
 }
 
 // The two-letter region code of a country named in English, or null.

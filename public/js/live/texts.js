@@ -4,7 +4,7 @@
 
 import { langMap, currentLang } from "../modules/LanguageManager.js";
 import { countryKey, localeFor } from "./format.js";
-import { ownRegionName, regionCode } from "./countries.js";
+import { ownRegionName, regionCode } from "../shared/countries.js";
 
 // A text by its key, with {name} parts filled from `vars`. Unknown keys come
 // back as they are, so a missing text shows and gets noticed.

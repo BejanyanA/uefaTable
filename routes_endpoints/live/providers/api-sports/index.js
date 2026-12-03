@@ -6,12 +6,15 @@
 
 import { ProviderError, request } from "./client.js";
 import {
-  currentSeasonOf, fixtureRef, mapBirthCountry, mapCoach, mapFixtures, mapLeaders, mapMatchDetails, mapMissing, mapPlayerTotals,
+  countryFlag, currentSeasonOf, fixtureRef, mapBirthCountry, mapCoach, mapFixtures, mapLeaders, mapMatchDetails, mapMissing, mapPlayerTotals,
   mapSquad, mapStandings, mapTeamInfo, playerRef, teamRef,
 } from "./map.js";
 import { competitionRef } from "./competitions.js";
 
 export { ProviderError };
+
+// A country's flag (an image address) from its English name, or null.
+export { countryFlag };
 
 // Their "by ids" call takes at most this many matches.
 const IDS_PER_CALL = 20;
