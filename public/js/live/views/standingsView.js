@@ -260,6 +260,15 @@ function drawRow(self, competition, list) {
     return item;
   }
 
+  // A starred competition stays first (owner, 2026-12-03): no handle, its
+  // star in the handle's place, and nothing can be dragged above it.
+  if (isCompetitionFavorite(competition.key)) {
+    item.classList.add("is-fixed");
+    item.append(el("span", "lvs-static"), favoriteMark("lv-fav-mark lvs-fav-mark lvs-fixed"));
+    item.firstChild.append(...parts);
+    return item;
+  }
+
   const handle = el("button", "lvs-handle");
   handle.type = "button";
   handle.setAttribute("aria-label", t("live_move", { name: competition.name }));
@@ -282,6 +291,8 @@ function dragToReorder(self, list, item, handle) {
     handle.setPointerCapture(e.pointerId);
     const rows = [...list.children];
     const from = rows.indexOf(item);
+    // The starred ones on top stay where they are.
+    const first = rows.filter((row) => row.classList.contains("is-fixed")).length;
     const height = item.getBoundingClientRect().height;
     const startY = e.clientY;
     let to = from;
@@ -291,7 +302,7 @@ function dragToReorder(self, list, item, handle) {
     const move = (ev) => {
       const dy = ev.clientY - startY;
       item.style.transform = `translateY(${dy}px)`;
-      const next = Math.max(0, Math.min(rows.length - 1, from + Math.round(dy / height)));
+      const next = Math.max(first, Math.min(rows.length - 1, from + Math.round(dy / height)));
       if (next === to) return;
       to = next;
       rows.forEach((row, i) => {
@@ -326,7 +337,7 @@ function dragToReorder(self, list, item, handle) {
     if (!step) return;
     e.preventDefault();
     const sibling = step < 0 ? item.previousElementSibling : item.nextElementSibling;
-    if (!sibling) return;
+    if (!sibling || sibling.classList.contains("is-fixed")) return;
     if (step < 0) sibling.before(item);
     else sibling.after(item);
     keep();

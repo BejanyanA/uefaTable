@@ -112,13 +112,25 @@
   fill: currentColor;
 }
 
-/* A starred competition in the Standings and Matches lists. */
+/* A starred competition in the Standings and Matches lists: the same 22px
+   star as on a match row (owner, 2026-12-03). */
 .lv .lvs-fav-mark,
 .lv .lvs-fav-mark .lv-star-icon {
-  width: 16px;
-  height: 16px;
+  width: 22px;
+  height: 22px;
 }
 
 .lv .lvs-fav-mark {
   margin-right: 0.25rem;
+}
+
+/* Sorting: a starred competition stays on top and cannot be dragged
+   (owner, 2026-12-03); its star stands where the others have the handle. */
+.lv .lvs-fixed {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: 0.375rem;
 }

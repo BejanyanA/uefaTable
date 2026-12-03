@@ -327,8 +327,11 @@ number included, with its longer form.
   the list in place (`placeInOrder`): only a new row is drawn. Keep it so
   when touching the day list's drawing.
 - Starred competitions first: in the day's list under Favorites, and in the
-  Standings and Matches lists with a small star (`ordered` in
-  standingsView.js).
+  Standings and Matches lists with a 22px star (`ordered` in
+  standingsView.js). While sorting, a starred competition has its star
+  where the others have the handle and cannot be moved (owner,
+  2026-12-03): `.is-fixed` rows, the drag stops below them and the arrow
+  keys do not pass them.
 - The Live menu's Favorites opens today's whole list at its top
   (`showFavorites` in dayView.js).
 
