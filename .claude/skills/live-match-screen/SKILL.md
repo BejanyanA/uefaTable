@@ -208,6 +208,9 @@ number included, with its longer form.
   for the keyboard), "Reset order" under the list while editing. Saved in
   `localStorage` `lv-standings-order` on that device only (no account sync
   yet).
+- **Sort, Save and a star never load the logos again** (owner,
+  2026-12-03): the list is drawn anew, but each competition's logo element
+  is kept (`self.logos`, `listLogo`) and moved into the new row.
 - **A tap opens the table in the same sheet as a match** (`lvs-sheet`, round
   chevron, logo, name and season: "2026/27", or the year for World Cup /
   EURO / Nations League). The address is `standings?league=<key>`;

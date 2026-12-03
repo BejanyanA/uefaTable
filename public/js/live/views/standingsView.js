@@ -158,6 +158,9 @@ function createView(container, mode) {
     editing: false,
     sheet: null,
     tables,
+    // Each competition's logo, kept across redraws (Sort, Save, a star):
+    // the same image moves into the new row instead of loading again.
+    logos: new Map(),
     onOpenLeague: null,
     onCloseLeague: null,
     destroy() {},
@@ -233,6 +236,15 @@ function drawList(self) {
   self.root.replaceChildren(...out);
 }
 
+function listLogo(self, competition) {
+  const kept = self.logos.get(competition.key);
+  if (kept && kept.dataset.url === String(competition.logo || "")) return kept;
+  const img = logo(competition.logo, 28, "lvs-logo");
+  img.dataset.url = String(competition.logo || "");
+  self.logos.set(competition.key, img);
+  return img;
+}
+
 function drawRow(self, competition, list) {
   const item = el("li", "lvs-row");
   item.dataset.key = competition.key;
@@ -241,7 +253,7 @@ function drawRow(self, competition, list) {
     el("span", "lvs-name", competition.name),
     el("span", "lvs-country", competition.country ? country(competition.country.name) : t("live_international")),
   );
-  const parts = [logo(competition.logo, 28, "lvs-logo"), text];
+  const parts = [listLogo(self, competition), text];
 
   if (!self.editing) {
     // A real link: a tap opens the table here, a long press or a middle
