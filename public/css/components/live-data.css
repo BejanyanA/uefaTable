@@ -436,9 +436,11 @@ body.live-open header::before {
     background: rgba(120, 120, 128, 0.36);
   }
 
+  /* The arrow a little bigger than the menu's lines (owner, 2026-12-03);
+     the round button keeps its size. */
   .liveHeaderBack svg {
-    width: 18px;
-    height: 18px;
+    width: 22px;
+    height: 22px;
     margin-left: -2px;
   }
 
