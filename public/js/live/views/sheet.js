@@ -245,6 +245,10 @@ const SWIPE_FLICK_SPEED = 0.2; // px per ms
 const SWIPE_MIN_PX = 30;
 const SWIPE_MAX_MS = 1000;
 const EDGE_PX = 24;
+// After this much movement the gesture is sideways or up and down, and stays
+// so until the finger lifts: a sideways swipe never moves the page up or
+// down (owner, 2026-12-04), and a scroll is never taken for a swipe.
+const LOCK_PX = 6;
 
 // `onSwipe(step)`: +1 for the next tab (a swipe to the left), -1 for the
 // previous one.
@@ -265,10 +269,17 @@ export function watchSwipes(area, onSwipe) {
       : null;
   }, { passive: true });
   // Where the finger last was: iOS may cancel a quick flick instead of
-  // ending it, and the flick still counts.
+  // ending it, and the flick still counts. Not passive: a move found to be
+  // sideways keeps the page from scrolling up or down while it lasts.
   area.addEventListener("touchmove", (e) => {
-    if (start && e.touches.length === 1) start.last = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-  }, { passive: true });
+    if (!start || e.touches.length !== 1) return;
+    const touch = e.touches[0];
+    start.last = { x: touch.clientX, y: touch.clientY };
+    const dx = Math.abs(touch.clientX - start.x);
+    const dy = Math.abs(touch.clientY - start.y);
+    if (!start.axis && Math.max(dx, dy) >= LOCK_PX) start.axis = dx > dy ? "x" : "y";
+    if (start.axis === "x" && e.cancelable) e.preventDefault();
+  }, { passive: false });
   const finish = (point) => {
     if (!start || !point) { start = null; return; }
     const start0 = start;
@@ -276,6 +287,8 @@ export function watchSwipes(area, onSwipe) {
     const dy = point.y - start.y;
     const ms = Math.max(1, performance.now() - start.at);
     start = null;
+    // Begun up or down: a scroll, whatever it did later.
+    if (start0.axis === "y") return;
     const across = Math.abs(dx);
     // Clearly more sideways than up or down.
     if (across < Math.abs(dy) * 1.2) return;

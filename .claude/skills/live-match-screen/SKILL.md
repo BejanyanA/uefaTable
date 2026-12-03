@@ -81,6 +81,13 @@ Also read `ios-mobile-style` (phones look like iOS), `corner-radius` and
   already show their last column, or their first, in that direction)
   changes tab (`lvdStrip` set by `sideScroll` in table.js, read by
   `watchSwipes`, owner 2026-11-30). A table that fits changes tab at once.
+- **A sideways swipe never moves the page up or down** (owner, 2026-12-04):
+  after 6px the gesture is sideways or up and down until the finger lifts
+  (`LOCK_PX` in `watchSwipes`); sideways, its `touchmove`s are cancelled
+  (the listener is not passive), and one that began up or down is never a
+  swipe. The tab rows (`.lvd-seg`) and the screen's edges are left out as
+  before. Checked on the iPhone simulator: a diagonal swipe leaves the page
+  still, a drag up still scrolls.
 - **The small score bar** (`.lvd-mini`, teams, score, time) hangs under the
   tabs. It always shows on Statistics. On Summary it shows once the big score
   card has scrolled under the tabs, on Lineups once the pitch has. It does
@@ -346,7 +353,10 @@ number included, with its longer form.
   competition opens as the tab under it opens one, a match on the Live tab;
   Back or the chevron comes back to the screen where it was left
   (`behindFavorites`). Matches: `GET /live/v1/favorites/matches` (one
-  match per favorite team, starred ones within 7 days), asked again when
+  match per favorite team and one per starred competition, owner
+  2026-12-04: the one on, else the next; starred ones within 7 days). A
+  competition's match keeps an empty star and stays while the competition
+  is starred. Asked again when
   the favorites change and when the API says. Rows and crests are kept
   between redraws (`keep` in `matchList`, teamTabs.js).
 

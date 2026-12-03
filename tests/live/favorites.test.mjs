@@ -100,3 +100,23 @@ test("beyond the week only each favorite team's next match, and starred matches 
   const shown = pickFavoriteMatches(found, { teams: ["t_1"], matches: [{ id: "starred" }, { id: "starred-far" }], except: [] }, NOW).map((m) => m.id);
   assert.deepEqual(shown, ["starred", "next"]);
 });
+
+test("each starred competition brings one match: the one on, else its next one", () => {
+  const inComp = (id, key, kickoffMs, phase = "scheduled") => ({ ...match(id, `h_${id}`, `a_${id}`, kickoffMs, phase), competition: key });
+  const found = [
+    inComp("ll-later", "la-liga", NOW + 50 * HOUR),
+    inComp("ll-next", "la-liga", NOW + 20 * HOUR),
+    inComp("ll-over", "la-liga", NOW - 30 * HOUR, "finished"),
+    inComp("pl-on", "premier-league", NOW - 0.5 * HOUR, "first_half"),
+    inComp("pl-next", "premier-league", NOW + 3 * HOUR),
+    inComp("sa-next", "serie-a", NOW + 30 * 24 * HOUR),
+  ];
+  const ids = (q) => pickFavoriteMatches(found, { teams: [], matches: [], except: [], ...q }, NOW).map((m) => m.id);
+  assert.deepEqual(ids({ competitions: ["la-liga", "premier-league", "serie-a"] }), ["pl-on", "ll-next", "sa-next"]);
+  assert.deepEqual(ids({ competitions: ["la-liga"] }), ["ll-next"]);
+  // Not starred: none of its matches.
+  assert.deepEqual(ids({}), []);
+  // An old copy that still says "in play" days later does not count.
+  const old = [inComp("stale", "serie-a", NOW - 3 * 24 * HOUR, "first_half"), ...found];
+  assert.deepEqual(pickFavoriteMatches(old, { teams: [], matches: [], except: [], competitions: ["serie-a"] }, NOW).map((m) => m.id), ["sa-next"]);
+});

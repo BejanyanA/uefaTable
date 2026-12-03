@@ -536,3 +536,6 @@ can take about a second for a match nobody has opened yet.
 - 2026-12-03: the Favorites screen from the Live menu (owner): the starred
   teams, competitions and matches; the favorite-matches endpoint back for
   it. On dev.
+- 2026-12-04: the Favorites screen's Matches: one match per starred
+  competition too; a sideways swipe on any sheet no longer moves the page
+  up or down (owner). On dev.

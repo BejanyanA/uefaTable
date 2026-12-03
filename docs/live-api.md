@@ -693,8 +693,9 @@ the address, so this works the same signed in or not:
 ```
 
 - `matches`: list matches (as in the day view, with `competition`), at most
-  20. A favorite team brings one match only: the one it is playing, else
-  its next one however far. A match starred on its own shows while in
+  100. A favorite team brings one match only: the one it is playing, else
+  its next one however far. A starred competition brings one match too,
+  the same way (its matches are not favorites by it). A match starred on its own shows while in
   play, when it starts within 7 days, and until 4 hours after its kick-off.
   Order: in play (by kick-off), then to come (soonest first), then just
   ended (latest first). Postponed and cancelled ones are left out.
@@ -702,8 +703,10 @@ the address, so this works the same signed in or not:
   key. A starred competition we know nothing of (never listed with a table)
   is missing; a client shows its key.
 - Read from copies other screens keep anyway (a team's season of matches,
-  the day lists of the starred matches' dates within the kept days, the live
-  list, the list of known tables); a team id we never listed is skipped.
+  a starred competition's season of matches, the day lists of the starred
+  matches' dates within the kept days, the live list, the list of known
+  tables); a team id we never listed is skipped. A match a stored copy still
+  calls in play 4 hours after its kick-off is left out.
 - `meta.refreshAfterSeconds`: 15 while one is in play, else until the next
   kick-off (at most 600).
 
@@ -722,6 +725,8 @@ of them with the JSON body (the shape above) and answers like `GET`. Errors:
 
 ## Change log
 
+- 2026-12-04: `GET /live/v1/favorites/matches`: each starred competition
+  brings its next match (owner); at most 100 matches.
 - 2026-12-03: `GET /live/v1/favorites/matches` again, for the Favorites
   screen, with `competitions` in the question (the starred competitions'
   names come back in `competitions`).

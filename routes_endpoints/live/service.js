@@ -642,13 +642,12 @@ function matchesFreshFor(have, now, slow) {
   return (today ? 30 * MINUTE : 6 * HOUR) * slow;
 }
 
-// GET /competitions/{key}/matches: the season's matches by round.
-export async function getCompetitionMatches(env, ctx, { key, season, now }) {
-  const quota = await readQuota(env, now);
-  const { year, competition } = await competitionSeason(env, ctx, key, season, now, quota);
+// A competition's season of matches, one stored copy: its Matches tab and
+// the Favorites screen read the same.
+function loadCompetitionMatches(env, ctx, key, year, now, quota) {
   const share = usedShare(quota);
   const slow = share >= SLOW_AT ? 2 : 1;
-  const copy = await stored(env, ctx, {
+  return stored(env, ctx, {
     key: `matches:${key}:${year}`,
     freshFor: (have) => matchesFreshFor(have, now, slow),
     wait: false,
@@ -660,6 +659,14 @@ export async function getCompetitionMatches(env, ctx, { key, season, now }) {
       return { matches: matches.map((m) => ({ ...m, events: undefined })) };
     },
   });
+}
+
+// GET /competitions/{key}/matches: the season's matches by round.
+export async function getCompetitionMatches(env, ctx, { key, season, now }) {
+  const quota = await readQuota(env, now);
+  const { year, competition } = await competitionSeason(env, ctx, key, season, now, quota);
+  const slow = usedShare(quota) >= SLOW_AT ? 2 : 1;
+  const copy = await loadCompetitionMatches(env, ctx, key, year, now, quota);
   const matches = copy.value.matches || [];
   if (matches.length === 0) throw new LiveError("not_found", 404);
   const { rounds, currentRound } = roundsOf(matches, now);
@@ -1062,14 +1069,25 @@ export async function getFavoriteMatches(env, ctx, { query, now }) {
   }));
   const dates = datesToLookUp(query.matches, now, DAYS_AHEAD);
   const dayCopies = await Promise.all(dates.map((d) => loadDate(env, ctx, d, now, quota).catch(() => null)));
+  // Each starred competition brings its next match (owner, 2026-12-04):
+  // from its season of matches, as its Matches tab keeps it.
+  const competitionCopies = await Promise.all(query.competitions.map(async (key) => {
+    try {
+      const { year } = await competitionSeason(env, ctx, key, null, now, quota);
+      return await loadCompetitionMatches(env, ctx, key, year, now, quota);
+    } catch {
+      return null;
+    }
+  }));
 
   const wanted = new Set(query.matches.map((m) => m.id));
   let found = [
     ...teamCopies.flatMap((c) => c?.value.matches || []),
     ...dayCopies.flatMap((c) => (c?.value.matches || []).filter((m) => wanted.has(m.id))),
+    ...competitionCopies.flatMap((c, i) => (c?.value.matches || []).map((m) => ({ ...m, competition: m.competition || query.competitions[i] }))),
   ];
   const competitions = Object.assign({}, ...teamCopies.map((c) => c?.value.competitions || {}), ...dayCopies.map((c) => c?.value.competitions || {}));
-  const parts = [...teamCopies, ...dayCopies].filter(Boolean);
+  const parts = [...teamCopies, ...dayCopies, ...competitionCopies].filter(Boolean);
 
   if (found.some((m) => mayBeInPlay(m, now))) {
     try {
