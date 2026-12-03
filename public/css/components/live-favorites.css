@@ -142,3 +142,10 @@
   opacity: 0.4;
   cursor: default;
 }
+
+/* The Live menu's Favorites: a filled yellow star (owner, 2026-12-03). The
+   menu lies on the page itself, outside .lv. */
+.lv-menu-icon.lv-menu-fav {
+  color: #ffd60a;
+  fill: currentColor;
+}

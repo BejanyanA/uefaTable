@@ -76,7 +76,8 @@ export function toggleLiveMenu(button) {
     item.type = "button";
     item.setAttribute("role", "menuitem");
     if (disabled) item.setAttribute("aria-disabled", "true");
-    item.append(icon(iconName, "lv-menu-icon"), el("span", "lv-menu-label", label));
+    // Favorites' star is filled yellow, as a starred thing is (owner, 2026-12-03).
+    item.append(icon(iconName, iconName === "star" ? "lv-menu-icon lv-menu-fav" : "lv-menu-icon"), el("span", "lv-menu-label", label));
     if (value) item.append(el("span", "lv-menu-value", value));
     if (onClick && !disabled) item.addEventListener("click", onClick);
     return item;
