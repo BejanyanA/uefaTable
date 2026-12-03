@@ -50,28 +50,6 @@ export function showDay(container, { date = null, onPickDate, onOpenMatch, match
   syncFavorites();
 }
 
-// The Live menu's Favorites: today's whole list (not only the matches in
-// play) from its top, where the Favorites block is. Done as soon as the
-// day is on screen.
-let favoritesAsked = false;
-
-export function showFavorites() {
-  favoritesAsked = true;
-  if (view) view.redraw?.();
-}
-
-function answerFavoritesAsk(self, state) {
-  if (!favoritesAsked || state.status !== "ready") return;
-  favoritesAsked = false;
-  self.filter = "all";
-  self.filterChosen = true;
-  if (state.requestedDate) {
-    self.onPickDate?.(null);
-    return;
-  }
-  document.body.scrollTo({ top: 0, behavior: "instant" });
-}
-
 // Stop refreshing and remove the view (the visitor left the tab).
 export function hideDay() {
   if (!view) return;
@@ -185,7 +163,6 @@ function draw(self, state, change, parts) {
     }
   }
 
-  answerFavoritesAsk(self, state);
   drawDayBar(self, state, bar, parts);
   drawFilters(self, state, filters, parts);
   drawNote(state, note);

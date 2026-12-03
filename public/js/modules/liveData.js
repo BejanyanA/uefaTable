@@ -232,20 +232,22 @@ document.addEventListener("click", (e) => {
    // The Back button is back where the match's chevron was the moment the
    // match closes: a second tap of a quick double tap must not leave Live.
    const justClosed = performance.now() - closedAt < 450;
-   if (!openTeam && !openMatch && !openLeague && !dayLeague && !justClosed) return;
+   if (!openTeam && !openFavorites && !openMatch && !openLeague && !dayLeague && !justClosed) return;
    e.preventDefault();
    e.stopImmediatePropagation();
    if (justClosed) return;
    if (openTeam) closeTeam();
+   else if (openFavorites) closeFavorites();
    else if (openMatch) closeMatch();
    else if (dayLeague) closeDayLeague();
    else closeLeague();
 }, true);
 document.addEventListener("keydown", (e) => {
-   if (e.key !== "Escape" || (!openTeam && !openMatch && !openLeague && !dayLeague) || e.defaultPrevented) return;
+   if (e.key !== "Escape" || (!openTeam && !openFavorites && !openMatch && !openLeague && !dayLeague) || e.defaultPrevented) return;
    // An open menu or sheet takes Escape first.
    if (document.querySelector(".lv-menu, .lv-sheet")) return;
    if (openTeam) closeTeam();
+   else if (openFavorites) closeFavorites();
    else if (openMatch) closeMatch();
    else if (dayLeague) closeDayLeague();
    else closeLeague();
@@ -394,6 +396,136 @@ function closeTeam() {
 function hideTeamView() {
    openTeam = null;
    if (teamModule) teamModule.hideTeam();
+}
+
+// ---------- the Favorites screen (owner, 2026-12-03) ----------
+// Opened from the Live menu on any Live tab: the starred teams, competitions
+// and matches (public/js/live/views/favoritesView.js). It lies over the tab,
+// and ?favorites=teams|competitions|matches is added to the address, so
+// Back takes it away. A team opens its page over it; a competition or a
+// match opens as from a list, and Back comes back here, where it was left.
+let favoritesModule = null;
+// { tab, fromMenu, underY }: `underY` where the tab under it was scrolled.
+let openFavorites = null;
+// Left for a match or a competition opened from it: { record, y }.
+let behindFavorites = null;
+const FAVORITES_RE = /^(teams|competitions|matches)$/;
+
+// The current address with the Favorites screen on `tab` (none: null).
+function favoritesAddress(tab) {
+   const route = location.pathname.slice(`/${currentLang}/`.length) || TAB_TO_ROUTE[currentTab];
+   const query = new URLSearchParams(location.search);
+   query.delete("favorites");
+   if (tab) query.set("favorites", tab);
+   const text = query.toString();
+   return text ? `${route}?${text}` : route;
+}
+
+// The Live menu's Favorites.
+export function openFavoritesFromMenu() {
+   const open = () => {
+      if (!liveIsOpen || openFavorites) return;
+      openFavorites = { tab: "teams", fromMenu: true, underY: currentScrollY() };
+      navigateTo(favoritesAddress("teams"));
+   };
+   if (backPending) backPending.then = open;
+   else open();
+}
+
+async function showFavoritesView(word) {
+   const tab = FAVORITES_RE.test(word || "") ? word : null;
+   if (!tab) {
+      if (openFavorites) {
+         const y = openFavorites.fromMenu ? openFavorites.underY : null;
+         openFavorites = null;
+         if (favoritesModule) favoritesModule.hideFavorites();
+         if (y !== null) scrollBackTo(y);
+      } else if (favoritesModule) {
+         // Gone for a match or a competition opened from it.
+         favoritesModule.hideFavorites();
+      }
+      return;
+   }
+   let y = null;
+   if (!openFavorites) {
+      if (behindFavorites) {
+         // Back from a match or a competition opened from it.
+         ({ record: openFavorites, y } = behindFavorites);
+      } else {
+         // Opened straight from an address (a shared link, a reload).
+         openFavorites = { tab, fromMenu: false, underY: 0 };
+      }
+   }
+   behindFavorites = null;
+   const record = openFavorites;
+   record.tab = tab;
+   favoritesModule = favoritesModule || await import("../live/views/favoritesView.js");
+   if (openFavorites !== record) return;
+   const wasOpen = favoritesModule.isFavoritesOpen();
+   const container = document.getElementById("leaguesWidgetContainer");
+   if (!container) return;
+   favoritesModule.showFavorites(container, {
+      tab,
+      rise: !wasOpen && record.fromMenu && y === null,
+      onClose: closeFavorites,
+      onTab: (next) => {
+         if (openFavorites !== record || backPending) return;
+         record.tab = next;
+         const path = `/${currentLang}/${favoritesAddress(next)}`;
+         if (path !== location.pathname + location.search) history.replaceState(history.state, "", path);
+      },
+      onOpenTeam: openTeamFromPage,
+      onOpenCompetition: (key, competition) => leaveFavorites(record, () => openCompetitionFromFavorites(key, competition)),
+      matchLink: (id) => `/${currentLang}/${liveAddress({ match: id })}`,
+      onOpenMatch: (match, competition) => leaveFavorites(record, () => openMatchFromCompetition(match, competition)),
+   });
+   finishBack();
+   if (y !== null) scrollBackTo(y);
+   else if (!wasOpen) scrollToY(0);
+}
+
+// A match or a competition tapped on the Favorites screen: it opens on its
+// own, and Back brings the screen back as it was.
+function leaveFavorites(record, open) {
+   if (openFavorites !== record || backPending) return;
+   behindFavorites = { record, y: currentScrollY() };
+   openFavorites = null;
+   open();
+}
+
+// A competition opens as the tab under the screen opens one: over the
+// day's list on Live, in the list's own sheet on Standings and Matches.
+function openCompetitionFromFavorites(key, competition) {
+   if (!LEAGUE_RE.test(key || "")) return;
+   if (COMPETITION_TABS.has(currentTab)) {
+      openLeagueFromList(key);
+      return;
+   }
+   listScrollY = currentScrollY();
+   dayLeague = { key, date: null, fromList: true, competition };
+   navigateTo(liveAddress({ league: key }));
+}
+
+// Down from the Favorites screen: to the tab under it, where it was left.
+function closeFavorites() {
+   if (!openFavorites || backPending) return;
+   closedAt = performance.now();
+   const closing = openFavorites;
+   openFavorites = null;
+   if (favoritesModule) favoritesModule.hideFavorites();
+   if (closing.fromMenu) {
+      scrollBackTo(closing.underY);
+      backPending = { then: null, timer: setTimeout(finishBack, 1000) };
+      history.back();
+   } else {
+      navigateTo(favoritesAddress(null), { replace: true });
+   }
+}
+
+function hideFavoritesView() {
+   openFavorites = null;
+   behindFavorites = null;
+   if (favoritesModule) favoritesModule.hideFavorites();
 }
 
 // ---------- Standings tab (owner, 2026-11-30) ----------
@@ -582,7 +714,7 @@ function disableHeaderTabs() {
    if (headerTabs) headerTabs.setEnabled(false);
 }
 
-export async function openLiveData(tab = "allGames", { date = null, match = null, matchTab = null, league = null, team = null, teamTab = null } = {}) {
+export async function openLiveData(tab = "allGames", { date = null, match = null, matchTab = null, league = null, team = null, teamTab = null, favorites = null } = {}) {
    setLiveDataVisible(true);
    // The styles lay the page out a little differently for our own day view.
    const livePage = document.getElementById("liveDataPage");
@@ -599,11 +731,13 @@ export async function openLiveData(tab = "allGames", { date = null, match = null
    // is what shows, so the tab bar, the Back button and the list under the
    // sheet stay hidden while its code loads (owner, 2026-12-02: they flashed
    // for a moment first).
-   const sheetComing = MATCH_RE.test(match || "") || LEAGUE_RE.test(league || "") || TEAM_RE.test(team || "");
+   const sheetComing = MATCH_RE.test(match || "") || LEAGUE_RE.test(league || "") || TEAM_RE.test(team || "") || FAVORITES_RE.test(favorites || "");
    document.body.classList.toggle("live-sheet-coming", sheetComing);
    try {
       await showTab(tab, { date, match, matchTab, league });
-      // A team's page lies over whatever the rest of the address opened.
+      // The Favorites screen lies over the tab, and a team's page over
+      // whatever the rest of the address opened.
+      if (TAB_TO_ROUTE[currentTab] === TAB_TO_ROUTE[tab]) await showFavoritesView(favorites);
       if (TAB_TO_ROUTE[currentTab] === TAB_TO_ROUTE[tab]) await showTeamView(team, teamTab);
    } finally {
       document.body.classList.remove("live-sheet-coming");
@@ -637,6 +771,7 @@ async function showTab(tab, { date, match, matchTab, league }) {
 
 export function closeLiveData() {
    hideTeamView();
+   hideFavoritesView();
    setLiveDataVisible(false);
    disableHeaderTabs();
    document.body.classList.remove("live-open");

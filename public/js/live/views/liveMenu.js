@@ -86,14 +86,13 @@ export function toggleLiveMenu(button) {
   const zone = chosenTimeZone();
   const zoneValue = zone ? describeTimeZone(zone).city : t("live_tz_auto");
   menu.append(
-    // Favorites (owner, 2026-12-03): today's list from its top, where the
-    // Favorites block is.
+    // Favorites (owner, 2026-12-03): the Favorites screen, with the starred
+    // teams, competitions and matches, over the tab that is open.
     row("star", t("live_favorites"), null, {
       onClick: async () => {
         closeMenu();
-        const [{ navigateTo }, { showFavorites }] = await Promise.all([import("../../modules/router.js"), import("./dayView.js")]);
-        navigateTo("livescores");
-        showFavorites();
+        const { openFavoritesFromMenu } = await import("../../modules/liveData.js");
+        openFavoritesFromMenu();
       },
     }),
     row("globe", t("live_time_zone"), zoneValue, {

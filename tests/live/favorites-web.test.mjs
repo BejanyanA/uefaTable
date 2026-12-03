@@ -66,6 +66,19 @@ test("a favorite team stars its matches; unstarring one leaves the rest", async 
   f.toggleTeam({ id: "t_1" });
   assert.equal(f.isMatchFavorite(a), false);
   assert.ok(f.isMatchFavorite(c));
+  // The Favorites screen's question: what is starred now.
+  assert.deepEqual(f.favoritesQuery(), { teams: "", competitions: "", matches: `m_c@${soon.slice(0, 10)}`, except: "" });
+});
+
+test("the Favorites screen asks for starred competitions alone, and for nothing when nothing is starred", async () => {
+  items.clear();
+  signOut();
+  const f = await freshStore();
+  assert.equal(f.favoritesQuery(), null);
+  f.toggleCompetition("la-liga");
+  f.toggleTeam({ id: "t_7", name: "Seven", logo: null });
+  assert.deepEqual(f.favoritesQuery(), { teams: "t_7", competitions: "la-liga", matches: "", except: "" });
+  assert.deepEqual(f.favoriteTeams(), [{ id: "t_7", name: "Seven", logo: null }]);
 });
 
 test("starring a team again brings back its matches unstarred one by one", async () => {

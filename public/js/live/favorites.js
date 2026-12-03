@@ -116,6 +116,24 @@ export function favoriteCompetitions() {
   return [...state.competitions];
 }
 
+// Starred teams ({ id, name, logo }), in the order they were starred.
+export function favoriteTeams() {
+  return state.teams.map((team) => ({ ...team }));
+}
+
+// The Favorites screen's question (api.fetchFavoriteMatches), or null when
+// nothing is starred. The same favorites give the same question, so it can
+// be compared to know when to ask again.
+export function favoritesQuery() {
+  if (!hasFavoriteMatches() && state.competitions.length === 0) return null;
+  return {
+    teams: state.teams.map((t) => t.id).join(","),
+    competitions: state.competitions.join(","),
+    matches: state.matches.map((m) => `${m.id}@${m.date}`).join(","),
+    except: state.teams.length > 0 ? state.except.map((m) => m.id).join(",") : "",
+  };
+}
+
 export function hasFavoriteMatches() {
   return state.teams.length > 0 || state.matches.length > 0;
 }

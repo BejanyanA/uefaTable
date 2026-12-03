@@ -192,7 +192,7 @@ public/js/live/
   format.js    Small pure helpers: local time, phase -> text key, score text
   settings.js  The visitor's settings on this device (time zone); no drawing
   favorites.js The visitor's favorites: device copy, account sync, the match rule
-  views/       DOM only: dayView.js, matchView.js, dom.js (shared helpers),
+  views/       DOM only: dayView.js, matchView.js, favoritesView.js, dom.js (shared helpers),
                later standingsTable.js, picker.js ...
   headerTabs.js  DOM only: the tabs at the top of the screen, Back and menu buttons
   views/liveMenu.js  DOM only: the phone menu and the time zone sheet

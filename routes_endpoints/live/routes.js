@@ -14,8 +14,9 @@ import { jsonResponse } from "../../utils/helper.js";
 import { verifyToken } from "../../utils/jwt.js";
 import { isRateLimited } from "../../utils/rateLimit.js";
 import { isValidDate, isValidTimeZone } from "./day.js";
+import { readQuery } from "./favorites.js";
 import {
-  LiveError, getAccountFavorites, getCompetitionMatches, getCompetitionPlayers, getCompetitionStandings, getCompetitions, getDay, getLive, getMatch,
+  LiveError, getAccountFavorites, getCompetitionMatches, getCompetitionPlayers, getCompetitionStandings, getCompetitions, getDay, getFavoriteMatches, getLive, getMatch,
   getTeam, getTeamMatches, getTeamPlayers, getTeamSquad, saveAccountFavorites,
 } from "./service.js";
 
@@ -84,6 +85,11 @@ export async function handleLive(request, env, ctx) {
   try {
     if (path === "/me/favorites") return await myFavorites(request, env, now);
 
+    if (path === "/favorites/matches") {
+      const query = readQuery(url.searchParams);
+      if (!query) return fail("bad_request", 400);
+      return ok(await getFavoriteMatches(env, ctx, { query, now }));
+    }
 
     if (path === "/competitions") return ok(getCompetitions(now));
 

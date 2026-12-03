@@ -149,3 +149,27 @@
   color: #ffd60a;
   fill: currentColor;
 }
+
+/* The Favorites screen (favoritesView.js): the same sheet as a team's page.
+   Whatever Live tab was open stays in the page under it, hidden, with its
+   state for the way back. */
+.lv-has-favorites > .lv:not(.lvf):not(.lvt) {
+  display: none;
+}
+
+/* Its title: the yellow star before the word. */
+.lv .lvf-head-mark,
+.lv .lvf-head-mark .lv-star-icon {
+  width: 22px;
+  height: 22px;
+}
+
+/* A starred team or competition: the row opens it, the star at its right
+   end (the match row's 44px star) takes it away. */
+.lv .lvf-row .lvs-link {
+  padding-right: 3.25rem;
+}
+
+.lv .lvf-row .lv-star {
+  right: 0.25rem;
+}

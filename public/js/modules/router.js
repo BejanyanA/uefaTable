@@ -576,6 +576,7 @@ const routes = {
                 league: query ? query.get("league") : null,
                 team: query ? query.get("team") : null,
                 teamTab: query ? query.get("teamtab") : null,
+                favorites: query ? query.get("favorites") : null,
             });
         },
         onLeave: () => {
@@ -593,6 +594,7 @@ const routes = {
                 matchTab: query ? query.get("tab") : null,
                 team: query ? query.get("team") : null,
                 teamTab: query ? query.get("teamtab") : null,
+                favorites: query ? query.get("favorites") : null,
             });
         },
         onLeave: () => {
@@ -610,6 +612,7 @@ const routes = {
                 matchTab: query ? query.get("tab") : null,
                 team: query ? query.get("team") : null,
                 teamTab: query ? query.get("teamtab") : null,
+                favorites: query ? query.get("favorites") : null,
             });
         },
         onLeave: () => {

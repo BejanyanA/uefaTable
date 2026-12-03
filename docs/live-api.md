@@ -671,6 +671,42 @@ The favorites, as kept and as sent:
   and exceptions older than 30 days are dropped. Anything else in the body
   is ignored; ids must be ids.
 
+### `GET /live/v1/favorites/matches`
+
+The Favorites screen (opened from the Live menu): the favorite matches to
+show, and what we know of the starred competitions. The favorites come in
+the address, so this works the same signed in or not:
+`?teams=t_541,t_529&competitions=la-liga,c_71&matches=m_1651661@2026-12-03&except=m_1570476`
+(at most 50 teams, 50 competitions, 50 matches, 300 exceptions; one of
+`teams`, `competitions` or `matches` is needed, else `bad_request`).
+
+```json
+{
+  "data": {
+    "matches": [ { "id": "m_1570476", "competition": "la-liga", "kickoff": "2026-12-05T23:00:00Z", "phase": "scheduled", "home": { }, "away": { } } ],
+    "competitions": {
+      "la-liga": { "key": "la-liga", "name": "La Liga", "logo": "https://...", "country": { "name": "Spain" } },
+      "premier-league": { "key": "premier-league", "name": "Premier League", "logo": "https://...", "country": { "name": "England" } }
+    }
+  }
+}
+```
+
+- `matches`: list matches (as in the day view, with `competition`), at most
+  20. A favorite team brings one match only: the one it is playing, else
+  its next one however far. A match starred on its own shows while in
+  play, when it starts within 7 days, and until 4 hours after its kick-off.
+  Order: in play (by kick-off), then to come (soonest first), then just
+  ended (latest first). Postponed and cancelled ones are left out.
+- `competitions`: the competitions of those matches and the starred ones, by
+  key. A starred competition we know nothing of (never listed with a table)
+  is missing; a client shows its key.
+- Read from copies other screens keep anyway (a team's season of matches,
+  the day lists of the starred matches' dates within the kept days, the live
+  list, the list of known tables); a team id we never listed is skipped.
+- `meta.refreshAfterSeconds`: 15 while one is in play, else until the next
+  kick-off (at most 600).
+
 ### `GET /live/v1/me/favorites` and `POST /live/v1/me/favorites`
 
 The signed-in visitor's favorites (`Authorization: Bearer <token>`),
@@ -686,9 +722,12 @@ of them with the JSON body (the shape above) and answers like `GET`. Errors:
 
 ## Change log
 
+- 2026-12-03: `GET /live/v1/favorites/matches` again, for the Favorites
+  screen, with `competitions` in the question (the starred competitions'
+  names come back in `competitions`).
 - 2026-12-03: favorites: `GET` and `POST /live/v1/me/favorites` built on
   dev. (`GET /live/v1/favorites/matches` was built the same day and
-  removed again: the day's own list is enough.)
+  removed again: the day's own list was enough then.)
 - 2026-12-03: squad players have `birthCountry` and `birthFlag` (added
   fields).
 - 2026-12-03: `GET /live/v1/teams/{id}` and its `/matches`, `/squad` and

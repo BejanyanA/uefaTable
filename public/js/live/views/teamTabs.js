@@ -13,22 +13,41 @@ import { buildRow } from "./matchRow.js";
 import { formMarks } from "./table.js";
 
 // Matches, each with its date, under the name of its competition: a heading
-// for every run of matches of one competition.
-function matchList(matches, competitions, { timeZone, matchLink, onOpenMatch }) {
+// for every run of matches of one competition. Shared by a team's page and
+// the Favorites screen. `keep` (optional, a Map kept by the caller): rows and
+// headings drawn before are used again while they show the same thing, so a
+// redraw (a star tapped) loads no crest again.
+export function matchList(matches, competitions, { timeZone, matchLink, onOpenMatch, keep = null }) {
   const nodes = [];
+  const runs = new Map();
   let shown = null;
   let list = null;
+  const reuse = (key, sameAs, make) => {
+    const kept = keep?.get(key);
+    if (kept && kept.sameAs === sameAs) return kept.node;
+    const node = make();
+    keep?.set(key, { sameAs, node });
+    return node;
+  };
   for (const match of matches) {
     const competition = competitions?.[match.competition] || null;
     if (match.competition !== shown || !list) {
       shown = match.competition;
-      const head = el("h3", "lvd-section-title lvt-comp");
-      if (competition?.logo) head.append(logo(competition.logo, 16, "lvt-comp-logo"));
-      head.append(el("span", null, competition?.name || ""));
+      // The same competition may head two runs: each its own heading.
+      const run = (runs.get(shown) || 0) + 1;
+      runs.set(shown, run);
+      const head = reuse(`head:${shown}:${run}`, `${competition?.name || ""}|${competition?.logo || ""}`, () => {
+        const h = el("h3", "lvd-section-title lvt-comp");
+        if (competition?.logo) h.append(logo(competition.logo, 16, "lvt-comp-logo"));
+        h.append(el("span", null, competition?.name || ""));
+        return h;
+      });
       list = el("ul", "lv-matches lvc-matches");
       nodes.push(head, list);
     }
-    list.append(buildRow(match, { href: matchLink(match.id), timeZone, showDate: true, onOpen: () => onOpenMatch(match, competition) }).node);
+    list.append(reuse(`match:${match.id}`, `${JSON.stringify(match)}|${timeZone}|${currentLang}`, () => buildRow(match, {
+      href: matchLink(match.id), timeZone, showDate: true, onOpen: () => onOpenMatch(match, competition),
+    }).node));
   }
   return nodes;
 }

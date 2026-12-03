@@ -417,7 +417,11 @@ can take about a second for a match nobody has opened yet.
       the day picked in the day bar and of no other day (owner); in play
       only under Live,
       starred competitions first there and in the Standings and Matches
-      lists; the phone menu's Favorites opens today's list at its top
+      lists
+- [x] The Favorites screen, from the Live menu (owner): Teams,
+      Competitions and Matches tabs over the tab that is open
+      (`?favorites=`), a star on each row to take it away; the matches from
+      `GET /live/v1/favorites/matches`
 - [x] Checked on the local site with the dev API: desktop and 375 px,
       English and Armenian, signed out; the account part by tests against
       the server's rules (no test account used)
@@ -529,3 +533,6 @@ can take about a second for a match nobody has opened yet.
   (owner).
 - 2026-12-03: the Favorites block shows only the day picked (owner: today
   showed matches of 6 Dec); the favorite-matches endpoint removed.
+- 2026-12-03: the Favorites screen from the Live menu (owner): the starred
+  teams, competitions and matches; the favorite-matches endpoint back for
+  it. On dev.

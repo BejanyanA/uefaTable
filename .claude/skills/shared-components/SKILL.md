@@ -63,6 +63,7 @@ identical.
 | The last five results as W / D / L marks (Form table, a team's page) | `formMarks(form, className)` | `views/table.js` |
 | A ranking row of a team, a section title with "See all" | `teamLine(rank, team, value, { onOpenTeam, mine })`, `sectionHead(text, onAll)` | `views/competitionTabs.js` |
 | A team's page (the sheet) and its tabs' content | `showTeam`, `hideTeam`, `isTeamOpen`; `drawTeamOverview`, `drawTeamMatches`, `drawTeamSquad` | `views/teamView.js`, `views/teamTabs.js` |
+| Matches with their dates under their competitions' names (a team's page, the Favorites screen); `keep` reuses rows between redraws | `matchList(matches, competitions, { timeZone, matchLink, onOpenMatch, keep })` | `views/teamTabs.js` |
 | A sheet that rises, closes with the chevron or a pull down, swipes between tabs | `enterSheet`, `leaveSheet`, `removeSheet`, `watchPullDown`, `watchSwipes` | `views/sheet.js` |
 | A competition's tabs content (overview, rounds, players, team stats) | `drawOverviewTab`, `drawMatchesTab`, `drawPlayersTab`, `drawTeamsTab` | `views/competitionTabs.js` |
 | The favorite star (a match row, a sheet's bar) and the small star mark; every star repaints itself on a change | `starButton({ isOn, toggle, className })`, `favoriteMark(className)`, `repaintStar` | `views/star.js` |

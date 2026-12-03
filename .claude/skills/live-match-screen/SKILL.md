@@ -1,6 +1,6 @@
 ---
 name: live-match-screen
-description: How the Live match details screen of uefaresults.com works and what the owner decided about it - the sheet that rises when a match row is tapped and its chevron close, the Info / Summary / Table / Lineups / Statistics tabs and their ?tab= address, tab swipes, the small score bar, the Lineups pitch (photos, names, signs, goalkeepers, lines, edge to edge), substitutions and injuries, the Table tab (All / Home / Away / Form, pinned header, sideways numbers, PTS band, zone lines and legend), the Standings and Matches tabs (competition lists in the visitor's own order, each competition in the same sheet), a team's page opened by tapping a team (?team=, Overview / Matches / Table / Squad / Player stats), and the favorite stars and the Favorites block on top of the Live list. Use this whenever you change or review public/js/live/views/matchView.js, table.js, sheet.js, standingsView.js, teamView.js, teamTabs.js, live-match.css, live-standings.css, live-team.css, the match routing in liveData.js, or anything a visitor sees after tapping a match, and when the owner mentions the match screen, standings, league order, zone lines (Champions League / Europa League / relegation places), the pitch, line-ups, player photos or names, the match table, tabs, swiping, the sheet or closing a match. Read it before touching that code: many details there are deliberate fixes.
+description: How the Live match details screen of uefaresults.com works and what the owner decided about it - the sheet that rises when a match row is tapped and its chevron close, the Info / Summary / Table / Lineups / Statistics tabs and their ?tab= address, tab swipes, the small score bar, the Lineups pitch (photos, names, signs, goalkeepers, lines, edge to edge), substitutions and injuries, the Table tab (All / Home / Away / Form, pinned header, sideways numbers, PTS band, zone lines and legend), the Standings and Matches tabs (competition lists in the visitor's own order, each competition in the same sheet), a team's page opened by tapping a team (?team=, Overview / Matches / Table / Squad / Player stats), and the favorite stars, the Favorites block on top of the Live list and the Favorites screen from the Live menu. Use this whenever you change or review public/js/live/views/matchView.js, table.js, sheet.js, standingsView.js, teamView.js, teamTabs.js, favoritesView.js, live-match.css, live-standings.css, live-team.css, the match routing in liveData.js, or anything a visitor sees after tapping a match, and when the owner mentions the match screen, standings, league order, zone lines (Champions League / Europa League / relegation places), the pitch, line-ups, player photos or names, the match table, tabs, swiping, the sheet or closing a match. Read it before touching that code: many details there are deliberate fixes.
 ---
 
 # The Live match screen
@@ -336,8 +336,19 @@ number included, with its longer form.
   2026-12-03): `.is-fixed` rows, dimmed like a disabled iOS cell (logo
   and words at 40%, the star bright, `aria-disabled`), the drag stops
   below them and the arrow keys do not pass them.
-- The Live menu's Favorites opens today's whole list at its top
-  (`showFavorites` in dayView.js).
+- **The Favorites screen** (owner, 2026-12-03), from the Live menu (its
+  star filled yellow): `favoritesView.js`, the same sheet as a team's page,
+  over whatever Live tab is open, with the tabs Teams, Competitions and
+  Matches in that order (`?favorites=teams|competitions|matches`, Back
+  takes it away; liveData.js `openFavoritesFromMenu`,
+  `showFavoritesView`). Each team or competition row has its star: tapped,
+  the row goes at once. A team opens its page over the screen; a
+  competition opens as the tab under it opens one, a match on the Live tab;
+  Back or the chevron comes back to the screen where it was left
+  (`behindFavorites`). Matches: `GET /live/v1/favorites/matches` (one
+  match per favorite team, starred ones within 7 days), asked again when
+  the favorites change and when the API says. Rows and crests are kept
+  between redraws (`keep` in `matchList`, teamTabs.js).
 
 ## 9. Pitfalls already met
 
