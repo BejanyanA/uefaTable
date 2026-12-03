@@ -8,8 +8,8 @@
 import { currentLang } from "../../modules/LanguageManager.js";
 import { countryName as country, t } from "../texts.js";
 import * as api from "../api.js";
-import { favoritesQuery, hasFavoriteMatches, isCompetitionFavorite, isMatchFavorite, isTeamFavorite, onFavoritesChange, syncFavorites } from "../favorites.js";
-import { dateParts, daysInRange, isInPlay, isOver, localDate, updatedAgo } from "../format.js";
+import { hasFavoriteMatches, isCompetitionFavorite, isMatchFavorite, onFavoritesChange, syncFavorites } from "../favorites.js";
+import { dateParts, daysInRange, isInPlay, updatedAgo } from "../format.js";
 import { activeTimeZone, TIMEZONE_EVENT } from "../settings.js";
 import { createDayStore } from "../store.js";
 import { el, icon, logo, message, skeletonRows } from "./dom.js";
@@ -23,10 +23,6 @@ const MAX_COLLAPSED = 200;
 // The Favorites block (owner, 2026-12-03) opens and closes like a
 // competition, remembered under this key.
 const FAVORITES_KEY = "__favorites";
-// The Favorites block is asked for again at least this often, and never
-// more often than the live scores.
-const FAVORITES_MAX_WAIT_S = 600;
-const FAVORITES_MIN_WAIT_S = 15;
 
 let view = null;
 
@@ -110,8 +106,6 @@ function createView(container, onPickDate) {
     groups: new Map(),   // competition key -> { section, button, live, total, sr }
     collapsed: readCollapsed(),
     drawnKey: "",        // what the list currently shows, to know when to rebuild
-    // The Favorites block: its answer, the question it answers, its timer.
-    fav: { data: null, query: "", timer: null, asking: 0 },
     favRows: new Map(),  // match id -> row, in the Favorites block
     store: null,
     destroy() {},
@@ -147,17 +141,11 @@ function createView(container, onPickDate) {
   const onVisibility = () => {
     const visible = document.visibilityState === "visible";
     self.store.setVisible(visible);
-    if (visible) {
-      syncFavorites();
-      askFavorites(self);
-    } else {
-      clearTimeout(self.fav.timer);
-    }
+    if (visible) syncFavorites();
   };
   const onLanguage = () => { self.drawnKey = ""; redraw(); };
-  // A star tapped anywhere: the block asks again, starred competitions move.
-  const stopFavorites = onFavoritesChange(() => { askFavorites(self); redraw(); });
-  askFavorites(self);
+  // A star tapped anywhere: the block and the starred competitions follow.
+  const stopFavorites = onFavoritesChange(redraw);
   const clock = setInterval(() => drawNote(self.store.state, note), 30000);
   document.addEventListener("visibilitychange", onVisibility);
   document.addEventListener("app:language-changed", onLanguage);
@@ -165,8 +153,6 @@ function createView(container, onPickDate) {
   self.destroy = () => {
     self.store.stop();
     stopFavorites();
-    clearTimeout(self.fav.timer);
-    self.fav.asking += 1;
     clearInterval(clock);
     document.removeEventListener("visibilitychange", onVisibility);
     document.removeEventListener("app:language-changed", onLanguage);
@@ -288,62 +274,18 @@ function keepAnchor(self, anchor) {
 
 // ---------------------------------------------------------------- favorites
 
-// Ask the API for the favorite matches (owner, 2026-12-03), and again when
-// it says to, while the screen is in view. Nothing is asked without
-// favorites.
-function askFavorites(self) {
-  clearTimeout(self.fav.timer);
-  const query = favoritesQuery();
-  const text = query ? JSON.stringify(query) : "";
-  // A star changed: the block keeps what it shows until the new answer is
-  // here (it never empties and comes back); an unstarred match leaves it at
-  // once (favoritesShown).
-  self.fav.query = text;
-  if (!query) {
-    self.fav.data = null;
-    self.redraw?.();
-    return;
-  }
-  if (document.visibilityState === "hidden") return;
-  const asking = ++self.fav.asking;
-  api.fetchFavoriteMatches(query).then((result) => {
-    if (asking !== self.fav.asking || text !== self.fav.query) return;
-    if (result.ok) self.fav.data = result.data;
-    const wait = result.ok && Number.isFinite(result.meta?.refreshAfterSeconds) ? result.meta.refreshAfterSeconds : 60;
-    self.fav.timer = setTimeout(() => askFavorites(self), Math.min(FAVORITES_MAX_WAIT_S, Math.max(FAVORITES_MIN_WAIT_S, wait)) * 1000);
-    self.redraw?.();
-  });
-}
-
 // What the Favorites block shows (owner, 2026-12-03): the favorite matches
-// of the day picked in the day bar, from that day's own list (in play first,
-// then by kick-off). On today, also each favorite team's next match when it
-// has none left today: one per team, from the API's answer. Under the Live
-// filter, only the matches in play. Each match carries its competition.
+// of the day picked in the day bar and of no other day, from that day's own
+// list (in play first, then by kick-off), so it follows every star at once.
+// Under the Live filter, only the matches in play. Each match carries its
+// competition.
 function favoritesShown(self, data) {
   if (!data || !hasFavoriteMatches()) return [];
-  const ofDay = data.groups
-    .flatMap((g) => g.matches.map((m) => ({ ...m, competition: g.competition.key, competitionInfo: g.competition })))
+  const list = data.groups
+    .flatMap((g) => g.matches.map((m) => ({ ...m, competitionInfo: g.competition })))
     .filter(isMatchFavorite)
     .sort((a, b) => Number(isInPlay(b)) - Number(isInPlay(a)) || Date.parse(a.kickoff) - Date.parse(b.kickoff));
-  const list = [...ofDay];
-  if (data.date === data.today && self.fav.data) {
-    const listed = new Set(ofDay.map((m) => m.id));
-    const playingToday = new Set(ofDay.filter((m) => !isOver(m)).flatMap(teamIdsOf));
-    const competitions = self.fav.data.competitions || {};
-    for (const m of self.fav.data.matches) {
-      const teams = teamIdsOf(m).filter(isTeamFavorite);
-      if (listed.has(m.id) || isOver(m) || isInPlay(m) || teams.length === 0 || !isMatchFavorite(m)) continue;
-      if (teams.every((id) => playingToday.has(id))) continue;
-      list.push({ ...m, competitionInfo: competitions[m.competition] || null });
-      listed.add(m.id);
-    }
-  }
   return self.filter === "live" ? list.filter(isInPlay) : list;
-}
-
-function teamIdsOf(match) {
-  return [match.home?.team?.id, match.away?.team?.id].filter(Boolean);
 }
 
 function drawFavorites(self, matches) {
@@ -365,17 +307,13 @@ function drawFavorites(self, matches) {
   list.id = "lv-group-favorites";
   button.setAttribute("aria-controls", list.id);
   const data = self.store.state.data;
-  // The day's own date: a match on that day opens with it in the address.
   const date = data && data.date !== data.today ? data.date : null;
   for (const match of matches) {
     const competition = match.competitionInfo || null;
-    const onDay = localDate(match.kickoff, self.tz) === data?.date;
-    // Matches of other days carry their day over the time.
     const row = buildRow(match, {
-      href: self.matchLink ? self.matchLink(match.id, onDay ? date : null) : "#",
+      href: self.matchLink ? self.matchLink(match.id, date) : "#",
       timeZone: self.tz,
-      showDate: !onDay,
-      onOpen: () => self.onOpenMatch?.(match.id, onDay ? date : null, { match, competition }),
+      onOpen: () => self.onOpenMatch?.(match.id, date, { match, competition }),
     });
     self.favRows.set(match.id, row);
     list.append(row.node);

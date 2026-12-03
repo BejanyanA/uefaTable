@@ -410,12 +410,12 @@ can take about a second for a match nobody has opened yet.
       server for signed-in visitors (`live_favorites`, migration 003, applied
       to dev), on the device otherwise; device favorites join the account at
       the first sign-in there
-- [x] `GET /live/v1/favorites/matches`, `GET`/`POST /live/v1/me/favorites`
+- [x] `GET`/`POST /live/v1/me/favorites`
 - [x] Stars on every match row, and in the bar of a match's, a team's and a
       competition's sheet
 - [x] A Favorites block on top of the day's list: the favorite matches of
-      the day picked, and on today one next match per favorite team (owner);
-      in play only under Live,
+      the day picked in the day bar and of no other day (owner); in play
+      only under Live,
       starred competitions first there and in the Standings and Matches
       lists; the phone menu's Favorites opens today's list at its top
 - [x] Checked on the local site with the dev API: desktop and 375 px,
@@ -527,3 +527,5 @@ can take about a second for a match nobody has opened yet.
 - 2026-12-03: the Favorites block follows the day picked, one match per
   favorite team, and no longer empties while a star change is answered
   (owner).
+- 2026-12-03: the Favorites block shows only the day picked (owner: today
+  showed matches of 6 Dec); the favorite-matches endpoint removed.

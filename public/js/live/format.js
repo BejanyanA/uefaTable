@@ -94,12 +94,6 @@ export function isInPlay(match) {
   return match.phase === "live" || match.phase === "break" || match.phase === "suspended";
 }
 
-// A match that will not be played on (the API's own rule, model.js isOver).
-const OVER = new Set(["finished", "postponed", "cancelled", "abandoned"]);
-export function isOver(match) {
-  return OVER.has(match.phase);
-}
-
 // What the left column of a match row says. Returns either ready text or a
 // translation key, plus whether the row counts as live.
 //   { text } | { key }   and   live: boolean

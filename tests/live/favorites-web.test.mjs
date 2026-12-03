@@ -66,7 +66,6 @@ test("a favorite team stars its matches; unstarring one leaves the rest", async 
   f.toggleTeam({ id: "t_1" });
   assert.equal(f.isMatchFavorite(a), false);
   assert.ok(f.isMatchFavorite(c));
-  assert.deepEqual(f.favoritesQuery(), { teams: "", matches: `m_c@${soon.slice(0, 10)}`, except: "" });
 });
 
 test("starring a team again brings back its matches unstarred one by one", async () => {
@@ -114,7 +113,7 @@ test("signed out on the device; at sign-in it joins the account; signed out agai
   signOut();
   await f.syncFavorites();
   assert.equal(f.isTeamFavorite("t_5"), false);
-  assert.equal(f.favoritesQuery(), null);
+  assert.equal(f.hasFavoriteMatches(), false);
 
   // Another account signing in here gets only its own.
   accounts.set(8, { teams: [], competitions: ["serie-a"], matches: [], except: [] });

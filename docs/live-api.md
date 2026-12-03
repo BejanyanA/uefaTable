@@ -638,7 +638,9 @@ team). A player without any of the ranked thing is not in that ranking.
 
 ### Favorites (owner, 2026-12-03)
 
-A visitor stars teams, competitions and matches. The rule every client
+A visitor stars teams, competitions and matches. A list shows the favorite
+matches of the day it shows, picked from that day's own answer
+(`GET /live/v1/matches`): no other request. The rule every client
 follows: **a match is a favorite when it was starred itself, or when one of
 its teams is a favorite and the match was not unstarred on its own.**
 Unstarring one match of a favorite team takes only that match away; the team
@@ -669,40 +671,6 @@ The favorites, as kept and as sent:
   and exceptions older than 30 days are dropped. Anything else in the body
   is ignored; ids must be ids.
 
-### `GET /live/v1/favorites/matches`
-
-The favorite matches a list shows on top. The favorites come in the
-address, so this works the same signed in or not:
-`?teams=t_541,t_529&matches=m_1651661@2026-12-03&except=m_1570476`
-(at most 30 teams, 50 matches, 300 exceptions; one of `teams` or `matches`
-is needed, else `bad_request`).
-
-```json
-{
-  "data": {
-    "matches": [ { "id": "m_1651661", "competition": "copa-del-rey", "kickoff": "2026-12-03T18:00:00Z", "phase": "live", "home": { }, "away": { } } ],
-    "competitions": { "copa-del-rey": { "key": "copa-del-rey", "name": "Copa del Rey", "logo": "https://..." } }
-  }
-}
-```
-
-- `matches`: list matches (as in the day view, with `competition`), at most
-  20. A favorite team brings one match only: the one it is playing, else
-  its next one however far. A match starred on its own shows while in
-  play, when it starts within 7 days, and until 4 hours after its kick-off.
-  Order: in play (by kick-off), then to come (soonest first), then just
-  ended (latest first). Postponed and cancelled ones are left out.
-- The website's Favorites block shows the favorite matches of the day picked
-  in the day bar, from that day's own list; on today it adds from this
-  answer each favorite team's next match when that team has none left
-  today.
-- `competitions`: the competitions of those matches, by key.
-- Read from copies other screens keep anyway (a team's season of matches,
-  the day lists of the starred matches' dates within the kept days, the live
-  list); a team id we never listed is skipped.
-- `meta.refreshAfterSeconds`: 15 while one is in play, else until the next
-  kick-off (at most 600).
-
 ### `GET /live/v1/me/favorites` and `POST /live/v1/me/favorites`
 
 The signed-in visitor's favorites (`Authorization: Bearer <token>`),
@@ -718,8 +686,9 @@ of them with the JSON body (the shape above) and answers like `GET`. Errors:
 
 ## Change log
 
-- 2026-12-03: favorites: `GET /live/v1/favorites/matches`,
-  `GET` and `POST /live/v1/me/favorites` built on dev.
+- 2026-12-03: favorites: `GET` and `POST /live/v1/me/favorites` built on
+  dev. (`GET /live/v1/favorites/matches` was built the same day and
+  removed again: the day's own list is enough.)
 - 2026-12-03: squad players have `birthCountry` and `birthFlag` (added
   fields).
 - 2026-12-03: `GET /live/v1/teams/{id}` and its `/matches`, `/squad` and

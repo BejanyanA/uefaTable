@@ -120,18 +120,6 @@ export function hasFavoriteMatches() {
   return state.teams.length > 0 || state.matches.length > 0;
 }
 
-// The Live list's question (api.fetchFavoriteMatches), or null when there
-// is nothing to ask. The same favorites give the same text, so it can be
-// compared to know when to ask again.
-export function favoritesQuery() {
-  if (!hasFavoriteMatches()) return null;
-  return {
-    teams: state.teams.map((t) => t.id).join(","),
-    matches: state.matches.map((m) => `${m.id}@${m.date}`).join(","),
-    except: state.teams.length > 0 ? state.except.map((m) => m.id).join(",") : "",
-  };
-}
-
 // ---------------------------------------------------------------- changing
 
 function utcDate(kickoff) {

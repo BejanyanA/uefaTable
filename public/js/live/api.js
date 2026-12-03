@@ -92,12 +92,6 @@ export function fetchTeam(id, part = null) {
   return get(`/live/v1/teams/${encodeURIComponent(id)}${part ? `/${part}` : ""}`);
 }
 
-// The favorite matches the Live list shows on top. `query`: { teams,
-// matches, except } as the address wants them (favorites.js, queryOf).
-export function fetchFavoriteMatches(query) {
-  return get("/live/v1/favorites/matches", query);
-}
-
 // A signed-in visitor's favorites, kept on our server.
 export function fetchMyFavorites(token) {
   return get("/live/v1/me/favorites", {}, { token });
