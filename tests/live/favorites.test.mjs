@@ -60,17 +60,32 @@ test("a favorite team's matches are favorites, except those unstarred one by one
   assert.deepEqual(shown, ["m_2"]);
 });
 
-test("in play first, then to come (soonest first), then just ended", () => {
+test("a favorite team brings one match: the one on, else its next one", () => {
   const found = [
     match("later", "t_1", "t_9", NOW + 30 * HOUR),
     match("soon", "t_1", "t_8", NOW + 1 * HOUR),
-    match("on", "t_7", "t_1", NOW - 0.5 * HOUR, "first_half"),
     match("over", "t_1", "t_6", NOW - 2.5 * HOUR, "finished"),
-    match("long-ago", "t_1", "t_5", NOW - 30 * HOUR, "finished"),
     match("called-off", "t_1", "t_4", NOW - 1 * HOUR, "postponed"),
   ];
-  const shown = pickFavoriteMatches(found, { teams: ["t_1"], matches: [], except: [] }, NOW).map((m) => m.id);
-  assert.deepEqual(shown, ["on", "soon", "later", "over"]);
+  const ids = (list, q) => pickFavoriteMatches(list, { teams: ["t_1"], matches: [], except: [], ...q }, NOW).map((m) => m.id);
+  assert.deepEqual(ids(found), ["soon"]);
+  assert.deepEqual(ids([...found, match("on", "t_7", "t_1", NOW - 0.5 * HOUR, "first_half")]), ["on"]);
+  // Its next one unstarred: the one after it.
+  assert.deepEqual(ids(found, { except: ["soon"] }), ["later"]);
+});
+
+test("in play first, then to come (soonest first), then just ended", () => {
+  const found = [
+    match("later", "t_1", "t_9", NOW + 30 * HOUR),
+    match("soon", "t_2", "t_8", NOW + 1 * HOUR),
+    match("on", "t_7", "t_3", NOW - 0.5 * HOUR, "first_half"),
+    match("over", "t_4", "t_6", NOW - 2.5 * HOUR, "finished"),
+    match("over-late", "t_5", "t_6", NOW - 1.5 * HOUR, "finished"),
+    match("long-ago", "t_4", "t_5", NOW - 30 * HOUR, "finished"),
+  ];
+  const starred = found.map((m) => ({ id: m.id }));
+  const shown = pickFavoriteMatches(found, { teams: [], matches: starred, except: [] }, NOW).map((m) => m.id);
+  assert.deepEqual(shown, ["on", "soon", "later", "over-late", "over"]);
 });
 
 test("beyond the week only each favorite team's next match, and starred matches count too", () => {

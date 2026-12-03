@@ -8,8 +8,8 @@
 import { currentLang } from "../../modules/LanguageManager.js";
 import { countryName as country, t } from "../texts.js";
 import * as api from "../api.js";
-import { favoritesQuery, isCompetitionFavorite, onFavoritesChange, syncFavorites } from "../favorites.js";
-import { dateParts, daysInRange, isInPlay, localDate, updatedAgo } from "../format.js";
+import { favoritesQuery, hasFavoriteMatches, isCompetitionFavorite, isMatchFavorite, isTeamFavorite, onFavoritesChange, syncFavorites } from "../favorites.js";
+import { dateParts, daysInRange, isInPlay, isOver, localDate, updatedAgo } from "../format.js";
 import { activeTimeZone, TIMEZONE_EVENT } from "../settings.js";
 import { createDayStore } from "../store.js";
 import { el, icon, logo, message, skeletonRows } from "./dom.js";
@@ -295,11 +295,12 @@ function askFavorites(self) {
   clearTimeout(self.fav.timer);
   const query = favoritesQuery();
   const text = query ? JSON.stringify(query) : "";
-  if (text !== self.fav.query) {
-    self.fav.query = text;
-    self.fav.data = null;
-  }
+  // A star changed: the block keeps what it shows until the new answer is
+  // here (it never empties and comes back); an unstarred match leaves it at
+  // once (favoritesShown).
+  self.fav.query = text;
   if (!query) {
+    self.fav.data = null;
     self.redraw?.();
     return;
   }
@@ -314,17 +315,35 @@ function askFavorites(self) {
   });
 }
 
-// What the Favorites block shows: only above today's matches; under the
-// Live filter, only the favorite matches in play. A match the day's list
-// has fresher (a score refreshed every few seconds) is shown from there.
+// What the Favorites block shows (owner, 2026-12-03): the favorite matches
+// of the day picked in the day bar, from that day's own list (in play first,
+// then by kick-off). On today, also each favorite team's next match when it
+// has none left today: one per team, from the API's answer. Under the Live
+// filter, only the matches in play. Each match carries its competition.
 function favoritesShown(self, data) {
-  if (!self.fav.data || !data || data.date !== data.today) return [];
-  const fresher = new Map(data.groups.flatMap((g) => g.matches).map((m) => [m.id, m]));
-  const list = self.fav.data.matches.map((m) => {
-    const day = fresher.get(m.id);
-    return day ? { ...m, ...day, competition: m.competition } : m;
-  });
+  if (!data || !hasFavoriteMatches()) return [];
+  const ofDay = data.groups
+    .flatMap((g) => g.matches.map((m) => ({ ...m, competition: g.competition.key, competitionInfo: g.competition })))
+    .filter(isMatchFavorite)
+    .sort((a, b) => Number(isInPlay(b)) - Number(isInPlay(a)) || Date.parse(a.kickoff) - Date.parse(b.kickoff));
+  const list = [...ofDay];
+  if (data.date === data.today && self.fav.data) {
+    const listed = new Set(ofDay.map((m) => m.id));
+    const playingToday = new Set(ofDay.filter((m) => !isOver(m)).flatMap(teamIdsOf));
+    const competitions = self.fav.data.competitions || {};
+    for (const m of self.fav.data.matches) {
+      const teams = teamIdsOf(m).filter(isTeamFavorite);
+      if (listed.has(m.id) || isOver(m) || isInPlay(m) || teams.length === 0 || !isMatchFavorite(m)) continue;
+      if (teams.every((id) => playingToday.has(id))) continue;
+      list.push({ ...m, competitionInfo: competitions[m.competition] || null });
+      listed.add(m.id);
+    }
+  }
   return self.filter === "live" ? list.filter(isInPlay) : list;
+}
+
+function teamIdsOf(match) {
+  return [match.home?.team?.id, match.away?.team?.id].filter(Boolean);
 }
 
 function drawFavorites(self, matches) {
@@ -345,16 +364,18 @@ function drawFavorites(self, matches) {
   const list = el("ul", "lv-matches");
   list.id = "lv-group-favorites";
   button.setAttribute("aria-controls", list.id);
-  const competitions = self.fav.data?.competitions || {};
-  const today = self.store.state.data?.today;
+  const data = self.store.state.data;
+  // The day's own date: a match on that day opens with it in the address.
+  const date = data && data.date !== data.today ? data.date : null;
   for (const match of matches) {
-    const competition = competitions[match.competition] || null;
+    const competition = match.competitionInfo || null;
+    const onDay = localDate(match.kickoff, self.tz) === data?.date;
     // Matches of other days carry their day over the time.
     const row = buildRow(match, {
-      href: self.matchLink ? self.matchLink(match.id, null) : "#",
+      href: self.matchLink ? self.matchLink(match.id, onDay ? date : null) : "#",
       timeZone: self.tz,
-      showDate: localDate(match.kickoff, self.tz) !== today,
-      onOpen: () => self.onOpenMatch?.(match.id, null, { match, competition }),
+      showDate: !onDay,
+      onOpen: () => self.onOpenMatch?.(match.id, onDay ? date : null, { match, competition }),
     });
     self.favRows.set(match.id, row);
     list.append(row.node);

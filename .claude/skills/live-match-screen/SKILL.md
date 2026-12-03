@@ -312,9 +312,14 @@ number included, with its longer form.
 - The rules (a favorite team's matches are favorites; unstarring one match
   leaves the rest) live in `favorites.js` and on the server
   (`routes_endpoints/live/favorites.js`); a view never decides them.
-- **The Favorites block** on top of today's list (`dayView.js`): in play
-  only under Live; its own answer (`GET /favorites/matches`), refreshed when
-  the API says. When it grows or shrinks while the visitor is scrolled into
+- **The Favorites block** on top of the day's list (`dayView.js`,
+  `favoritesShown`), owner 2026-12-03: the favorite matches of the day
+  picked in the day bar, from that day's own list (in play first, then by
+  kick-off); on today also each favorite team's next match when it has none
+  left today, one per team (`GET /favorites/matches`, refreshed when the API
+  says). In play only under Live. A star changed: the block keeps what it
+  shows until the new answer arrives (it never empties and comes back), an
+  unstarred match leaves it at once. When it grows or shrinks while the visitor is scrolled into
   the list, the list is moved back so nothing shifts under the finger
   (`anchorOf` / `keepAnchor`; the site scrolls on the body).
 - Starred competitions first: in the day's list under Favorites, and in the

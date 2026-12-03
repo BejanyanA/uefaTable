@@ -131,30 +131,37 @@ function teamIdsOf(match) {
 
 // Which of the found matches the Favorites list shows, in its order:
 // in play first, then those to come (soonest first), then those just ended
-// (latest first). Listed: matches in play, matches starting within
-// AHEAD_MS, matches that ended within ENDED_KEEP_MS of their kick-off, and
-// each favorite team's next match however far away it is.
+// (latest first).
+//
+// A favorite team brings one match only (owner, 2026-12-03): the one it
+// is playing, or else its next one however far away. A match starred on
+// its own shows while in play, when it starts within AHEAD_MS, and until
+// ENDED_KEEP_MS after its kick-off.
 export function pickFavoriteMatches(found, { teams, matches, except }, now) {
   const teamSet = new Set(teams);
   const starred = new Set(matches.map((m) => m.id));
   const unstarred = new Set(except);
   const isFavorite = (m) => !unstarred.has(m.id) && (starred.has(m.id) || teamIdsOf(m).some((id) => teamSet.has(id)));
 
-  const all = unique(found.filter(Boolean), (m) => m.id).filter(isFavorite);
-  const toCome = (m) => !isOver(m) && !isInPlay(m);
+  const all = unique(found.filter(Boolean), (m) => m.id).filter(isFavorite).sort((a, b) => kickoffMs(a) - kickoffMs(b));
+  const toCome = (m) => !isOver(m) && !isInPlay(m) && kickoffMs(m) >= now - HOUR;
   const called = (m) => m.phase === PHASE.POSTPONED || m.phase === PHASE.CANCELLED;
+  const justEnded = (m) => isOver(m) && !called(m) && kickoffMs(m) <= now && now - kickoffMs(m) <= ENDED_KEEP_MS;
 
-  const inPlay = all.filter(isInPlay).sort((a, b) => kickoffMs(a) - kickoffMs(b));
-  const coming = all.filter(toCome).filter((m) => kickoffMs(m) >= now - HOUR).sort((a, b) => kickoffMs(a) - kickoffMs(b));
-  const chosen = new Set(coming.filter((m) => kickoffMs(m) <= now + AHEAD_MS).map((m) => m.id));
-  // Each favorite team's next match, also beyond the week.
-  for (const id of teamSet) {
-    const next = coming.find((m) => teamIdsOf(m).includes(id));
-    if (next) chosen.add(next.id);
+  const chosen = new Set();
+  for (const m of all) {
+    if (starred.has(m.id) && (isInPlay(m) || justEnded(m) || (toCome(m) && kickoffMs(m) <= now + AHEAD_MS))) chosen.add(m.id);
   }
-  const ended = all
-    .filter((m) => isOver(m) && !called(m) && now - kickoffMs(m) <= ENDED_KEEP_MS && kickoffMs(m) <= now)
-    .sort((a, b) => kickoffMs(b) - kickoffMs(a));
+  for (const id of teamSet) {
+    const mine = all.filter((m) => teamIdsOf(m).includes(id));
+    const one = mine.find(isInPlay) || mine.find(toCome);
+    if (one) chosen.add(one.id);
+  }
 
-  return [...inPlay, ...coming.filter((m) => chosen.has(m.id)), ...ended].slice(0, SHOW_MAX);
+  const shown = all.filter((m) => chosen.has(m.id));
+  return [
+    ...shown.filter(isInPlay),
+    ...shown.filter(toCome),
+    ...shown.filter(justEnded).reverse(),
+  ].slice(0, SHOW_MAX);
 }

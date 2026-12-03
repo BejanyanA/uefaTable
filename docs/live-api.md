@@ -687,10 +687,15 @@ is needed, else `bad_request`).
 ```
 
 - `matches`: list matches (as in the day view, with `competition`), at most
-  20: those in play (by kick-off), then those to come within 7 days (soonest
-  first) plus each favorite team's next match however far, then those that
-  ended within 4 hours of their kick-off (latest first). Postponed and
-  cancelled ones are left out.
+  20. A favorite team brings one match only: the one it is playing, else
+  its next one however far. A match starred on its own shows while in
+  play, when it starts within 7 days, and until 4 hours after its kick-off.
+  Order: in play (by kick-off), then to come (soonest first), then just
+  ended (latest first). Postponed and cancelled ones are left out.
+- The website's Favorites block shows the favorite matches of the day picked
+  in the day bar, from that day's own list; on today it adds from this
+  answer each favorite team's next match when that team has none left
+  today.
 - `competitions`: the competitions of those matches, by key.
 - Read from copies other screens keep anyway (a team's season of matches,
   the day lists of the starred matches' dates within the kept days, the live

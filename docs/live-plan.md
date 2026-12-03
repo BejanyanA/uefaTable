@@ -413,7 +413,9 @@ can take about a second for a match nobody has opened yet.
 - [x] `GET /live/v1/favorites/matches`, `GET`/`POST /live/v1/me/favorites`
 - [x] Stars on every match row, and in the bar of a match's, a team's and a
       competition's sheet
-- [x] A Favorites block on top of today's list (in play only under Live),
+- [x] A Favorites block on top of the day's list: the favorite matches of
+      the day picked, and on today one next match per favorite team (owner);
+      in play only under Live,
       starred competitions first there and in the Standings and Matches
       lists; the phone menu's Favorites opens today's list at its top
 - [x] Checked on the local site with the dev API: desktop and 375 px,
@@ -522,3 +524,6 @@ can take about a second for a match nobody has opened yet.
   Summary (owner). On dev.
 - 2026-12-03: favorites built on dev (teams, competitions, matches; device
   and account; Favorites block on top of today's list).
+- 2026-12-03: the Favorites block follows the day picked, one match per
+  favorite team, and no longer empties while a star change is answered
+  (owner).
