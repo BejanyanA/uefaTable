@@ -264,6 +264,7 @@ function drawRow(self, competition, list) {
   // star in the handle's place, and nothing can be dragged above it.
   if (isCompetitionFavorite(competition.key)) {
     item.classList.add("is-fixed");
+    item.setAttribute("aria-disabled", "true");
     item.append(el("span", "lvs-static"), favoriteMark("lv-fav-mark lvs-fav-mark lvs-fixed"));
     item.firstChild.append(...parts);
     return item;
