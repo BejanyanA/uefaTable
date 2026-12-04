@@ -61,9 +61,26 @@ uefaresults.com.
 - Sitemaps: read 1 Dec, Success, 138 pages. Messages: none new since
   19 Nov.
 
+## Reading of 2026-12-04
+
+- Pages report: still last updated 30 Nov, the same counts as on 3 Dec
+  (27 indexed, 128 not indexed: 93 "Crawled - currently not indexed",
+  33 "Page with redirect", 2 "Not found (404)", 0 "Alternate page with
+  proper canonical tag"). No new reason.
+- URL inspection of the five Live screens not looked at before
+  (/am/livescores, /fr/standings, /fr/matches, /am/standings,
+  /am/matches): all "URL is on Google", crawled on 2 Dec as Googlebot
+  smartphone, Google's canonical is the inspected address. With the four
+  checked on 2 Dec, all 9 Live screens are on Google. Two showed
+  "Sitemaps: Temporary processing error" under Discovery again, the same
+  passing state as on 2 Dec.
+- Sitemaps: https://uefaresults.com/sitemap.xml, submitted 1 Dec, last
+  read 1 Dec, Success, 138 pages found. Google has not read it again
+  since; nothing to do while the report says Success.
+
 ## From 2026-12-04: indexing
 
-- [ ] Pages report: the 9 Live screens (/en, /fr, /am + live,
+- [x] Pages report: the 9 Live screens (/en, /fr, /am + live,
       standings, matches) move from "unknown" to indexed. URL inspection
       on 2026-12-02 already shows all 9 as "URL is on Google"; the Pages
       report still showed the 1 Dec counts (27 indexed, 16 not). Indexing was
@@ -71,6 +88,9 @@ uefaresults.com.
       /en/live-matches, /fr/live), renamed the same day to /en/livescores,
       /en/standings, /en/matches, /fr/livescores (301 redirects); request it
       for the new ones if Google has not picked them up.
+      Done 2026-12-04 by URL inspection: all 9 are "URL is on Google", so
+      no request was needed. The Pages report still dates from 30 Nov; its
+      count is checked again on 2026-12-08.
 - [x] URL inspection of /en/livescores: "URL is on Google", and Google's
       chosen canonical is /en/livescores itself (not the home page).
       Already true on 2026-12-02.
@@ -83,10 +103,14 @@ uefaresults.com.
       premier-league, la-liga, champions-league; fr standings ligue-1;
       en matches
       champions-league; am matches knvb-beker; fr matches dutch-super-cup.
-      Only the Pages report count is left.
-- [ ] Not-indexed reasons: still only redirects and the one old 404; no
+      Only the Pages report count is left (not updated on 2026-12-04,
+      moved to 2026-12-08).
+- [x] Not-indexed reasons: still only redirects and the one old 404; no
       new reason (Search Console sends a message when one appears).
-- [ ] Sitemaps: read again after 1 Dec, status Success, 138 pages found.
+      2026-12-04: no new reason (the second 404 is the API's root, not a
+      page).
+- [x] Sitemaps: read again after 1 Dec, status Success, 138 pages found.
+      2026-12-04: Success, 138 pages; last read still 1 Dec.
 
 ## From 2026-12-08: first data after the changes
 
@@ -97,6 +121,8 @@ uefaresults.com.
 - [ ] Search Console Performance: clicks and impressions from 2 Dec on;
       any searches leading to /en/livescores, /en/standings, /en/matches.
 - [ ] Search Console messages: read any new ones.
+- [ ] Pages report (if updated after 30 Nov): the 9 Live screens and the
+      competition pages counted as indexed.
 
 ## From 2026-12-15 to 2026-12-22: positions
 
