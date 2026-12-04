@@ -20,8 +20,8 @@ export const LIMITS = { teams: 50, competitions: 50, matches: 200, except: 300 }
 // What the Favorites screen may ask for at once (its query): as many teams
 // and competitions as an account may keep.
 export const QUERY_LIMITS = { teams: LIMITS.teams, competitions: LIMITS.competitions, matches: 50, except: 300 };
-// How many matches the Favorites screen shows at most: one for each of the
-// most teams and competitions an account may keep, and starred ones.
+// How many matches the Favorites screen shows at most: a few for each of
+// the most teams an account may keep (one per competition), and starred ones.
 export const SHOW_MAX = 100;
 // Matches starting within this time are listed; beyond it, only each
 // favorite team's next match.
@@ -137,19 +137,19 @@ function teamIdsOf(match) {
 // in play first, then those to come (soonest first), then those just ended
 // (latest first).
 //
-// A favorite team brings one match only (owner, 2026-12-03): the one it
-// is playing, or else its next one however far away. A match starred on
+// A favorite team brings one match in each competition it plays in (owner,
+// 2026-12-04): the one it is playing, or else its next one however far
+// away. Only favorite teams' matches and starred matches show: a starred
+// competition brings none (owner, 2026-12-04). A match starred on
 // its own shows while in play, when it starts within AHEAD_MS, and until
 // ENDED_KEEP_MS after its kick-off.
-export function pickFavoriteMatches(found, { teams, matches, except, competitions = [] }, now) {
+export function pickFavoriteMatches(found, { teams, matches, except }, now) {
   const teamSet = new Set(teams);
-  const competitionSet = new Set(competitions);
   const starred = new Set(matches.map((m) => m.id));
   const unstarred = new Set(except);
   const isFavorite = (m) => !unstarred.has(m.id) && (starred.has(m.id) || teamIdsOf(m).some((id) => teamSet.has(id)));
 
-  const every = unique(found.filter(Boolean), (m) => m.id).sort((a, b) => kickoffMs(a) - kickoffMs(b));
-  const all = every.filter(isFavorite);
+  const all = unique(found.filter(Boolean), (m) => m.id).filter(isFavorite).sort((a, b) => kickoffMs(a) - kickoffMs(b));
   // In play, unless an old stored copy still says so long after the match
   // (a season's copy is fixed on its next refresh).
   const on = (m) => isInPlay(m) && kickoffMs(m) >= now - ENDED_KEEP_MS;
@@ -162,20 +162,19 @@ export function pickFavoriteMatches(found, { teams, matches, except, competition
     if (starred.has(m.id) && (on(m) || justEnded(m) || (toCome(m) && kickoffMs(m) <= now + AHEAD_MS))) chosen.add(m.id);
   }
   for (const id of teamSet) {
-    const mine = all.filter((m) => teamIdsOf(m).includes(id));
-    const one = mine.find(on) || mine.find(toCome);
-    if (one) chosen.add(one.id);
-  }
-  // A starred competition brings one match too (owner, 2026-12-04): the one
-  // it is playing, or else its next one. Its matches are not favorites by
-  // it, so this one shows without a filled star.
-  for (const key of competitionSet) {
-    const its = every.filter((m) => m.competition === key && !unstarred.has(m.id));
-    const one = its.find(on) || its.find(toCome);
-    if (one) chosen.add(one.id);
+    const byCompetition = new Map();
+    for (const m of all) {
+      if (!teamIdsOf(m).includes(id)) continue;
+      if (!byCompetition.has(m.competition)) byCompetition.set(m.competition, []);
+      byCompetition.get(m.competition).push(m);
+    }
+    for (const mine of byCompetition.values()) {
+      const one = mine.find(on) || mine.find(toCome);
+      if (one) chosen.add(one.id);
+    }
   }
 
-  const shown = every.filter((m) => chosen.has(m.id));
+  const shown = all.filter((m) => chosen.has(m.id));
   return [
     ...shown.filter(on),
     ...shown.filter(toCome),

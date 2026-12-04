@@ -282,13 +282,10 @@ function drawTab(self) {
     return [rowList(keys.map((key) => competitionRow(self, key, known[key] || null)))];
   }
 
-  // Matches: those the API picked, less any unstarred since (at once). A
-  // starred competition's next match is not a favorite by it (its star stays
-  // empty) and shows while the competition is starred, unless it is a
-  // favorite team's match that was unstarred.
+  // Matches: those the API picked (favorite teams' and starred matches
+  // only), less any unstarred since (at once).
   if (!answer?.data) return favoritesQuery() ? waiting() : [message(t("live_fav_no_matches"))];
-  const byCompetition = (m) => isCompetitionFavorite(m.competition) && ![m.home?.team?.id, m.away?.team?.id].some((id) => id && isTeamFavorite(id));
-  const matches = (answer.data.matches || []).filter((m) => isMatchFavorite(m) || byCompetition(m));
+  const matches = (answer.data.matches || []).filter(isMatchFavorite);
   if (matches.length === 0) return [message(t("live_fav_no_matches"))];
   const h = self.handlers;
   return matchList(matches, answer.data.competitions, {

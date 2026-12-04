@@ -352,11 +352,11 @@ number included, with its longer form.
   the row goes at once. A team opens its page over the screen; a
   competition opens as the tab under it opens one, a match on the Live tab;
   Back or the chevron comes back to the screen where it was left
-  (`behindFavorites`). Matches: `GET /live/v1/favorites/matches` (one
-  match per favorite team and one per starred competition, owner
-  2026-12-04: the one on, else the next; starred ones within 7 days). A
-  competition's match keeps an empty star and stays while the competition
-  is starred. Asked again when
+  (`behindFavorites`). Matches: `GET /live/v1/favorites/matches`: only
+  favorite teams' matches and starred matches, never other teams' (owner,
+  2026-12-04: a starred competition brings none); each favorite team its
+  match in play, else its next one, in each competition it plays in;
+  starred ones within 7 days. Asked again when
   the favorites change and when the API says. Rows and crests are kept
   between redraws (`keep` in `matchList`, teamTabs.js).
 
