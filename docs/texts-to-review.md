@@ -261,8 +261,8 @@ Live list. "Favorites" was already in the Live menu; the other two are new.
 
 | English | French | Armenian |
 | --- | --- | --- |
-| Add to favorites | Ajouter aux favoris | Ավելացնել ընտրյալներին |
-| Remove from favorites | Retirer des favoris | Հեռացնել ընտրյալներից |
+| Add to favorites | Ajouter aux favoris | Ավելացնել ֆավորիտներին |
+| Remove from favorites | Retirer des favoris | Հեռացնել ֆավորիտներից |
 
 The Favorites screen, opened from the Live menu (added the same day): its
 tabs and what each says when nothing is starred.
@@ -273,4 +273,4 @@ tabs and what each says when nothing is starred.
 | Competitions | Compétitions | Մրցաշարեր |
 | No favorite teams yet. Tap the star on a team's page. | Pas encore d'équipe favorite. Touchez l'étoile sur la page d'une équipe. | Ֆավորիտ թիմեր դեռ չկան։ Սեղմեք աստղին թիմի էջում։ |
 | No favorite competitions yet. Tap the star on a competition's page. | Pas encore de compétition favorite. Touchez l'étoile sur la page d'une compétition. | Ֆավորիտ մրցաշարեր դեռ չկան։ Սեղմեք աստղին մրցաշարի էջում։ |
-| No favorite matches coming up. Tap the star on a match, or star a team. | Aucun match favori à venir. Touchez l'étoile d'un match ou mettez une équipe en favori. | Առաջիկա ընտրյալ խաղեր չկան։ Սեղմեք աստղին խաղի կողքին կամ ընտրեք թիմ։ |
+| No favorite matches coming up. Tap the star on a match, or star a team. | Aucun match favori à venir. Touchez l'étoile d'un match ou mettez une équipe en favori. | Առաջիկա ֆավորիտ խաղեր չկան։ Սեղմեք աստղին խաղի կողքին կամ ընտրեք թիմ։ |
