@@ -1,6 +1,6 @@
 // The website's favorites store (public/js/live/favorites.js) against a
 // stand-in for our server that keeps favorites by the server's own rules:
-// the star rules, the device copy, and joining the account at sign-in.
+// the star rules, the device's own list, and joining the account at sign-in.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { cleanFavorites } from "../../routes_endpoints/live/favorites.js";
@@ -93,7 +93,7 @@ test("starring a team again brings back its matches unstarred one by one", async
   assert.ok(f.isMatchFavorite(a));
 });
 
-test("signed out on the device; at sign-in it joins the account; signed out again it leaves the device", async () => {
+test("signed out on the device; at sign-in it joins the account; signed out again the device's own list shows", async () => {
   items.clear();
   accounts.clear();
   accounts.set(7, { teams: [{ id: "t_5", name: "Five", logo: null }], competitions: ["la-liga"], matches: [], except: [] });
@@ -122,11 +122,17 @@ test("signed out on the device; at sign-in it joins the account; signed out agai
   await f.syncFavorites({ force: true });
   assert.deepEqual(f.favoriteCompetitions(), []);
 
-  // Signed out: the account's favorites do not stay on this device.
+  // Signed out: the account's favorites do not stay on this device, the
+  // ones starred here signed out show again (owner, 2026-12-04).
   signOut();
   await f.syncFavorites();
   assert.equal(f.isTeamFavorite("t_5"), false);
   assert.equal(f.hasFavoriteMatches(), false);
+  assert.deepEqual(f.favoriteCompetitions(), ["premier-league"]);
+  assert.equal(localStorage.getItem("live_favorites_account_v1"), null);
+  // ...and after a reload too.
+  f = await freshStore();
+  assert.deepEqual(f.favoriteCompetitions(), ["premier-league"]);
 
   // Another account signing in here gets only its own.
   accounts.set(8, { teams: [], competitions: ["serie-a"], matches: [], except: [] });
@@ -134,8 +140,67 @@ test("signed out on the device; at sign-in it joins the account; signed out agai
   f = await freshStore();
   await f.syncFavorites();
   await wait(10);
-  assert.deepEqual(f.favoriteCompetitions(), ["serie-a"]);
+  assert.deepEqual(f.favoriteCompetitions(), ["serie-a", "premier-league"], "the device's list joins this account too");
   assert.deepEqual(accounts.get(7).competitions, []);
+});
+
+test("the device's list joins an account once, and again only after it changed", async () => {
+  items.clear();
+  accounts.clear();
+  signOut();
+  let f = await freshStore();
+  f.toggleCompetition("la-liga");
+  signIn(7);
+  await f.syncFavorites();
+  await wait(10);
+  assert.deepEqual(accounts.get(7).competitions, ["la-liga"]);
+
+  // Taken away while signed in: it stays away at the next sign-in.
+  f.toggleCompetition("la-liga");
+  await wait(500);
+  assert.deepEqual(accounts.get(7).competitions, []);
+  signOut();
+  await f.syncFavorites();
+  assert.deepEqual(f.favoriteCompetitions(), ["la-liga"], "still the device's own");
+  signIn(7);
+  await f.syncFavorites();
+  await wait(10);
+  assert.deepEqual(f.favoriteCompetitions(), []);
+  assert.deepEqual(accounts.get(7).competitions, []);
+
+  // A star added signed out joins at the next sign-in.
+  signOut();
+  await f.syncFavorites();
+  f.toggleCompetition("serie-a");
+  signIn(7);
+  await f.syncFavorites();
+  await wait(10);
+  assert.deepEqual(accounts.get(7).competitions, ["la-liga", "serie-a"]);
+});
+
+test("a star given right after signing in, before the account answered, is kept", async () => {
+  items.clear();
+  accounts.clear();
+  accounts.set(7, { teams: [], competitions: ["la-liga"], matches: [], except: [] });
+  signIn(7);
+  const f = await freshStore();
+  f.toggleCompetition("serie-a");
+  await wait(500);
+  assert.deepEqual(accounts.get(7).competitions, ["la-liga", "serie-a"]);
+  assert.deepEqual(f.favoriteCompetitions(), ["la-liga", "serie-a"]);
+});
+
+test("a copy saved the old way (one list with its account) moves to the account's place", async () => {
+  items.clear();
+  accounts.clear();
+  accounts.set(7, { teams: [], competitions: ["la-liga"], matches: [], except: [] });
+  localStorage.setItem("live_favorites_v1", JSON.stringify({ teams: [], competitions: ["la-liga"], matches: [], except: [], owner: "7", dirty: false }));
+  signIn(7);
+  let f = await freshStore();
+  assert.deepEqual(f.favoriteCompetitions(), ["la-liga"], "shown at once");
+  signOut();
+  f = await freshStore();
+  assert.deepEqual(f.favoriteCompetitions(), [], "not the device's own");
 });
 
 test("another account's copy left on the device never joins the next account", async () => {

@@ -3,9 +3,11 @@
 //
 // Where they are kept (owner's choice, "Account and device"): signed out, on
 // this device; signed in, on our server, so every device shows the same,
-// with a copy here for an instant start. Favorites starred while signed out
-// join the account at the first sign-in on this device. After signing out,
-// the account's copy is cleared from the device.
+// with a copy here for an instant start. The two lists are kept apart
+// (owner, 2026-12-04): what was starred signed out stays the device's own
+// list, joins the account at sign-in (once for each account, again after it
+// changes) and shows again after signing out. Signing out clears the
+// account's copy from the device.
 //
 // The rule (the same on the server, routes_endpoints/live/favorites.js): a
 // match is a favorite when it was starred itself, or when one of its teams
@@ -16,7 +18,10 @@
 import * as api from "./api.js";
 import { STORAGE_KEYS } from "../utils/storageKeys.js";
 
+// The device's own list: what was starred signed out.
 const KEY = "live_favorites_v1";
+// The signed-in account's copy, for an instant start.
+const ACCOUNT_KEY = "live_favorites_account_v1";
 // Starred and unstarred matches older than this are dropped, as on the
 // server (KEEP_PAST_MS in routes_endpoints/live/favorites.js).
 const KEEP_PAST_DAYS = 30;
@@ -34,37 +39,94 @@ function storage() {
   }
 }
 
-function empty() {
-  return { teams: [], competitions: [], matches: [], except: [], owner: null, dirty: false };
+function lists(saved) {
+  const list = (x) => (Array.isArray(x) ? x : []);
+  return {
+    teams: list(saved?.teams),
+    competitions: list(saved?.competitions),
+    matches: list(saved?.matches),
+    except: list(saved?.except),
+  };
 }
 
-function read() {
+function readKey(key) {
   try {
-    const saved = JSON.parse(storage()?.getItem(KEY) || "null");
-    if (!saved || typeof saved !== "object") return empty();
-    return {
-      teams: Array.isArray(saved.teams) ? saved.teams : [],
-      competitions: Array.isArray(saved.competitions) ? saved.competitions : [],
-      matches: Array.isArray(saved.matches) ? saved.matches : [],
-      except: Array.isArray(saved.except) ? saved.except : [],
-      owner: saved.owner ?? null,
-      dirty: Boolean(saved.dirty),
-    };
+    const saved = JSON.parse(storage()?.getItem(key) || "null");
+    return saved && typeof saved === "object" ? saved : null;
   } catch {
-    return empty();
+    return null;
   }
 }
 
-let state = read();
+function writeKey(key, value) {
+  try {
+    storage()?.setItem(key, JSON.stringify(value));
+  } catch {
+    // Full or private: the favorites last as long as the page.
+  }
+}
+
+function dropKey(key) {
+  try {
+    storage()?.removeItem(key);
+  } catch {
+    // Nothing kept, nothing to clear.
+  }
+}
+
+// `joined`: the accounts this list has joined since it last changed.
+function deviceCopy() {
+  const saved = readKey(KEY);
+  const joined = Array.isArray(saved?.joined) ? saved.joined.map(String) : [];
+  return { ...lists(saved), owner: null, dirty: false, joined };
+}
+
+// `synced`: brought together with the server at least once.
+function accountCopy(owner) {
+  const saved = readKey(ACCOUNT_KEY);
+  if (saved && String(saved.owner) === owner) {
+    return { ...lists(saved), owner, dirty: Boolean(saved.dirty), synced: Boolean(saved.synced) };
+  }
+  return { ...lists(null), owner, dirty: false, synced: false };
+}
+
+// Before 2026-12-04 one key held either list, "owner" set for an account's.
+function moveOldCopy() {
+  const saved = readKey(KEY);
+  if (saved?.owner === null || saved?.owner === undefined) return;
+  const owner = String(saved.owner);
+  writeKey(ACCOUNT_KEY, { ...lists(saved), owner, dirty: Boolean(saved.dirty), synced: true });
+  writeKey(KEY, { ...lists(null), joined: [owner] });
+}
+
+let state = null;
+
+// Shows the list of whoever is signed in now; true when that changed.
+function switchTo(owner) {
+  if (state && state.owner === owner) return false;
+  if (owner) {
+    state = accountCopy(owner);
+  } else {
+    // Signed out: an account's favorites do not stay on the device.
+    dropKey(ACCOUNT_KEY);
+    state = deviceCopy();
+  }
+  return true;
+}
+
+function currentOwner() {
+  const tok = token();
+  return tok ? accountOf(tok) : null;
+}
+
+moveOldCopy();
+switchTo(currentOwner());
 let version = 0;
 const listeners = new Set();
 
 function write() {
-  try {
-    storage()?.setItem(KEY, JSON.stringify(state));
-  } catch {
-    // Full or private: the favorites last as long as the page.
-  }
+  if (state.owner === null) writeKey(KEY, { ...body(), joined: state.joined });
+  else writeKey(ACCOUNT_KEY, { ...body(), owner: state.owner, dirty: state.dirty, synced: state.synced });
 }
 
 function changed() {
@@ -150,9 +212,16 @@ function prune() {
   state.except = state.except.filter((m) => m.date >= oldest && (m.teams || []).some(isTeamFavorite));
 }
 
+// Changes go to the list of whoever is signed in at that moment.
+function current() {
+  switchTo(currentOwner());
+}
+
 function commit() {
   prune();
   state.dirty = true;
+  // Changed signed out: it joins the accounts again at their next sign-in.
+  if (state.owner === null) state.joined = [];
   changed();
   scheduleSave();
 }
@@ -162,6 +231,7 @@ function commit() {
 // on their own.
 export function toggleTeam(team) {
   if (!team?.id) return;
+  current();
   if (isTeamFavorite(team.id)) {
     state.teams = state.teams.filter((t) => t.id !== team.id);
   } else {
@@ -173,6 +243,7 @@ export function toggleTeam(team) {
 
 export function toggleCompetition(key) {
   if (!key) return;
+  current();
   state.competitions = isCompetitionFavorite(key)
     ? state.competitions.filter((k) => k !== key)
     : [...state.competitions, key];
@@ -183,6 +254,7 @@ export function toggleCompetition(key) {
 // the team and its other matches stay.
 export function toggleMatch(match) {
   if (!match?.id) return;
+  current();
   const entry = { id: match.id, date: utcDate(match.kickoff) };
   const byTeam = teamIdsOf(match).some(isTeamFavorite);
   if (isMatchFavorite(match)) {
@@ -233,6 +305,16 @@ function union(list, more, keyOf) {
   return [...list, ...more.filter((x) => !seen.has(keyOf(x)))];
 }
 
+// Adds another list's favorites to the account's.
+function join(more) {
+  const before = JSON.stringify(body());
+  state.teams = union(state.teams, more.teams, (t) => t.id);
+  state.competitions = union(state.competitions, more.competitions, (k) => k);
+  state.matches = union(state.matches, more.matches, (m) => m.id);
+  state.except = union(state.except, more.except, (m) => m.id);
+  if (JSON.stringify(body()) !== before) state.dirty = true;
+}
+
 let saveTimer = null;
 let saving = null;
 
@@ -246,9 +328,9 @@ async function save() {
   const tok = token();
   const owner = tok ? accountOf(tok) : null;
   if (!tok || !owner) return;
-  // Signed in since the device's copy was last brought together with the
-  // account: that comes first (it saves afterwards).
-  if (state.owner !== owner) {
+  // Signed in since, or the account's list not read yet: that comes first
+  // (it saves afterwards).
+  if (state.owner !== owner || !state.synced) {
     syncFavorites({ force: true });
     return;
   }
@@ -277,13 +359,9 @@ let checking = null;
 export function syncFavorites({ force = false } = {}) {
   const tok = token();
   const owner = tok ? accountOf(tok) : null;
+  if (switchTo(owner)) changed();
   if (!owner) {
     checkedToken = null;
-    // Signed out: an account's favorites do not stay on the device.
-    if (state.owner) {
-      state = empty();
-      changed();
-    }
     return Promise.resolve();
   }
   if (checking) return checking;
@@ -291,26 +369,24 @@ export function syncFavorites({ force = false } = {}) {
   checking = (async () => {
     const answer = await api.fetchMyFavorites(tok);
     checking = null;
-    if (!answer.ok || token() !== tok) return;
+    if (!answer.ok || token() !== tok || state.owner !== owner) return;
     checkedAt = Date.now();
     checkedToken = tok;
     const before = JSON.stringify(body());
-    if (state.owner !== owner) {
-      // First sign-in on this device: what was starred here signed out joins
-      // the account. Another account's copy (signed out, then this one
-      // signed in before Live was opened again) joins nothing.
-      const mine = state.owner === null ? body() : { teams: [], competitions: [], matches: [], except: [] };
-      adopt(answer.data);
-      state.teams = union(state.teams, mine.teams, (t) => t.id);
-      state.competitions = union(state.competitions, mine.competitions, (k) => k);
-      state.matches = union(state.matches, mine.matches, (m) => m.id);
-      state.except = union(state.except, mine.except, (m) => m.id);
-      state.owner = owner;
-      state.dirty = mine.teams.length + mine.competitions.length + mine.matches.length + mine.except.length > 0;
-    } else if (!state.dirty) {
-      // The account's copy is the true one (another device may have changed it).
-      adopt(answer.data);
+    // Starred after signing in but before this first answer: kept.
+    const early = state.synced ? null : body();
+    // Otherwise the account's list is the true one (another device may have
+    // changed it), unless a change here is still to be saved.
+    if (early || !state.dirty) adopt(answer.data);
+    if (early) join(early);
+    // What was starred signed out joins the account; the device keeps it for
+    // when the visitor signs out again.
+    const device = deviceCopy();
+    if (!device.joined.includes(owner)) {
+      join(device);
+      writeKey(KEY, { ...lists(device), joined: [...device.joined, owner] });
     }
+    state.synced = true;
     prune();
     if (JSON.stringify(body()) !== before) changed();
     else write();

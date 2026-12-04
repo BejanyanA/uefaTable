@@ -649,9 +649,11 @@ and its other matches stay. A starred competition comes first in the lists
 matches are not starred by it.
 
 Signed out, a client keeps the favorites on the device. Signed in, they are
-kept here, the same on every device; what was starred on the device before
-the first sign-in there joins the account, and signing out takes the
-account's favorites off the device.
+kept here, the same on every device. What was starred on the device signed
+out joins the account at sign-in (once for each account, again after the
+device's list changes), and the device keeps that list apart: signing out
+takes the account's favorites off the device and shows the device's own
+again (the website since 2026-12-04).
 
 The favorites, as kept and as sent:
 
@@ -726,6 +728,9 @@ of them with the JSON body (the shape above) and answers like `GET`. Errors:
 
 ## Change log
 
+- 2026-12-04: favorites signed out and signed in kept apart on the device
+  (owner): the device's own list shows again after signing out. Client
+  behaviour only, the API is unchanged.
 - 2026-12-04: `GET /live/v1/favorites/matches`: a favorite team brings its
   next match in each competition it plays in (owner); at most 100 matches.
   (Each starred competition's next match was added and removed the same

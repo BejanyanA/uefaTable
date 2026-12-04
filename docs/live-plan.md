@@ -409,7 +409,8 @@ can take about a second for a match nobody has opened yet.
 - [x] Where they are kept (owner's choice, "Account and device"): on our
       server for signed-in visitors (`live_favorites`, migration 003, applied
       to dev), on the device otherwise; device favorites join the account at
-      the first sign-in there
+      sign-in and, kept apart, show again after signing out (owner,
+      2026-12-04)
 - [x] `GET`/`POST /live/v1/me/favorites`
 - [x] Stars on every match row, and in the bar of a match's, a team's and a
       competition's sheet
@@ -541,3 +542,5 @@ can take about a second for a match nobody has opened yet.
   matches, each team's next one in every competition it plays in (owner).
   On dev.
 - 2026-12-04: team page and favorites released to production (owner).
+- 2026-12-04: the favorites starred signed out show again after signing out
+  (owner); they still join the account at sign-in. On dev.

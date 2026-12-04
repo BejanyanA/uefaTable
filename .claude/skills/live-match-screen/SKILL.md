@@ -322,6 +322,13 @@ number included, with its longer form.
 - The rules (a favorite team's matches are favorites; unstarring one match
   leaves the rest) live in `favorites.js` and on the server
   (`routes_endpoints/live/favorites.js`); a view never decides them.
+- **Signed out and signed in are two lists** (owner, 2026-12-04):
+  `live_favorites_v1` is the device's own (starred signed out),
+  `live_favorites_account_v1` the signed-in account's copy. The device's
+  list joins an account at sign-in (`joined` lists the accounts, emptied
+  when it changes) and shows again after signing out; signing out deletes
+  the account's copy. A star always goes to the list of whoever is signed
+  in at that moment (`current()`).
 - **The Favorites block** on top of the day's list (`dayView.js`,
   `favoritesShown`), owner 2026-12-03: the favorite matches of the day
   picked in the day bar and of no other day, taken from that day's own list
