@@ -34,6 +34,23 @@
     pointer-events: none;
 }
 
+/* A faint dot grid behind the title and the cards, fading out at its
+   edges (2026-12-04, owner: "more modern"). */
+.homeOptions::after {
+    content: "";
+    position: absolute;
+    z-index: -2;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 640px;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1.5px);
+    background-size: 22px 22px;
+    -webkit-mask-image: radial-gradient(ellipse 55% 60% at 50% 30%, #000 25%, transparent 75%);
+    mask-image: radial-gradient(ellipse 55% 60% at 50% 30%, #000 25%, transparent 75%);
+    pointer-events: none;
+}
+
 .choiceGrid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -103,7 +120,25 @@
     transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+/* A thin colour edge, brightest at two corners, over the card's border. */
+.choiceCard::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    background: linear-gradient(135deg, var(--edge-a), transparent 38%, transparent 62%, var(--edge-b));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    opacity: 0.6;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
 .choiceCard--live {
+    --edge-a: #0a84ff;
+    --edge-b: #bf5af2;
     --glow-a: rgba(10, 132, 255, 0.44);
     --glow-b: rgba(191, 90, 242, 0.34);
     --tile-a: #ff453a;
@@ -111,6 +146,8 @@
 }
 
 .choiceCard--custom {
+    --edge-a: #30d158;
+    --edge-b: #64d2ff;
     --glow-a: rgba(48, 209, 88, 0.34);
     --glow-b: rgba(100, 210, 255, 0.32);
     --tile-a: #30d158;
@@ -123,6 +160,10 @@
         transform: translateY(-3px);
         border-color: rgba(255, 255, 255, 0.16);
         box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 26px 60px -26px var(--glow-a);
+    }
+
+    .choiceCard:hover::before {
+        opacity: 1;
     }
 
     .choiceCard:hover .choiceArrow {
