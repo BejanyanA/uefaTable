@@ -668,7 +668,7 @@ export const langMap = {
     live_count_title: "{live} ուղիղ՝ {total} խաղից",
     live_menu: "Մենյու",
     live_sections: "Ուղիղ բաժիններ",
-    live_favorites: "Ընտրյալներ",
+    live_favorites: "Ֆավորիտներ",
     live_time_zone: "Ժամային գոտի",
     live_tz_auto: "Ավտոմատ",
     live_search: "Որոնել",
