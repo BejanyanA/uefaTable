@@ -398,7 +398,7 @@ can take about a second for a match nobody has opened yet.
 - [ ] **Owner:** the new French and Armenian texts (`docs/texts-to-review.md`,
       section 9)
 - [ ] **Owner:** try it on a real iPhone
-- [ ] Production: the API deploy and the site push, each on the owner's yes
+- [x] Production: the API deploy and the site push (2026-12-04, owner's yes)
 
 ## Favorites (owner, 2026-12-03)
 
@@ -428,8 +428,8 @@ can take about a second for a match nobody has opened yet.
 - [ ] **Owner:** try it signed in, on two devices
 - [ ] **Owner:** the new French and Armenian texts (`docs/texts-to-review.md`,
       section 11)
-- [ ] Production: migration 003, the API deploy and the site push, each on
-      the owner's yes
+- [x] Production: migration 003, the API deploy and the site push
+      (2026-12-04, owner's yes)
 
 ## Stage 6: follows and in-site alerts (optional)
 
@@ -540,3 +540,4 @@ can take about a second for a match nobody has opened yet.
   or down (owner). The Favorites screen's Matches: only favorite teams'
   matches, each team's next one in every competition it plays in (owner).
   On dev.
+- 2026-12-04: team page and favorites released to production (owner).
