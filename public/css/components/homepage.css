@@ -26,12 +26,25 @@
   transform: scale(0.96);
 }
 
+/* The home page's title (owner, 2026-12-04): a large title, white fading
+   to light grey. The words are the server's and the app's, as before. */
 .seo-h1 {
-  position: flex;
+  box-sizing: border-box;
+  max-width: 920px;
+  margin: 60px auto 0;
+  padding: 0 16px;
   text-align: center;
-  justify-content: center;
-  margin-top: 80px;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: clamp(30px, 4.2vw, 48px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
   color: #ffffff;
+  background: linear-gradient(180deg, #ffffff 45%, rgba(235, 235, 245, 0.84));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 
@@ -53,11 +66,9 @@
   }
 
   .seo-h1 {
-    position: flex;
-    text-align: center;
-    justify-content: center;
-    font-size: 14px;
-    padding-top: unset;
-    margin-top: unset;
+    margin-top: 4px;
+    padding: 0 20px;
+    font-size: 26px;
+    line-height: 1.15;
   }
 }

@@ -18,62 +18,149 @@ footer.page-footer {
   /* above content, below modals if needed */
 }
 
-/* SEO content block (always visible, crawlable) */
+/* SEO content block (always visible, crawlable). Home page only (the
+   router hides it elsewhere). Restyled 2026-12-04 (owner: "more
+   beautiful"): a panel with the features as tiles and the links as chips;
+   the words, headings and links are the same. */
 .seo-content {
-  max-width: 900px;
-  margin: 30px auto 0;
-  padding: 40px 20px;
-  color: rgba(255, 255, 255, 0.75);
-  font-size: 0.95rem;
-  line-height: 1.6;
+  box-sizing: border-box;
+  width: calc(100% - 32px);
+  max-width: 1068px;
+  margin: 24px auto 0;
+  padding: 36px 36px 32px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.015));
+  color: rgba(235, 235, 245, 0.68);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  font-size: 0.97rem;
+  line-height: 1.65;
   text-align: left;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .seo-content h2 {
-  font-size: 1.25rem;
-  color: #ffffff;
   margin: 0 0 12px;
+  text-wrap: balance;
+  color: #ffffff;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
 }
 
 .seo-content h3 {
-  font-size: 1.05rem;
-  color: rgba(255, 255, 255, 0.9);
-  margin: 20px 0 8px;
+  margin: 28px 0 10px;
+  text-wrap: balance;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .seo-content p {
   margin: 0 0 12px;
+  max-width: 72ch;
 }
 
+/* The four features as tiles, two by two. */
 .seo-content ul {
-  margin: 0;
-  padding-left: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
 }
 
 .seo-content li {
-  margin-bottom: 6px;
+  position: relative;
+  margin: 0;
+  padding: 14px 16px 14px 38px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  line-height: 1.5;
+}
+
+.seo-content li::before {
+  content: "";
+  position: absolute;
+  top: 22px;
+  left: 16px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #30d158;
+  box-shadow: 0 0 0 4px rgba(48, 209, 88, 0.16);
 }
 
 .seo-content strong {
-  color: #40c456;
+  color: #30d158;
+  font-weight: 700;
 }
 
+/* The links as chips. */
 .seo-links {
-  margin-top: 20px;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 24px;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.seo-content p.seo-links {
+  max-width: none;
+  margin: 22px 0 0;
+}
+
+.seo-content p.seo-links + p.seo-links {
+  margin-top: 10px;
 }
 
 .seo-links a {
-  color: #2a43fed8;
-  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(10, 132, 255, 0.14);
+  color: #5eb1ff;
+  font-size: 0.92rem;
   font-weight: 600;
-  text-decoration-line: underline;
+  line-height: 1.3;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
+.seo-links a:hover {
+  background: rgba(10, 132, 255, 0.24);
+  color: #8cc8ff;
+}
 
+.seo-links a:focus-visible {
+  outline: 2px solid #0a84ff;
+  outline-offset: 2px;
+}
+
+/* The other languages' pages: quieter. */
+.seo-content p.seo-links:last-of-type {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.seo-content p.seo-links:last-of-type a {
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(235, 235, 245, 0.72);
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+
+.seo-content p.seo-links:last-of-type a:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
 
 .footer-links {
   display: flex;
@@ -102,16 +189,26 @@ footer.page-footer {
   line-height: 1.5;
 }
 
+@media (max-width: 600px) {
+  .seo-content ul {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Phones (iOS look): inset 16px from the edges, as the cards above. */
 @media (max-width: 480px) {
 
   .seo-content {
-    max-width: 900px;
-    margin: 0px auto 0;
-    padding: 10px 20px;
-    color: rgba(255, 255, 255, 0.75);
+    margin-top: 8px;
+    padding: 22px 18px 20px;
     font-size: 0.95rem;
-    line-height: 1.6;
-    text-align: left;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .seo-content h2 {
+    font-size: 1.3rem;
+  }
+
+  .seo-links a {
+    min-height: 44px;
   }
 }
