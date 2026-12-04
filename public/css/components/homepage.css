@@ -35,7 +35,7 @@
   padding: 0 16px;
   text-align: center;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, "Segoe UI", Roboto, Arial, sans-serif;
-  font-size: clamp(30px, 4.2vw, 48px);
+  font-size: clamp(26px, 3.3vw, 38px);
   font-weight: 800;
   line-height: 1.12;
   letter-spacing: -0.025em;
@@ -68,7 +68,7 @@
   .seo-h1 {
     margin-top: 4px;
     padding: 0 20px;
-    font-size: 26px;
-    line-height: 1.15;
+    font-size: 22px;
+    line-height: 1.2;
   }
 }
