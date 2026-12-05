@@ -7,6 +7,10 @@ footer.page-footer {
   /* stick to bottom */
   height: var(--footer-height);
   min-height: calc(env(safe-area-inset-bottom) + var(--bottom-nav-height));
+  /* Space above the links, so they do not touch the block above (owner,
+     2026-12-05). Padding, not margin: margin-top: auto keeps the footer at
+     the bottom of short pages. */
+  padding-top: 24px;
   padding-bottom: env(safe-area-inset-bottom);
   background: transparent;
   color: white;
