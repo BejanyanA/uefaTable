@@ -130,6 +130,11 @@
   box-shadow: 0 0 0 1000px var(--auth-field) inset, 0 0 0 2px var(--auth-blue) !important;
 }
 
+/* A field whose error line shows gets a red edge until it is focused. */
+.modal.auth-modal .input-league-name:has(+ .error:not(:empty)) input:not(:focus) {
+  box-shadow: 0 0 0 1000px var(--auth-field) inset, 0 0 0 1px var(--auth-red) !important;
+}
+
 /* Room for the eye button on the right of a password. */
 .modal.auth-modal input[type="password"],
 .modal.auth-modal .input-league-name:has(.toggle-password) input {
@@ -239,12 +244,13 @@
   color: var(--auth-label);
 }
 
-.auth-link {
+.auth-modal .auth-link {
   display: inline-block;
   min-height: 44px;
   margin: -12px 0;
   padding: 0 4px;
   font: inherit;
+  font-size: inherit;
   font-weight: 600;
   color: var(--auth-blue);
   background: none;
@@ -253,7 +259,7 @@
   touch-action: manipulation;
 }
 
-.auth-link:hover { text-decoration: underline; }
+.auth-modal .auth-link:hover { text-decoration: underline; }
 
 /* Phones: the card near the top, 16px from the sides, so the keyboard does
    not cover the fields. */
@@ -279,7 +285,7 @@
 @media (hover: none) {
   .modal.auth-modal form .auth-submit:hover { background: var(--auth-blue); }
   .modal.auth-modal form .auth-submit:active { background: #0070e0; }
-  .auth-link:hover { text-decoration: none; }
+  .auth-modal .auth-link:hover { text-decoration: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
