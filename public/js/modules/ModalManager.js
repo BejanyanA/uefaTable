@@ -42,11 +42,14 @@ function showFocusedField() {
   const top = block.getBoundingClientRect().top;
   const bottom = (button || error || block).getBoundingClientRect().bottom;
   const area = fitted.getBoundingClientRect();
-  if (bottom > area.bottom - FIELD_ROOM) {
-    fitted.scrollTop += Math.min(bottom - (area.bottom - FIELD_ROOM), top - (area.top + FIELD_ROOM));
-  } else if (top < area.top + FIELD_ROOM) {
-    fitted.scrollTop -= area.top + FIELD_ROOM - top;
-  }
+  const current = fitted.scrollTop;
+  // The least scroll that shows everything down to `bottom`, so a field
+  // higher up (Username after Password) brings the window back down
+  // (owner, 2026-12-05); never so far that the field's top leaves the window.
+  const wanted = current + bottom - (area.bottom - FIELD_ROOM);
+  const limit = current + top - (area.top + FIELD_ROOM);
+  const next = Math.max(0, Math.min(wanted, limit));
+  if (Math.abs(next - current) > 1) fitted.scrollTop = next;
 }
 
 function stopFitting() {
