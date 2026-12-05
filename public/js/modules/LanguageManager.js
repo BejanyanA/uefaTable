@@ -582,7 +582,8 @@ function seoContentTranslations() {
   setText("seoLinkCustom", t.seoLinkCustom);
 
   // Point internal landing-page links at the version for the current language
-  // (en -> /live-scores, am -> /am/live-scores, fr -> /fr/live-scores)
+  // (en -> /live-scores, am -> /am/live-scores, fr -> /fr/live-scores,
+  // ru -> /ru/live-scores)
   const prefix = currentLang === "en" ? "" : `/${currentLang}`;
   const liveLink = document.getElementById("seoLinkLive");
   if (liveLink) liveLink.setAttribute("href", `${prefix}/live-scores/`);

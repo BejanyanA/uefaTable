@@ -164,6 +164,6 @@ the rest of the site outside Live.
    comparison with a real iPhone screenshot; estimates are marked. Radii
    follow `corner-radius`.
 2. Tap targets are 44px or more.
-3. The text still fits in French and Armenian at 320px.
+3. The text still fits in French, Armenian and Russian at 320px.
 4. Then the `no-regressions` checks, including `npm run check`.
 5. Tell the owner what still differs from iOS, if anything.

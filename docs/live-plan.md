@@ -9,7 +9,7 @@ or approve it. Every step is first done on dev
 (https://dev.uefatable.pages.dev); production steps are listed separately and
 each needs your yes.
 
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-05
 
 ## Where we are
 
@@ -53,7 +53,8 @@ addresses settled (see "Live in Google" below).
 - Routes: `livescores`, `standings`, `matches` (renamed 2026-12-01 from
   `live`, `live-standings`, `live-matches`, which redirect permanently).
 - League order stays: Champions League first, World Cup right before EURO.
-- Three languages for every text: English, French, Armenian.
+- Every text in each language: English, French, Armenian, Russian (Russian
+  from 2026-12-05).
 - No bundler, no framework, no new libraries.
 - No server-rendered, indexable standings or fixtures pages.
 - **Opening Live shows the current day** (the viewer's own day), with a
@@ -357,6 +358,14 @@ and after. This stage also laid the groundwork every later stage reuses.
 - [x] Indexing requests for the new addresses (quota ran out on 1 Dec):
       none needed, all already on Google on 2026-12-02
 - [ ] The follow-up search checks: `docs/search-checks.md`
+- [x] Russian (2026-12-05, on dev): every Live screen and competition page
+      also at `/ru/...` (own title, description, heading, canonical), the
+      language links of every page in all four languages both ways
+      (`npm run check` reads them), sitemap 184 addresses
+- [ ] **Owner:** Russian texts read by a Russian speaker
+      (`docs/texts-to-review.md`, section 13), then production
+- [ ] **Owner (optional):** add the site to Yandex Webmaster, the search
+      engine many Russian speakers use, and submit the sitemap there
 - [ ] **Owner:** links from other sites; before ads, a consent banner and an
       advertising section in the privacy policy, and API-Sports' terms (above)
 
@@ -544,3 +553,5 @@ can take about a second for a match nobody has opened yet.
 - 2026-12-04: team page and favorites released to production (owner).
 - 2026-12-04: the favorites starred signed out show again after signing out
   (owner); they still join the account at sign-in. On dev.
+- 2026-12-05: Russian added to the whole site: app texts, Live screens and
+  competition pages, home page, landing pages, 404, sitemap (owner). On dev.

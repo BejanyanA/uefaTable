@@ -29,11 +29,12 @@
 
   <link rel="canonical" href="https://uefaresults.com/">
 
-  <!-- Language versions of the homepage. For /fr/ and /am/ the routing worker
+  <!-- Language versions of the homepage. For /fr/, /am/ and /ru/ the routing worker
        (_worker.js) rewrites the title, description, canonical and lang. -->
   <link rel="alternate" hreflang="en" href="https://uefaresults.com/">
   <link rel="alternate" hreflang="hy" href="https://uefaresults.com/am/">
   <link rel="alternate" hreflang="fr" href="https://uefaresults.com/fr/">
+  <link rel="alternate" hreflang="ru" href="https://uefaresults.com/ru/">
   <link rel="alternate" hreflang="x-default" href="https://uefaresults.com/">
 
   <!-- Open Graph -->
@@ -226,7 +227,7 @@
   </style>
   <script data-cfasync="false">
     (function () {
-      var langs = { en: 1, am: 1, fr: 1 };
+      var langs = { en: 1, am: 1, fr: 1, ru: 1 };
       var seg = location.pathname.split('/').filter(Boolean);
       if (langs[seg[0]]) seg.shift();
       var route = seg.join('/') || (location.hash ? location.hash.slice(1) : '') || 'home';
@@ -256,6 +257,10 @@
             <div class="language-option" onclick="setLanguage('fr')">
               <img src="assets/flags/fr.svg" alt="Français" />
               <span>Français</span>
+            </div>
+            <div class="language-option" onclick="setLanguage('ru')">
+              <img src="assets/flags/ru.svg" alt="Русский" />
+              <span>Русский</span>
             </div>
           </div>
         </div>
@@ -767,6 +772,9 @@
       <a href="/am/live-scores/" hreflang="hy" lang="hy">Ֆուտբոլի ուղիղ հաշիվներ</a>
       <a href="/am/custom-leagues/" hreflang="hy" lang="hy">Անհատական լիգաներ</a>
       <a href="/am/about/" hreflang="hy" lang="hy">Մեր մասին</a>
+      <a href="/ru/live-scores/" hreflang="ru" lang="ru">Футбол онлайн</a>
+      <a href="/ru/custom-leagues/" hreflang="ru" lang="ru">Создать свою лигу</a>
+      <a href="/ru/about/" hreflang="ru" lang="ru">О проекте</a>
     </p>
   </section>
 

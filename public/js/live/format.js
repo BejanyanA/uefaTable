@@ -3,7 +3,7 @@
 // are easy to test and are the exact reference for a mobile app.
 
 // The site's language codes -> the codes browsers use for dates and times.
-const LOCALES = { en: "en-GB", fr: "fr-FR", am: "hy-AM" };
+const LOCALES = { en: "en-GB", fr: "fr-FR", am: "hy-AM", ru: "ru-RU" };
 
 export function localeFor(lang) {
   return LOCALES[lang] || LOCALES.en;
@@ -84,7 +84,7 @@ export function shortDate(date, lang) {
 
 // Kick-off in the viewer's own time zone ("21:00").
 export function kickoffTime(iso, lang, timeZone) {
-  // Always the 24-hour clock: all three languages use it for match times.
+  // Always the 24-hour clock: every language of the site uses it for match times.
   const options = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" };
   if (timeZone) options.timeZone = timeZone;
   return new Intl.DateTimeFormat(localeFor(lang), options).format(new Date(iso));

@@ -69,7 +69,7 @@ identical.
 | The favorite star (a match row, a sheet's bar) and the small star mark; every star repaints itself on a change | `starButton({ isOn, toggle, className })`, `favoriteMark(className)`, `repaintStar` | `views/star.js` |
 | The visitor's favorites (device and account), the match rule, the Live list's query | `isMatchFavorite`, `isTeamFavorite`, `isCompetitionFavorite`, `toggleMatch` / `toggleTeam` / `toggleCompetition`, `favoritesQuery`, `onFavoritesChange`, `syncFavorites` | `favorites.js` |
 | Calls to our Live API | `fetch...` functions | `api.js` |
-| The competitions we feature (keys, names, order, which have a table, French and Armenian search names) - used by the Live API and the site's server worker | `COMPETITIONS` | `public/js/shared/competitions.js` |
+| The competitions we feature (keys, names, order, which have a table, search names in each language) - used by the Live API and the site's server worker | `COMPETITIONS` | `public/js/shared/competitions.js` |
 | A Live page's head for search engines (title, description, heading, canonical, language links, structured data) for the Live screens and each competition's table and fixtures page | `livePageHead`, `liveScreenHead`, `liveCompetitionHead`, `liveScreenJsonLd`, `allLivePages` | `public/js/shared/liveSeo.js` |
 
 Shared CSS classes (style them once, there): `.lv-match` and its parts

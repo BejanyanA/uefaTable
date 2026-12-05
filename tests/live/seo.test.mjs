@@ -5,10 +5,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { LIVE_SCREENS, allCompetitionPages, allLivePages, allLiveScreens, liveCompetitionHead, livePageHead, liveScreenHead, liveScreenJsonLd } from "../../public/js/shared/liveSeo.js";
 import { COMPETITIONS } from "../../public/js/shared/competitions.js";
-import { PUBLIC_ROUTES, RENAMED_ROUTES, classifyRouteKey } from "../../public/js/shared/appRoutes.js";
+import { LANGS, PUBLIC_ROUTES, RENAMED_ROUTES, classifyRouteKey } from "../../public/js/shared/appRoutes.js";
 
 test("each Live page has its own head in each language", () => {
-  assert.equal(allLiveScreens().length, Object.keys(LIVE_SCREENS).length * 3);
+  assert.equal(allLiveScreens().length, Object.keys(LIVE_SCREENS).length * LANGS.length);
   const heads = allLivePages();
   const canonicals = new Set();
   for (const h of heads) {
@@ -18,8 +18,8 @@ test("each Live page has its own head in each language", () => {
     }
     assert.ok(h.title.length <= 70, `${h.canonical} title is ${h.title.length} long`);
     assert.ok(h.description.length <= 160, `${h.canonical} description is ${h.description.length} long`);
-    assert.match(h.canonical, /^https:\/\/uefaresults\.com\/(en|am|fr)\/(livescores|standings|matches)(\?league=[a-z0-9-]+)?$/);
-    assert.equal(h.alternates.length, 4);
+    assert.match(h.canonical, /^https:\/\/uefaresults\.com\/(en|am|fr|ru)\/(livescores|standings|matches)(\?league=[a-z0-9-]+)?$/);
+    assert.equal(h.alternates.length, LANGS.length + 1);
     assert.ok(h.alternates.some((a) => a.href === h.canonical), `${h.canonical} links to itself`);
     canonicals.add(h.canonical);
   }
@@ -33,6 +33,22 @@ test("other routes and unknown languages", () => {
   // An address without a language ("/livescores") is the English screen.
   assert.equal(liveScreenHead("livescores", null).canonical, "https://uefaresults.com/en/livescores");
   assert.equal(liveScreenHead("standings", "am").alternates.find((a) => a.hreflang === "hy").href, "https://uefaresults.com/am/standings");
+});
+
+test("Russian pages: their own address, Russian names, links to every language", () => {
+  const head = liveCompetitionHead("standings", "premier-league", "ru");
+  assert.equal(head.canonical, "https://uefaresults.com/ru/standings?league=premier-league");
+  assert.match(head.title, /Премьер-лига/);
+  assert.deepEqual(head.alternates.map((a) => a.hreflang), ["en", "hy", "fr", "ru", "x-default"]);
+  // Every other language's page links to the Russian one.
+  for (const lang of LANGS) {
+    const other = liveCompetitionHead("standings", "premier-league", lang);
+    assert.equal(other.alternates.find((a) => a.hreflang === "ru").href, head.canonical);
+  }
+  const page = liveScreenJsonLd(liveScreenHead("livescores", "ru"))["@graph"].find((n) => n["@type"] === "WebPage");
+  assert.equal(page.inLanguage, "ru");
+  // Every competition shown to search engines has its Russian name.
+  for (const c of COMPETITIONS.filter((c) => c.searchPages !== false)) assert.ok(c.searchNames?.ru, `${c.key} has a Russian name`);
 });
 
 test("structured data names the screen and its place", () => {
@@ -58,7 +74,7 @@ test("the sitemap lists every Live page with the same language links", () => {
 test("competition pages: a table where there is one, fixtures for all", () => {
   const shown = COMPETITIONS.filter((c) => c.searchPages !== false);
   const tables = shown.filter((c) => c.hasStandings);
-  assert.equal(allCompetitionPages().length, (tables.length + shown.length) * 3);
+  assert.equal(allCompetitionPages().length, (tables.length + shown.length) * LANGS.length);
   // The table page names the competition in the visitor's language.
   const fr = liveCompetitionHead("standings", "champions-league", "fr");
   assert.equal(fr.canonical, "https://uefaresults.com/fr/standings?league=champions-league");

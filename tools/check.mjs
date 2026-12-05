@@ -60,7 +60,7 @@ try {
   ok("preload list is up to date");
 } catch { fail("preload list is up to date", "run: npm run preloads"); }
 
-// 3. Every translation key exists in all three languages.
+// 3. Every translation key exists in every language.
 const { langMap } = await import(pathToFileURL(join(root, "public/js/shared/langMap.js")).href);
 const langs = Object.keys(langMap);
 const allKeys = new Set(langs.flatMap((l) => Object.keys(langMap[l])));
@@ -102,6 +102,51 @@ check(`sitemap has ${expectedLocs} addresses`, locs === expectedLocs, `found ${l
   check(`provider name stays in its folder (${liveFiles.length} Live file(s) read)`, leaks.length === 0, leaks.slice(0, 6).join(", "));
 }
 
+// 7. Language links go both ways. Every language version of a page names all
+//    the others (hreflang), and each one it names names it back: Google
+//    ignores links that are not returned. Read from the files and the sitemap.
+{
+  const SITE = "https://uefaresults.com";
+  const HREFLANG = { en: "en", am: "hy", fr: "fr", ru: "ru" };
+  const expected = [...LANGS.map((l) => HREFLANG[l] || l), "x-default"].sort();
+  const altsOf = (html) => Object.fromEntries([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => [m[1], m[2]]));
+  const problems = [];
+  // Landing pages and the home page: one file per language.
+  const fileOf = (url) => {
+    const path = url.slice(SITE.length);
+    return join(root, "public", path === "/" ? "index.html" : `${path}index.html`);
+  };
+  const pages = ["", ...STATIC_SLUGS.map((s) => `${s}/`)].flatMap((p) => LANGS.map((l) => `${SITE}/${l === "en" ? "" : `${l}/`}${p}`));
+  for (const url of pages) {
+    // The home pages are one file (index.html, checked below); the worker
+    // gives the translated ones their own canonical.
+    if (/\.com\/([a-z]{2}\/)?$/.test(url)) continue;
+    const file = fileOf(url);
+    if (!existsSync(file)) { problems.push(`${url}: no file`); continue; }
+    const alts = altsOf(readFileSync(file, "utf8"));
+    if (JSON.stringify(Object.keys(alts).sort()) !== JSON.stringify(expected)) { problems.push(`${url}: has ${Object.keys(alts).sort().join(",")}`); continue; }
+    if (!Object.values(alts).includes(url)) problems.push(`${url}: does not name itself`);
+    for (const [hl, href] of Object.entries(alts)) {
+      if (hl === "x-default") continue;
+      const back = existsSync(fileOf(href)) ? altsOf(readFileSync(fileOf(href), "utf8")) : {};
+      if (!Object.values(back).includes(url)) problems.push(`${href} does not link back to ${url}`);
+    }
+  }
+  const homeAlts = altsOf(readFileSync(join(root, "public/index.html"), "utf8"));
+  if (JSON.stringify(Object.keys(homeAlts).sort()) !== JSON.stringify(expected)) problems.push(`index.html: has ${Object.keys(homeAlts).sort().join(",")}`);
+  // Sitemap: each address lists every language, and each one listed is itself
+  // in the sitemap with the same list.
+  const sitemap = readFileSync(join(root, "public/sitemap.xml"), "utf8");
+  const entries = new Map([...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => [m[1].match(/<loc>([^<]+)<\/loc>/)[1], Object.fromEntries([...m[1].matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)].map((a) => [a[1], a[2]]))]));
+  for (const [loc, alts] of entries) {
+    if (JSON.stringify(Object.keys(alts).sort()) !== JSON.stringify(expected)) { problems.push(`sitemap ${loc}: has ${Object.keys(alts).sort().join(",")}`); continue; }
+    for (const href of Object.values(alts)) {
+      if (JSON.stringify(entries.get(href)) !== JSON.stringify(alts)) problems.push(`sitemap ${href} does not match ${loc}`);
+    }
+  }
+  check(`language links go both ways (${pages.length} pages, ${entries.size} sitemap addresses, ${expected.length - 1} languages)`, problems.length === 0, problems.slice(0, 6).join("; "));
+}
+
 // ---------------------------------------------------------------- site checks
 if (!localOnly) {
   console.log(`\nSite  ${base}`);
@@ -115,14 +160,16 @@ if (!localOnly) {
     return r;
   };
 
-  // Home in three languages, translated on the server.
-  for (const [path, lang] of [["/", "en"], ["/fr/", "fr"], ["/am/", "hy"]]) {
+  // Home in every language, translated on the server.
+  for (const [path, lang] of [["/", "en"], ["/fr/", "fr"], ["/am/", "hy"], ["/ru/", "ru"]]) {
     const r = await get(path);
     const html = await r.text();
     check(`${path} -> 200, html lang="${lang}"`, r.status === 200 && new RegExp(`<html[^>]*lang="${lang}"`).test(html), r.error || `status ${r.status}`);
   }
-  const redirect = await get("/fr");
-  check("/fr -> 301 /fr/", redirect.status === 301 && /\/fr\/$/.test(redirect.headers.get("location") || ""), `got ${redirect.status}`);
+  for (const lang of ["fr", "ru"]) {
+    const redirect = await get(`/${lang}`);
+    check(`/${lang} -> 301 /${lang}/`, redirect.status === 301 && new RegExp(`/${lang}/$`).test(redirect.headers.get("location") || ""), `got ${redirect.status}`);
+  }
 
   // App screens: public ones open, private ones are kept out of Google.
   for (const route of ["home", "livescores", "standings", "matches"]) {
@@ -131,7 +178,7 @@ if (!localOnly) {
   }
   // The Live screens have their own address for Google (shared/liveSeo.js),
   // in each language, not the home page's.
-  for (const path of ["/en/livescores", "/en/standings", "/fr/matches", "/am/livescores", "/en/standings?league=premier-league", "/fr/matches?league=copa-del-rey"]) {
+  for (const path of ["/en/livescores", "/en/standings", "/fr/matches", "/am/livescores", "/ru/standings", "/en/standings?league=premier-league", "/fr/matches?league=copa-del-rey", "/ru/standings?league=la-liga"]) {
     const html = await (await get(path)).text();
     const canonical = (html.match(/<link rel="canonical" href="([^"]+)"/) || [])[1] || "";
     check(`${path} has its own canonical`, canonical.endsWith(path), canonical || "no canonical");
@@ -151,8 +198,8 @@ if (!localOnly) {
   await expectStatus("/no-such-page-check/", 404);
   await expectStatus("/en/no-such-route-check", 404);
 
-  // Landing pages in three languages.
-  const pages = STATIC_SLUGS.flatMap((s) => [`/${s}/`, `/fr/${s}/`, `/am/${s}/`]);
+  // Landing pages in every language.
+  const pages = STATIC_SLUGS.flatMap((s) => LANGS.map((l) => (l === "en" ? `/${s}/` : `/${l}/${s}/`)));
   const results = await Promise.all(pages.map(async (p) => [p, (await get(p)).status]));
   const badPages = results.filter(([, s]) => s !== 200);
   check(`${pages.length} landing pages -> 200`, badPages.length === 0, badPages.map(([p, s]) => `${p} ${s}`).join(", "));

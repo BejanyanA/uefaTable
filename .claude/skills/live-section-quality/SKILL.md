@@ -261,10 +261,11 @@ Three meanings, all required.
 
 ## 8. The other main things
 
-- **Three languages.** Every visible word goes through
-  `public/js/shared/langMap.js` in English, French and Armenian. Team and
-  league names come from the provider as they are. The Armenian text needs
-  the owner's eye; say so when you add any.
+- **Four languages.** Every visible word goes through
+  `public/js/shared/langMap.js` in English, French, Armenian and Russian
+  (Russian added 2026-12-05). Team and league names come from the provider
+  as they are. The Armenian and Russian texts need the owner's eye; say so
+  when you add any.
 - **Write "-" and never a long dash** in text, comments and commit messages.
 - **Safety.** No key, token or secret in `public/`. No visitor data sent to
   the provider. Escape provider text before putting it in the page
@@ -291,7 +292,7 @@ line you could not check, with the reason.
 4. **Every device:** checked at 320, 360, 390, 430, 600, 768, 1024, 1280, 1440
    and 1920 px, a phone in landscape, and 200% zoom; no sideways page scroll
    at any of them. Whether the owner tried it on real phones.
-5. **Languages:** English, French and Armenian, including the empty and error
+5. **Languages:** English, French, Armenian and Russian, including the empty and error
    texts and the day labels.
 6. **Keyboard and screen reader basics:** tabs and picker reachable, table
    headers present, focus visible, reduced motion respected.

@@ -6,12 +6,13 @@
 // homepages ("soft 404s"). This worker:
 //   - serves the app shell only for paths that are real app routes,
 //   - marks the login-only app screens "noindex",
-//   - translates the shell on the server for /fr/... and /am/... URLs, so the
-//     page arrives in the right language instead of switching after load,
-//   - gives the translated homepages (/fr/, /am/) their own title,
+//   - translates the shell on the server for /fr/..., /am/... and /ru/...
+//     URLs, so the page arrives in the right language instead of switching
+//     after load,
+//   - gives the translated homepages (/fr/, /am/, /ru/) their own title,
 //     description, canonical and structured data,
 //   - sends the Live screens' first addresses (/en/live, /en/live-standings,
-//     /en/live-matches, and fr, am) to the new ones with a permanent
+//     /en/live-matches, and fr, am, ru) to the new ones with a permanent
 //     redirect (owner, 2026-12-01),
 //   - gives the Live screens (livescores, standings, matches) and each
 //     competition's table and fixtures page (?league=) in every language
@@ -36,7 +37,7 @@ const LANG_SET = new Set(LANGS);
 const STATIC_SET = new Set(STATIC_SLUGS);
 
 // URL prefix -> <html lang> value. English is what index.html already contains.
-const TRANSLATED = { fr: "fr", am: "hy" };
+const TRANSLATED = { fr: "fr", am: "hy", ru: "ru" };
 
 // Elements of the shell that are visible on first paint: element id -> key in
 // langMap. The app's own JavaScript applies the same keys again after load.
@@ -121,6 +122,25 @@ const LOCALIZED_HOME = {
       [
         "UEFA Results-ն անվճա՞ր է։",
         "Այո, UEFA Results-ում ուղիղ հաշիվներին, խաղերին և աղյուսակներին հետևելը լիովին անվճար է։",
+      ],
+    ],
+  },
+  ru: {
+    title: "UEFA Results - Футбол онлайн: результаты матчей и свои лиги",
+    description:
+      "Результаты футбольных матчей онлайн, расписание и турнирные таблицы Лиги чемпионов и чемпионата мира. Создавайте свои лиги с друзьями - бесплатно.",
+    faq: [
+      [
+        "Как создать свою футбольную лигу с друзьями?",
+        "Откройте UEFA Results, выберите «Своя лига», выберите формат с групповым этапом или только плей-офф, укажите число команд, пригласите друзей и следите за таблицей вместе. Это бесплатно.",
+      ],
+      [
+        "Где смотреть результаты футбольных матчей онлайн?",
+        "UEFA Results показывает счет футбольных матчей онлайн в реальном времени, а также расписание ближайших игр и итоговые результаты, которые обновляются автоматически по ходу матчей.",
+      ],
+      [
+        "UEFA Results - это бесплатно?",
+        "Да, следить за счетом онлайн, матчами и турнирными таблицами на UEFA Results можно совершенно бесплатно.",
       ],
     ],
   },
@@ -224,7 +244,8 @@ class JsonLdLocalizer {
   }
 }
 
-// Own title, description, canonical and structured data for "/fr/" and "/am/".
+// Own title, description, canonical and structured data for "/fr/", "/am/"
+// and "/ru/".
 function localizeHomeHead(rewriter, lang) {
   const meta = LOCALIZED_HOME[lang];
   const canonical = `${SITE}/${lang}/`;
@@ -306,7 +327,7 @@ export default {
     const translated = Boolean(TRANSLATED[lang]);
     const live = livePageHead(slug, lang, url.searchParams.get("league"));
 
-    // One address per translated homepage: "/fr" -> "/fr/".
+    // One address per translated homepage: "/fr" -> "/fr/", "/ru" -> "/ru/".
     if (translated && url.pathname === `/${lang}`) {
       return Response.redirect(`${url.origin}/${lang}/${url.search}`, 301);
     }

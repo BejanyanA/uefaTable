@@ -139,6 +139,7 @@ test("kick-off times follow the chosen time zone", () => {
   assert.equal(kickoffTime("2026-11-25T18:05:00Z", "en", "Europe/Paris"), "19:05");
   assert.equal(kickoffTime("2026-11-25T18:05:00Z", "en", "Asia/Yerevan"), "22:05");
   assert.equal(kickoffTime("2026-11-25T18:05:00Z", "fr", "America/New_York"), "13:05");
+  assert.equal(kickoffTime("2026-11-25T18:05:00Z", "ru", "Europe/Moscow"), "21:05");
 });
 
 test("the match header's date: day and month, no weekday, day first", async () => {
@@ -146,4 +147,5 @@ test("the match header's date: day and month, no weekday, day first", async () =
   assert.equal(dateParts("2026-12-02", "en").dayMonthLong, "2 December");
   assert.equal(dateParts("2026-12-02", "fr").dayMonthLong, "2 décembre");
   assert.match(dateParts("2026-12-02", "am").dayMonthLong, /^2 /);
+  assert.equal(dateParts("2026-12-02", "ru").dayMonthLong, "2 декабря");
 });

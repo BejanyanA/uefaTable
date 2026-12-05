@@ -19,7 +19,7 @@ import {
     leagueInstanceKey, leagueGroupDetailKey, isValidInstance,
 } from '../shared/appRoutes.js';
 
-// Every real path is prefixed with the current language ("/en/...", "/fr/...",
+// Every real path is prefixed with the current language ("/en/...", "/fr/...", "/ru/...",
 // "/am/..."), matching LanguageManager.js's existing getLangFromURL()/
 // updateURLWithLang() convention. This splits a pathname into that language
 // segment (if present/recognized) and the remaining route segments.

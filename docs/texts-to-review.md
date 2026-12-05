@@ -289,3 +289,55 @@ the language flag. They were in English for every language before.
 | Show password | Afficher le mot de passe | Ցույց տալ գաղտնաբառը |
 | Hide password | Masquer le mot de passe | Թաքցնել գաղտնաբառը |
 | Choose language | Choisir la langue | Ընտրել լեզուն |
+
+## 13. Russian (written on 2026-12-05)
+
+The whole site in Russian: the app's texts (`ru` in
+`public/js/shared/langMap.js`, 452 texts), the home page's search title,
+description and questions (`LOCALIZED_HOME.ru` in `public/_worker.js`), the
+8 pages in `public/ru/`, the 404 page and the competitions' Russian names
+(`searchNames.ru` in `public/js/shared/competitions.js`). Best read by a
+Russian speaker on the dev site (https://dev.uefatable.pages.dev/ru/). Written
+with "е", not "ё", as most Russian sports sites do.
+
+The choices I was least sure of:
+
+| English | Russian | Note |
+| --- | --- | --- |
+| Live (tab) | Онлайн | Could also stay "LIVE" |
+| Standings / Matches / Favorites | Таблицы / Матчи / Избранное | |
+| Custom League | Своя лига | Also on the landing pages |
+| Group + Playoff / Only Playoff | Группы + плей-офф / Только плей-офф | |
+| Invited Leagues | Приглашения | Shorter than "Лиги по приглашению" |
+| Sign Up | Зарегистрироваться | Long for a button |
+| FT / HT / AET | Завершен / Перерыв / Доп. вр. | Wider than "FT" in the status column |
+| Summary / Info (match tabs) | Обзор / Инфо | |
+| P W D L GF GA GD Pts | И В Н П ЗМ ПМ РМ О | Table columns |
+| {n} years (squad) | Возраст: {n} | Avoids "21 лет" |
+| {live} live of {total} matches | Матчей онлайн: {live} из {total} | Reads right for any number |
+| Last visit | Был(а) в сети | |
+| sent you a message | отправил(а) вам сообщение | |
+| Win / Wins (trophies) | 1 победа, 2 победы, 5 побед | The page now picks the form by the number |
+| Rounds | 1/8, 1/4, 1/2 финала | Not "четвертьфинал" |
+| League phase, matchday 3 | Общий этап, 3-й тур | |
+| Promotion / relegation play-off | Повышение в классе / Переходные матчи | Zone legend |
+| International | Международные | Flashscore says "Мир" |
+| Assists (tab) | Передачи | |
+| Own goal / penalty marks | авт. / пен. | Some sites write "аг" |
+| Copa del Rey | Кубок Испании | Also called "Кубок Короля" |
+| Contact page: e-mail subject | «Запрос данных» | English page: "Data request"; the Armenian one keeps the English words |
+| UEFA, FIFA (About page) | УЕФА, ФИФА | |
+
+Search titles (shown in Google and Yandex results):
+
+| Page | Russian title |
+| --- | --- |
+| Home | UEFA Results - Футбол онлайн: результаты матчей и свои лиги |
+| Live | Футбол онлайн: счет матчей сегодня, результаты |
+| Standings | Турнирные таблицы футбольных чемпионатов |
+| Matches | Футбол: расписание и результаты матчей по турам |
+| A competition's table | {name}: турнирная таблица |
+| A competition's matches | {name}: расписание и результаты матчей |
+
+The landing-page screenshot of a group table (`group-table-ru.webp`) is the
+French one with the column names in Russian.

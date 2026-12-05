@@ -140,7 +140,21 @@ uefaresults.com.
       first real numbers.
 - [ ] Links report: any external links yet.
 
+## About 2 weeks after Russian reaches production (added 2026-12-05)
+
+- [ ] Sitemaps: read again with 184 pages (was 138).
+- [ ] URL inspection of /ru/, /ru/livescores and /ru/live-scores/: "URL is
+      on Google", Google's canonical the inspected address (not the English
+      page).
+- [ ] International targeting / hreflang: no "no return tags" errors.
+- [ ] Performance: first impressions from Russian searches ("футбол онлайн",
+      "турнирная таблица ...").
+
 ## Owner (not checks for Claude)
+
+- [ ] Optional: add the site to Yandex Webmaster (the search engine many
+      Russian speakers use) and submit https://uefaresults.com/sitemap.xml
+      there, once Russian is on production.
 
 - [ ] Links from other sites: forums, Reddit, directories of free tools,
       the listings in docs/live-plan.md.

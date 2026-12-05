@@ -835,10 +835,15 @@ function renderPasswordDetails(userData, container, translation) {
       let bannerClass = 'achievement-card empty-state';
 
       if (count > 0) {
+        // Russian has three forms ("1 победа", "2 победы", "5 побед"); the
+        // page's language picks them (winCupsMany: Russian's "many" form).
+        const form = new Intl.PluralRules(document.documentElement.lang || "en").select(count);
         const winLabel =
-          count === 1
+          form === "one"
             ? (translation.winCup || "Win")
-            : (translation.winCups || "Wins");
+            : form === "many"
+              ? (translation.winCupsMany || translation.winCups || "Wins")
+              : (translation.winCups || "Wins");
 
         achievementDetailsHTML = `
       <div class="golden-star-summary" data-banner-id="${banner.id}">

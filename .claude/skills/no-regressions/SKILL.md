@@ -56,18 +56,18 @@ at.
 | `standings.css`, `.standings-table` | Live tables AND custom-league tables | Both, at phone and desktop widths. Scope a Live-only fix to the Live container |
 | `matches.css`, `knockouts.css`, `stage.css`, `instances.css` | Every custom-league format - Champions League, Europa League, EURO, World Cup; club and national; group stage and knockout-only | At least one club league and one national league, group and knockout views |
 | Any CSS with a `@media` rule | The other side of that width | Each side of every breakpoint you edit (480 px is the common one) |
-| `public/index.html` | First paint, the preload list, the pre-paint `not-home-route` script, server-side translation | Home in en, fr and am on a cold load; `npm run preloads:check` |
+| `public/index.html` | First paint, the preload list, the pre-paint `not-home-route` script, server-side translation | Home in en, fr, am and ru on a cold load; `npm run preloads:check` |
 | HTML together with a CSS or JS file | Visitors whose browser still has the old file | Change the file's address (`?v=N` in the `<link>` or `<script>`) |
-| Any visible text | Three languages; some text is also translated on the server | Keys in `public/js/shared/langMap.js` for en, fr, am; `SHELL_TEXT` and `LOCALIZED_HOME` in `public/_worker.js` if it is on the home shell |
+| Any visible text | Four languages; some text is also translated on the server | Keys in `public/js/shared/langMap.js` for en, fr, am, ru; `SHELL_TEXT` and `LOCALIZED_HOME` in `public/_worker.js` if it is on the home shell |
 | Routes or screens | `public/js/shared/appRoutes.js` (one list for the browser and the Pages worker), `router.js`, `_routes.json`, noindex on private routes | Open the address directly AND reach it by clicking; an unknown address still returns 404 |
 | Module imports (add, remove, rename a file in `public/js`) | The preload list in `index.html` | `npm run preloads` |
-| Titles, descriptions, canonical, hreflang, structured data, `sitemap.xml`, `robots.txt`, the landing pages | Google indexing, which took real work to fix | View source in all three languages; do not change addresses that are indexed |
+| Titles, descriptions, canonical, hreflang, structured data, `sitemap.xml`, `robots.txt`, the landing pages | Google indexing, which took real work to fix | View source in every language; language links must go both ways (`npm run check` reads them); do not change addresses that are indexed |
 | Login, logout, anything that depends on who is signed in | The same screen for a visitor, a signed-in user, and right after signing in | All three, including going Home from another screen after login |
 | `public/js/services/config.js`, `utils/helper.js` (allowed origins) | Which API each site talks to, and who the API accepts | Dev site talks to the dev API; production accepts only production |
 | API endpoints | Every caller in `public/js`; the dev and production Workers are separate | Deploy to dev first (`npm run deploy:api:dev`); never change a response's shape without updating its callers in the same change |
 | Database tables, columns, indexes | Both databases, `db/schema.sql`, every query on that table | A numbered file in `db/migrations/`, run on dev first, then production with the owner's yes |
 | Scores and standings writes | Totals are updated by adding to the old value | New columns need `DEFAULT 0` or `COALESCE`; never leave a NULL where a number is added |
-| The Live routing in `liveData.js` | Which tab and sheet is open, the address and Back, from every place a sheet opens | All three Live tabs in three languages after any edit there |
+| The Live routing in `liveData.js` | Which tab and sheet is open, the address and Back, from every place a sheet opens | All three Live tabs in every language after any edit there |
 
 Anything a phone visitor sees must match iOS exactly: follow
 `ios-mobile-style` for every mobile change, on any page. Every corner

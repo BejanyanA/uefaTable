@@ -34,7 +34,7 @@ const COMPETITION_PAGES = {
 };
 
 // Address prefix -> hreflang value ("am" pages are Armenian, "hy").
-const HREFLANG = { en: "en", am: "hy", fr: "fr" };
+const HREFLANG = { en: "en", am: "hy", fr: "fr", ru: "ru" };
 
 const BY_KEY = new Map(COMPETITIONS.filter((c) => c.searchPages !== false).map((c) => [c.key, c]));
 
@@ -49,7 +49,7 @@ const alternatesFor = (address) => [
 ];
 
 // The head of one Live screen in one language, or null if `slug` is not a
-// Live screen. `lang` is the address prefix ("en", "am", "fr"; anything else
+// Live screen. `lang` is the address prefix ("en", "am", "fr", "ru"; anything else
 // is English). Query parameters (a day, a match, a tab) are never part of
 // the canonical address: they are views of the same screen.
 export function liveScreenHead(slug, lang) {

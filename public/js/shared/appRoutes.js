@@ -13,9 +13,9 @@
 // it) or PRIVATE_ROUTES (needs a login), then register its handler in
 // router.js. Nothing else to touch.
 
-export const LANGS = ["en", "am", "fr"];
+export const LANGS = ["en", "am", "fr", "ru"];
 
-// Static landing pages (public/<slug>/, public/am/<slug>/, public/fr/<slug>/).
+// Static landing pages (public/<slug>/ and public/<am|fr|ru>/<slug>/).
 // These are real files, never the app shell.
 export const STATIC_SLUGS = [
   "live-scores", "custom-leagues", "about", "contact", "privacy",

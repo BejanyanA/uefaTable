@@ -12,7 +12,7 @@ Free web app for running football tournaments with friends, with live football s
 - Group tables and the knockout bracket update from the scores you enter
 - Friends list, private chat and trophies for tournament winners
 - Live scores, fixtures, results and standings
-- English, French and Armenian
+- English, French, Armenian and Russian
 
 ## How it is built
 
