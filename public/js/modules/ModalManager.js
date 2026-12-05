@@ -1,10 +1,13 @@
+import { langMap, currentLang } from './LanguageManager.js';
+import { setPasswordEye } from '../utils/helper.js';
+
 function forcePasswordIconReset(inputId, iconId) {
   const input = document.getElementById(inputId);
   const icon = document.getElementById(iconId);
 
   if (input && icon && input.type === 'text') {
     input.type = 'password';
-    icon.src = "assets/icons/eye-off.png";
+    setPasswordEye(icon, false, langMap[currentLang]);
   }
 }
 
@@ -83,6 +86,6 @@ export const ModalManager = {
 
     const isPassword = input.type === "password";
     input.type = isPassword ? "text" : "password";
-    iconElement.src = isPassword ? "assets/icons/eye.png" : "assets/icons/eye-off.png";
+    setPasswordEye(iconElement, isPassword, langMap[currentLang]);
   }
 };

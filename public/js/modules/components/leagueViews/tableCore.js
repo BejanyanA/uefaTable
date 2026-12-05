@@ -141,7 +141,7 @@ export function renderTable(data, config) {
 
     const editIcon = document.createElement("img");
     editIcon.src = "assets/icons/edit.svg";
-    editIcon.alt = "Edit";
+    editIcon.alt = translation.edit || "Edit";
     editIcon.className = "league-edit-icon";
     editIcon.style.cursor = isOwner ? "pointer" : "not-allowed";
     editIcon.title = isOwner ? "" : (translation.owner_edit || "Only the owner can edit");
@@ -157,7 +157,7 @@ export function renderTable(data, config) {
 
     const deleteIcon = document.createElement("img");
     deleteIcon.src = "assets/icons/delete.svg";
-    deleteIcon.alt = "Delete";
+    deleteIcon.alt = translation.delete || "Delete";
     deleteIcon.className = "league-delete-icon";
     deleteIcon.style.cursor = isOwner ? "pointer" : "not-allowed";
     deleteIcon.title = isOwner ? "" : (translation.owner_delete || "Only the owner can delete");

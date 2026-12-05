@@ -3,7 +3,7 @@ import { getUserData } from './GetUserData.js';
 import { apiGet, apiPost } from '../services/api.js';
 import { showToast } from '../utils/toast.js';
 import { isValidEmail, isValidPassword, detectSpace } from '../utils/validators.js';
-import { setError, clearErrors } from '../utils/helper.js';
+import { setError, clearErrors, setPasswordEye } from '../utils/helper.js';
 import { logout } from '../modules/MeHomepage.js'
 import { setHomeOptionsVisible, setCustomCompetitionVisible } from "./HomeOptions.js";
 import { homepage } from "./MeHomepage.js";
@@ -419,7 +419,7 @@ function renderPersonalDetails(userData, container, translation, stateHandlers) 
     if (!disabled) {
       const editIcon = document.createElement("img");
       editIcon.src = ICON_EDIT;
-      editIcon.alt = "Edit";
+      editIcon.alt = translation.edit || "Edit";
       editIcon.className = 'edit-icon';
 
       let hasChanged = false;
@@ -581,24 +581,16 @@ function renderPersonalDetails(userData, container, translation, stateHandlers) 
 function renderPasswordDetails(userData, container, translation) {
   container.innerHTML = ''; // Clear the container
 
-  const ICON_EYE = "assets/icons/eye.png";
-  const ICON_EYE_OFF = "assets/icons/eye-off.png";
-
   function createVisibilityToggle(inputElement) {
     const icon = document.createElement('img');
-    icon.src = ICON_EYE_OFF; // Start with the 'off' icon (password hidden)
-    icon.alt = 'Toggle Password Visibility';
+    setPasswordEye(icon, false, translation); // Start hidden
     icon.className = 'visibility-toggle-icon'; // Use a new class for styling
 
     // 🎯 Toggling Functionality
     icon.addEventListener('click', () => {
-      if (inputElement.type === 'password') {
-        inputElement.type = 'text';
-        icon.src = ICON_EYE;
-      } else {
-        inputElement.type = 'password';
-        icon.src = ICON_EYE_OFF;
-      }
+      const show = inputElement.type === 'password';
+      inputElement.type = show ? 'text' : 'password';
+      setPasswordEye(icon, show, translation);
     });
 
     return icon;

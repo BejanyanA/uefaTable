@@ -1,6 +1,7 @@
 // Translations live in ../shared/langMap.js (pure data, also used by the
 // server-side worker). Re-exported here so existing imports keep working.
 import { langMap } from '../shared/langMap.js';
+import { setPasswordEye } from '../utils/helper.js';
 export { langMap };
 
 function getLangFromURL() {
@@ -318,7 +319,16 @@ function changeLang(lang, opts = {}) {
   document.getElementById("stageSelectLabel").textContent = t.stageType;
 
   const flag = document.getElementById("langTrigger");
-  if (flag) flag.src = `assets/flags/${lang}.svg`;
+  if (flag) {
+    flag.src = `assets/flags/${lang}.svg`;
+    flag.alt = t.chooseLanguage || "Choose language";
+  }
+
+  // The eyes beside the sign-in and sign-up passwords.
+  for (const [iconId, inputId] of [["loginEyeToggle", "loginPassword"], ["regEyeToggle", "regPassword"], ["regConfirmEyeToggle", "regConfirmPassword"]]) {
+    const input = document.getElementById(inputId);
+    setPasswordEye(document.getElementById(iconId), input?.type === "text", t);
+  }
 }
 
 // Icon Titles
@@ -330,6 +340,7 @@ function updateIconTitles() {
     icon.title = isDisabled
       ? translation.owner_edit || "Only the owner can edit"
       : translation.edit_league_title || "Edit League";
+    icon.alt = translation.edit || "Edit";
   });
 
   document.querySelectorAll(".league-delete-icon").forEach(icon => {
@@ -337,6 +348,7 @@ function updateIconTitles() {
     icon.title = isDisabled
       ? translation.owner_delete || "Only the owner can delete"
       : translation.delete || "Delete League";
+    icon.alt = translation.delete || "Delete";
   });
 }
 

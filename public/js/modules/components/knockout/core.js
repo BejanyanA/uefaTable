@@ -124,7 +124,7 @@ export async function renderKnockoutBracket(leagueId, rootEl, adapter) {
     const cupWrap = document.createElement("div");
     cupWrap.className = "cup-wrap";
     const img = document.createElement("img");
-    img.className = "cup-image"; img.src = cupSrc; img.alt = "Trophy";
+    img.className = "cup-image"; img.src = cupSrc; img.alt = t.trophyAlt || "Trophy";
     cupWrap.appendChild(img);
     centerSide.append(finalCol, cupWrap);
 
