@@ -285,7 +285,13 @@ function changeLang(lang, opts = {}) {
   document.getElementById("loginTitle").innerText = t.login;
   document.getElementById("registerTitle").innerText = t.register;
   document.getElementById("loginSubmit").innerText = t.login;
-  document.getElementById("registerSubmit").innerText = t.registerSubmit;
+  // The sign-up form's button says what it does ("Sign Up"), not "Submit".
+  document.getElementById("registerSubmit").innerText = t.registerBtn;
+  document.getElementById("loginNoAccount").textContent = t.authNoAccount;
+  document.getElementById("loginToRegister").textContent = t.registerBtn;
+  document.getElementById("registerHaveAccount").textContent = t.authHaveAccount;
+  document.getElementById("registerToLogin").textContent = t.login;
+  for (const id of ["loginClose", "registerClose"]) document.getElementById(id)?.setAttribute("aria-label", t.live_close);
   document.getElementById("createBtn").innerText = t.create;
   document.getElementById("openBtn").innerText = t.open;
   document.getElementById("actionTitle").innerText = t.tableActions;

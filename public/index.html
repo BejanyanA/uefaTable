@@ -10,6 +10,18 @@
        site root regardless of the current route. -->
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- iPhone and iPad Safari zoom the page in when a field with text under
+       16px is tapped, and do not zoom back (owner, 2026-12-05: no zoom). On
+       those devices only, the viewport says "no zoom beyond 100%": Safari
+       then stops zooming into fields but still lets people pinch to zoom.
+       Android does not zoom into fields, so it keeps the plain viewport. -->
+  <script data-cfasync="false">
+    (function () {
+      var ua = navigator.userAgent;
+      var iOS = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+      if (iOS) document.querySelector('meta[name="viewport"]').setAttribute("content", "width=device-width, initial-scale=1.0, maximum-scale=1.0");
+    })();
+  </script>
 
   <meta name="theme-color" content="#00020c" />
   <!-- The site is dark by design: browsers that "darken" pages themselves
@@ -79,6 +91,7 @@
   <link rel="stylesheet" href="css/layout/header-menu.css">
   <link rel="stylesheet" href="css/components/auth.css?v=3">
   <link rel="stylesheet" href="css/components/modal.css">
+  <link rel="stylesheet" href="css/components/auth-modal.css?v=1">
   <link rel="stylesheet" href="css/components/language-switcher.css?v=2">
   <!-- ?v=2: the icon rules in this file must arrive together with the icon files. -->
   <link rel="stylesheet" href="css/components/toast.css?v=2" />
@@ -350,9 +363,9 @@
     </div>
 
     <!-- Login Modal  -->
-    <div class="modal" id="loginModal">
-      <div class="modal-content">
-        <span class="close" onclick="closeModal('loginModal')">&times;</span>
+    <div class="modal auth-modal" id="loginModal">
+      <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+        <button type="button" class="auth-close" id="loginClose" aria-label="Close" onclick="closeModal('loginModal')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>
         <h2 id="loginTitle">Login</h2>
         <form id="loginForm">
           <div class="input-group input-league-name">
@@ -371,15 +384,19 @@
           </div>
           <div class="error" id="loginPasswordError"></div>
 
-          <button type="submit" class="submit-button" id="loginSubmit">Login</button>
+          <button type="submit" class="submit-button auth-submit" id="loginSubmit">Login</button>
         </form>
+        <p class="auth-switch">
+          <span id="loginNoAccount">No account yet?</span>
+          <button type="button" class="auth-link" id="loginToRegister" onclick="openModal('registerModal')">Sign Up</button>
+        </p>
       </div>
     </div>
 
     <!-- Registration Modal  -->
-    <div class="modal" id="registerModal">
-      <div class="modal-content">
-        <span class="close" onclick="closeModal('registerModal')">&times;</span>
+    <div class="modal auth-modal" id="registerModal">
+      <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="registerTitle">
+        <button type="button" class="auth-close" id="registerClose" aria-label="Close" onclick="closeModal('registerModal')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></button>
         <h2 id="registerTitle">Register</h2>
         <form id="registerForm">
           <div class="input-group input-league-name">
@@ -414,8 +431,12 @@
           </div>
           <div class="error" id="regConfirmPasswordError"></div>
 
-          <button type="submit" id="registerSubmit">Submit</button>
+          <button type="submit" class="auth-submit" id="registerSubmit">Sign Up</button>
         </form>
+        <p class="auth-switch">
+          <span id="registerHaveAccount">Already have an account?</span>
+          <button type="button" class="auth-link" id="registerToLogin" onclick="openModal('loginModal')">Login</button>
+        </p>
       </div>
     </div>
 

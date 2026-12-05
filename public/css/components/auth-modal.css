@@ -1,0 +1,289 @@
+/* The Login and Sign Up windows (owner, 2026-12-05: "modern"). A frosted
+   dark card in the iOS dark-mode colours (ios-mobile-style) with the site's
+   one radius (corner-radius: 12px). Only #loginModal and #registerModal have
+   the auth-modal class: the other modals keep modal.css as it is.
+   The ids, the label after each input and the error lines are the ones
+   AuthManager.js and LanguageManager.js already use. */
+
+.modal.auth-modal {
+  --auth-radius: 12px;
+  --auth-card: rgba(28, 28, 30, 0.88);      /* secondarySystemGroupedBackground, frosted */
+  --auth-field: #2c2c2e;                    /* tertiarySystemGroupedBackground */
+  --auth-label: rgba(235, 235, 245, 0.6);   /* secondaryLabel */
+  --auth-blue: #0a84ff;                     /* systemBlue */
+  --auth-red: #ff453a;                      /* systemRed */
+  background: rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  padding: 16px;
+  overflow-y: auto;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+.auth-modal .modal-content {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 400px;
+  margin: auto;
+  padding: 32px 24px 22px;
+  align-items: stretch;
+  color: #ffffff;
+  background: var(--auth-card);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--auth-radius);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  animation: auth-in 0.25s ease-out;
+}
+
+@keyframes auth-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.auth-modal h2 {
+  margin: 0 40px 24px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-align: center;
+  color: #ffffff;
+}
+
+/* Round glass close button, as the Back button on Live (36px, 44px to tap). */
+.auth-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  color: rgba(235, 235, 245, 0.8);
+  background: rgba(120, 120, 128, 0.24);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.auth-close::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
+.auth-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+.auth-close:hover { background: rgba(120, 120, 128, 0.36); color: #ffffff; }
+.auth-close:active { background: rgba(120, 120, 128, 0.44); }
+
+.auth-modal form {
+  align-items: stretch;
+  margin: 0;
+}
+
+/* Fields: 54px tall, the label inside, moving up as the field fills. The
+   17px text is iOS body size; under 16px, iPhones would zoom in on a tap. */
+.auth-modal .input-league-name,
+.auth-modal .input-group {
+  position: relative;
+  width: 100%;
+  margin: 0;
+}
+
+.modal.auth-modal input,
+.modal.auth-modal input:-webkit-autofill,
+.modal.auth-modal input:-webkit-autofill:hover,
+.modal.auth-modal input:-webkit-autofill:focus,
+.modal.auth-modal input:-webkit-autofill:active {
+  box-sizing: border-box;
+  width: 100%;
+  height: 54px;
+  margin: 0;
+  padding: 22px 14px 6px;
+  font: inherit;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: var(--auth-blue) !important;
+  background-color: var(--auth-field) !important;
+  border: none !important;
+  border-radius: var(--auth-radius) !important;
+  /* The inset shadow paints the field's colour over browser autofill. */
+  box-shadow: 0 0 0 1000px var(--auth-field) inset !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  outline: none;
+  transition: box-shadow 0.15s ease-out, background-color 9999s ease-in-out 0s !important;
+}
+
+.modal.auth-modal input:focus {
+  box-shadow: 0 0 0 1000px var(--auth-field) inset, 0 0 0 2px var(--auth-blue) !important;
+}
+
+/* Room for the eye button on the right of a password. */
+.modal.auth-modal input[type="password"],
+.modal.auth-modal .input-league-name:has(.toggle-password) input {
+  padding-right: 52px;
+}
+
+.auth-modal .input-group label {
+  position: absolute;
+  top: 50%;
+  left: 14px;
+  right: 52px;
+  transform: translateY(-50%);
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  color: var(--auth-label);
+  background: none;
+  pointer-events: none;
+  transition: top 0.15s ease-out, transform 0.15s ease-out, font-size 0.15s ease-out;
+}
+
+.auth-modal .input-group input:focus + label,
+.auth-modal .input-group input:not(:placeholder-shown) + label,
+.auth-modal .input-group input:-webkit-autofill + label {
+  top: 8px;
+  left: 14px;
+  transform: none;
+  font-size: 0.75rem;
+  color: var(--auth-label);
+}
+
+.auth-modal .input-group input:focus + label {
+  color: var(--auth-blue);
+}
+
+/* The eye: a 20px icon with a 44px tap area, inside the field. */
+.modal.auth-modal .toggle-password {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 20px;
+  height: 20px;
+  padding: 12px;
+  box-sizing: content-box;
+  transform: none;
+  border-radius: 50%;
+  opacity: 0.6;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.modal.auth-modal .toggle-password:hover { opacity: 0.95; }
+
+/* Error lines keep their space, so the form does not jump when one shows. */
+.auth-modal .error {
+  align-self: stretch;
+  min-height: 18px;
+  margin: 4px 4px 10px;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--auth-red);
+}
+
+/* The main button: full width, blue, 50px. */
+.modal.auth-modal form .auth-submit {
+  box-sizing: border-box;
+  width: 100%;
+  height: 50px;
+  margin: 8px 0 0;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--auth-blue);
+  border: none;
+  border-radius: var(--auth-radius);
+  box-shadow: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.15s ease-out, transform 0.1s ease-out;
+}
+
+.modal.auth-modal form .auth-submit:hover { background: #409cff; color: #ffffff; }
+.modal.auth-modal form .auth-submit:active { background: #0070e0; color: #ffffff; transform: scale(0.98); }
+.modal.auth-modal form .auth-submit:disabled { opacity: 0.5; cursor: default; }
+
+.auth-modal .auth-close:focus-visible,
+.modal.auth-modal form .auth-submit:focus-visible,
+.auth-modal .auth-link:focus-visible {
+  outline: 2px solid var(--auth-blue);
+  outline-offset: 2px;
+}
+
+/* "No account yet? Sign Up" / "Already have an account? Login". */
+.auth-switch {
+  margin: 18px 0 0;
+  text-align: center;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--auth-label);
+}
+
+.auth-link {
+  display: inline-block;
+  min-height: 44px;
+  margin: -12px 0;
+  padding: 0 4px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--auth-blue);
+  background: none;
+  border: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.auth-link:hover { text-decoration: underline; }
+
+/* Phones: the card near the top, 16px from the sides, so the keyboard does
+   not cover the fields. */
+@media (max-width: 768px) {
+  .modal.auth-modal {
+    align-items: flex-start;
+    padding: calc(env(safe-area-inset-top) + 64px) 16px calc(env(safe-area-inset-bottom) + 16px);
+    background: rgba(0, 0, 0, 0.6);
+  }
+
+  .auth-modal .modal-content {
+    max-width: 440px;
+    padding: 28px 20px 20px;
+    margin: 0 auto;
+  }
+
+  .auth-modal h2 {
+    font-size: 1.375rem;
+    margin-bottom: 20px;
+  }
+}
+
+@media (hover: none) {
+  .modal.auth-modal form .auth-submit:hover { background: var(--auth-blue); }
+  .modal.auth-modal form .auth-submit:active { background: #0070e0; }
+  .auth-link:hover { text-decoration: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-modal .modal-content { animation: none; }
+  .auth-modal .input-group label,
+  .modal.auth-modal input { transition: none !important; }
+}
