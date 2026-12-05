@@ -52,6 +52,22 @@ function showFocusedField() {
   if (Math.abs(next - current) > 1) fitted.scrollTop = next;
 }
 
+// The dimmed, blurred page behind Login and Sign Up. A layer of its own on
+// the page, not part of the window: while the keyboard is up the window is
+// only as tall as the part above it, and Safari cuts off anything inside it
+// at its edge, even a fixed layer; Safari's keyboard is see-through, so the
+// page then showed sharp behind it (owner, 2026-12-05).
+let backdrop = null;
+
+function showBackdrop(show) {
+  if (show && !backdrop) {
+    backdrop = document.createElement("div");
+    backdrop.className = "auth-backdrop";
+    document.body.append(backdrop);
+  }
+  if (backdrop) backdrop.hidden = !show;
+}
+
 function stopFitting() {
   if (!fitted) return;
   window.visualViewport.removeEventListener("resize", fitToVisibleArea);
@@ -75,12 +91,14 @@ function startFitting(modal) {
 export const ModalManager = {
   open(id) {
     stopFitting();
+    showBackdrop(false);
     document.querySelectorAll(".modal").forEach(modal => {
       modal.style.display = "none";
     });
 
     const modal = document.getElementById(id);
     if (!modal) return;
+    showBackdrop(modal.classList.contains("auth-modal"));
 
     const form = modal.querySelector("form");
     if (form) {
@@ -98,6 +116,7 @@ export const ModalManager = {
     const modal = document.getElementById(id);
     if (!modal) return;
     if (modal === fitted) stopFitting();
+    if (modal.classList.contains("auth-modal")) showBackdrop(false);
 
     if (id === 'loginModal') {
       // Reset fields specific to the Login Modal
