@@ -309,7 +309,7 @@ The choices I was least sure of:
 | Custom League | Своя лига | Also on the landing pages |
 | Group + Playoff / Only Playoff | Группы + плей-офф / Только плей-офф | |
 | Invited Leagues | Приглашения | Shorter than "Лиги по приглашению" |
-| Sign Up | Зарегистрироваться | Long for a button |
+| Sign Up | Регистрация | Owner, 2026-12-05 (was "Зарегистрироваться") |
 | FT / HT / AET | Завершен / Перерыв / Доп. вр. | Wider than "FT" in the status column |
 | Summary / Info (match tabs) | Обзор / Инфо | |
 | P W D L GF GA GD Pts | И В Н П ЗМ ПМ РМ О | Table columns |
@@ -341,3 +341,27 @@ Search titles (shown in Google and Yandex results):
 
 The landing-page screenshot of a group table (`group-table-ru.webp`) is the
 French one with the column names in Russian.
+
+## 14. Armenian privacy page: missing passages (written on 2026-12-05)
+
+Two passages were missing from `public/am/privacy/index.html` compared with
+the English page. Page: https://dev.uefatable.pages.dev/am/privacy/
+
+**What data we collect - the password**
+
+- **English:** ... and a salted hash of your **password** - your password is never stored in plain text.
+- **Armenian:** ... և ձեր **գաղտնաբառի** պաշտպանված հեշը(salted hash) - ձեր գաղտնաբառը երբեք չի պահվում բաց տեսքով։
+
+**Your rights - clearing local data (new paragraph)**
+
+- **English:** You can clear your local data at any time by logging out or clearing your browser's localStorage and IndexedDB.
+- **Armenian:** Դուք ցանկացած պահի կարող եք մաքրել ձեր դիտարկիչում պահված տվյալները՝ դուրս գալով հաշվից կամ մաքրելով ձեր դիտարկիչի localStorage-ը և IndexedDB-ն։
+
+The "Cookies and local storage" and "Your rights" lists sat inside a
+paragraph (broken HTML), so they are now one paragraph each, as on the
+English page, with the same words:
+
+- **English:** UEFA Results does not use cookies. We use your browser's **localStorage** to keep you logged in (a secure JWT token) and to remember UI preferences such as your language and last-viewed tab, and the order you give to competitions on the Live screens. This data stays in your browser; the login token is sent only to our own server, to show that you are logged in.
+- **Armenian:** UEFA Results-ը չի օգտագործում cookies։ Մենք օգտագործում ենք ձեր դիտարկիչի **localStorage**-ը՝ ձեզ մուտք գործած վիճակում պահելու համար (անվտանգ JWT թոքեն) և կայքի կարգավորումները հիշելու համար, օրինակ՝ ձեր լեզուն, վերջին դիտված ներդիրը և Live էջերում մրցաշարերի ձեր ընտրած հերթականությունը։ Այս տվյալները մնում են ձեր դիտարկիչում. մուտքի թոքենն ուղարկվում է միայն մեր սեփական սերվերին՝ ցույց տալու, որ դուք մուտք եք գործել։
+- **English:** You have the right to access, correct, or delete your personal data. To request account deletion or a copy of your data, email us at contact@uefaresults.com and we will respond within 30 days.
+- **Armenian:** Դուք իրավունք ունեք մուտք գործել ձեր անձնական տվյալներին, ուղղել կամ ջնջել դրանք։ Հաշվի ջնջման կամ ձեր տվյալների պատճենը ստանալու համար կարող եք գրել մեզ՝ contact@uefaresults.com, և մենք կպատասխանենք մինչև 30 օրվա ընթացքում։
