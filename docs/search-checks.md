@@ -142,6 +142,13 @@ uefaresults.com.
 
 ## About 2 weeks after Russian reaches production (added 2026-12-05)
 
+Done on 2026-12-05, the day Russian went live: the sitemap was resubmitted
+("submitted successfully"; last read still 1 Dec, 138 pages), and indexing
+was requested for /ru/, /ru/livescores, /ru/live-scores/ and
+/ru/champions-league-tournament/ (each "Indexing requested"). Before the
+request, /ru/ was "URL is unknown to Google" and the other three
+"Discovered - currently not indexed".
+
 - [ ] Sitemaps: read again with 184 pages (was 138).
 - [ ] URL inspection of /ru/, /ru/livescores and /ru/live-scores/: "URL is
       on Google", Google's canonical the inspected address (not the English
