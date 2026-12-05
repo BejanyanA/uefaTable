@@ -304,7 +304,7 @@ The choices I was least sure of:
 
 | English | Russian | Note |
 | --- | --- | --- |
-| Live (tab) | Онлайн | Could also stay "LIVE" |
+| Live (tab, filter, match status) | Live | Owner, 2026-12-05: not translated, as in French and Armenian; sentences and search titles keep "онлайн" |
 | Standings / Matches / Favorites | Таблицы / Матчи / Избранное | |
 | Custom League | Своя лига | Also on the landing pages |
 | Group + Playoff / Only Playoff | Группы + плей-офф / Только плей-офф | |

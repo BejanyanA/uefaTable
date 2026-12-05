@@ -1567,7 +1567,7 @@ export const langMap = {
 
     // Live Data
     live_empty_games: "Нет матчей",
-    live_direct_games: "Онлайн",
+    live_direct_games: "Live",
     live_all_games: "Все",
     liveTitleFootball: "Все о футболе",
     live_standings: "Таблицы",
@@ -1592,7 +1592,7 @@ export const langMap = {
     live_prev_day: "Предыдущий день",
     live_next_day: "Следующий день",
     live_pick_date: "Выбрать дату",
-    live_filter_live: "Онлайн",
+    live_filter_live: "Live",
     live_no_matches: "В этот день матчей нет",
     live_no_live_matches: "Сейчас нет матчей онлайн",
     live_error: "Не удалось загрузить матчи",
@@ -1630,7 +1630,7 @@ export const langMap = {
     live_close: "Закрыть",
     live_settings: "Настройки",
     live_red_cards: "Красные карточки: {n}",
-    live_st_live: "Онлайн",
+    live_st_live: "Live",
     live_st_half_time: "Перерыв",
     live_st_break: "Перерыв",
     live_st_penalties: "Пен.",
