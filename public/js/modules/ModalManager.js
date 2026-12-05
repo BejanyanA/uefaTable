@@ -15,20 +15,41 @@ function forcePasswordIconReset(inputId, iconId) {
 // Login and Sign Up sit in the middle of the screen (owner, 2026-12-05). On a
 // phone the keyboard covers the lower part, so while one of them is open it
 // covers only the part Safari reports as visible (window.visualViewport) and
-// its card stays centred above the keyboard.
+// its card stays centred above the keyboard. Sign Up is taller than that part,
+// so the window then scrolls to the field being typed in (owner, 2026-12-05:
+// the password fields stayed behind the keyboard).
 let fitted = null;
+const FIELD_ROOM = 16; // space kept between the field and the window's edge
 
 function fitToVisibleArea() {
   const view = window.visualViewport;
   if (!fitted || !view) return;
   fitted.style.top = `${view.offsetTop}px`;
   fitted.style.height = `${view.height}px`;
+  showFocusedField();
+}
+
+// Scrolls the window so the focused field and its error line are inside it.
+function showFocusedField() {
+  const field = document.activeElement;
+  if (!fitted || !field || field === fitted || !fitted.contains(field)) return;
+  const block = field.closest(".input-league-name") || field;
+  const error = block.nextElementSibling?.classList.contains("error") ? block.nextElementSibling : null;
+  const top = block.getBoundingClientRect().top;
+  const bottom = (error || block).getBoundingClientRect().bottom;
+  const area = fitted.getBoundingClientRect();
+  if (bottom > area.bottom - FIELD_ROOM) {
+    fitted.scrollTop += Math.min(bottom - (area.bottom - FIELD_ROOM), top - (area.top + FIELD_ROOM));
+  } else if (top < area.top + FIELD_ROOM) {
+    fitted.scrollTop -= area.top + FIELD_ROOM - top;
+  }
 }
 
 function stopFitting() {
   if (!fitted) return;
   window.visualViewport.removeEventListener("resize", fitToVisibleArea);
   window.visualViewport.removeEventListener("scroll", fitToVisibleArea);
+  fitted.removeEventListener("focusin", showFocusedField);
   fitted.style.top = "";
   fitted.style.height = "";
   fitted = null;
@@ -40,6 +61,7 @@ function startFitting(modal) {
   fitted = modal;
   window.visualViewport.addEventListener("resize", fitToVisibleArea);
   window.visualViewport.addEventListener("scroll", fitToVisibleArea);
+  fitted.addEventListener("focusin", showFocusedField);
   fitToVisibleArea();
 }
 
@@ -60,6 +82,7 @@ export const ModalManager = {
     }
 
     modal.style.display = "flex";
+    modal.scrollTop = 0; // a window opened again starts at its top
     startFitting(modal);
     document.body.classList.add("modal-open");
   },
