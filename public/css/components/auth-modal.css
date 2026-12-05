@@ -263,19 +263,19 @@
 
 .auth-modal .auth-link:hover { text-decoration: underline; }
 
-/* Phones: the card near the top, 16px from the sides, so the keyboard does
-   not cover the fields. */
+/* Phones: the card in the middle, 16px from the sides (owner, 2026-12-05: it
+   sat at the top). While the keyboard is up, ModalManager.js makes the window
+   only as tall as the part of the screen left visible, so the card is centred
+   above the keyboard; margin: auto lets it scroll if it is taller. */
 @media (max-width: 768px) {
   .modal.auth-modal {
-    align-items: flex-start;
-    padding: calc(env(safe-area-inset-top) + 64px) 16px calc(env(safe-area-inset-bottom) + 16px);
+    padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
     background: rgba(0, 0, 0, 0.6);
   }
 
   .auth-modal .modal-content {
     max-width: 440px;
     padding: 28px 20px 20px;
-    margin: 0 auto;
   }
 
   .modal.auth-modal h2 {

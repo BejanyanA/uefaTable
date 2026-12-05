@@ -12,8 +12,40 @@ function forcePasswordIconReset(inputId, iconId) {
 }
 
 
+// Login and Sign Up sit in the middle of the screen (owner, 2026-12-05). On a
+// phone the keyboard covers the lower part, so while one of them is open it
+// covers only the part Safari reports as visible (window.visualViewport) and
+// its card stays centred above the keyboard.
+let fitted = null;
+
+function fitToVisibleArea() {
+  const view = window.visualViewport;
+  if (!fitted || !view) return;
+  fitted.style.top = `${view.offsetTop}px`;
+  fitted.style.height = `${view.height}px`;
+}
+
+function stopFitting() {
+  if (!fitted) return;
+  window.visualViewport.removeEventListener("resize", fitToVisibleArea);
+  window.visualViewport.removeEventListener("scroll", fitToVisibleArea);
+  fitted.style.top = "";
+  fitted.style.height = "";
+  fitted = null;
+}
+
+function startFitting(modal) {
+  stopFitting();
+  if (!modal.classList.contains("auth-modal") || !window.visualViewport) return;
+  fitted = modal;
+  window.visualViewport.addEventListener("resize", fitToVisibleArea);
+  window.visualViewport.addEventListener("scroll", fitToVisibleArea);
+  fitToVisibleArea();
+}
+
 export const ModalManager = {
   open(id) {
+    stopFitting();
     document.querySelectorAll(".modal").forEach(modal => {
       modal.style.display = "none";
     });
@@ -28,12 +60,14 @@ export const ModalManager = {
     }
 
     modal.style.display = "flex";
+    startFitting(modal);
     document.body.classList.add("modal-open");
   },
 
   close(id) {
     const modal = document.getElementById(id);
     if (!modal) return;
+    if (modal === fitted) stopFitting();
 
     if (id === 'loginModal') {
       // Reset fields specific to the Login Modal
