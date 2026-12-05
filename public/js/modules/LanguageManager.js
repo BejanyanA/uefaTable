@@ -580,6 +580,9 @@ function seoContentTranslations() {
   setText("seoFeat4Text", t.seoFeat4Text);
   setText("seoLinkLive", t.seoLinkLive);
   setText("seoLinkCustom", t.seoLinkCustom);
+  setText("seoLinkClt", t.seoLinkClt);
+  setText("seoLinkWc", t.seoLinkWc);
+  setText("seoLinkBracket", t.seoLinkBracket);
 
   // Point internal landing-page links at the version for the current language
   // (en -> /live-scores, am -> /am/live-scores, fr -> /fr/live-scores,
@@ -589,6 +592,9 @@ function seoContentTranslations() {
   if (liveLink) liveLink.setAttribute("href", `${prefix}/live-scores/`);
   const customLink = document.getElementById("seoLinkCustom");
   if (customLink) customLink.setAttribute("href", `${prefix}/custom-leagues/`);
+  for (const [id, path] of [["seoLinkClt", "/champions-league-tournament/"], ["seoLinkWc", "/world-cup-bracket/"], ["seoLinkBracket", "/tournament-bracket-maker/"]]) {
+    document.getElementById(id)?.setAttribute("href", `${prefix}${path}`);
+  }
 
   setText("footerAbout", t.footerAbout);
   setText("footerContact", t.footerContact);

@@ -365,3 +365,18 @@ English page, with the same words:
 - **Armenian:** UEFA Results-ը չի օգտագործում cookies։ Մենք օգտագործում ենք ձեր դիտարկիչի **localStorage**-ը՝ ձեզ մուտք գործած վիճակում պահելու համար (անվտանգ JWT թոքեն) և կայքի կարգավորումները հիշելու համար, օրինակ՝ ձեր լեզուն, վերջին դիտված ներդիրը և Live էջերում մրցաշարերի ձեր ընտրած հերթականությունը։ Այս տվյալները մնում են ձեր դիտարկիչում. մուտքի թոքենն ուղարկվում է միայն մեր սեփական սերվերին՝ ցույց տալու, որ դուք մուտք եք գործել։
 - **English:** You have the right to access, correct, or delete your personal data. To request account deletion or a copy of your data, email us at contact@uefaresults.com and we will respond within 30 days.
 - **Armenian:** Դուք իրավունք ունեք մուտք գործել ձեր անձնական տվյալներին, ուղղել կամ ջնջել դրանք։ Հաշվի ջնջման կամ ձեր տվյալների պատճենը ստանալու համար կարող եք գրել մեզ՝ contact@uefaresults.com, և մենք կպատասխանենք մինչև 30 օրվա ընթացքում։
+
+## 15. Home page: three more links (written on 2026-12-05)
+
+Under the home page's text, these three links were in English in every
+language. They now follow the language and lead to that language's page.
+
+| English | French | Armenian | Russian |
+| --- | --- | --- | --- |
+| Make your own Champions League | Créer sa propre Ligue des champions | Ստեղծել սեփական Չեմպիոնների լիգա | Создать свою Лигу чемпионов |
+| World Cup bracket with friends | Tableau de Coupe du monde entre amis | Աշխարհի առաջնության ցանց ընկերների հետ | Сетка чемпионата мира с друзьями |
+| Tournament bracket maker | Générateur de tableau de tournoi | Մրցաշարի ցանցի ստեղծում | Конструктор турнирной сетки |
+
+The Russian footer link "Политика конфиденциальности" became
+"Конфиденциальность" (owner, 2026-12-05: it did not fit on phones), the short
+form French and Armenian use too.

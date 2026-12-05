@@ -152,6 +152,9 @@ export const langMap = {
     seoFeat4Text: " - create your own league or bracket and invite friends.",
     seoLinkLive: "Live football scores & standings",
     seoLinkCustom: "Create a custom football league",
+    seoLinkClt: "Make your own Champions League",
+    seoLinkWc: "World Cup bracket with friends",
+    seoLinkBracket: "Tournament bracket maker",
 
 
     // Live Data
@@ -623,6 +626,9 @@ export const langMap = {
     seoFeat4Text: " - ստեղծեք ձեր սեփական լիգան կամ ցանցը և հրավիրեք ընկերներին։",
     seoLinkLive: "Ֆուտբոլի ուղիղ հաշիվներ և աղյուսակներ",
     seoLinkCustom: "Ստեղծել անհատական ֆուտբոլային լիգա",
+    seoLinkClt: "Ստեղծել սեփական Չեմպիոնների լիգա",
+    seoLinkWc: "Աշխարհի առաջնության ցանց ընկերների հետ",
+    seoLinkBracket: "Մրցաշարի ցանցի ստեղծում",
 
 
     // Live Data
@@ -1093,6 +1099,9 @@ export const langMap = {
     seoFeat4Text: " - créez votre propre ligue ou tableau et invitez vos amis.",
     seoLinkLive: "Scores de football en direct et classements",
     seoLinkCustom: "Créer une ligue de football personnalisée",
+    seoLinkClt: "Créer sa propre Ligue des champions",
+    seoLinkWc: "Tableau de Coupe du monde entre amis",
+    seoLinkBracket: "Générateur de tableau de tournoi",
 
 
     // Live Data
@@ -1563,6 +1572,9 @@ export const langMap = {
     seoFeat4Text: " - создайте свою лигу или турнирную сетку и пригласите друзей.",
     seoLinkLive: "Футбол онлайн: счет и турнирные таблицы",
     seoLinkCustom: "Создать свою футбольную лигу",
+    seoLinkClt: "Создать свою Лигу чемпионов",
+    seoLinkWc: "Сетка чемпионата мира с друзьями",
+    seoLinkBracket: "Конструктор турнирной сетки",
 
 
     // Live Data
