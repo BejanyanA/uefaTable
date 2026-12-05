@@ -1422,7 +1422,7 @@ export const langMap = {
     login: "Войти",
     logout: "🚪 Выйти",
     register: "Регистрация",
-    registerBtn: "Зарегистрироваться",
+    registerBtn: "Регистрация",
     registerSubmit: "Отправить",
     email: "Email",
     password: "Пароль",
