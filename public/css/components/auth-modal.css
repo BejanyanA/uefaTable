@@ -12,12 +12,31 @@
   --auth-label: rgba(235, 235, 245, 0.6);   /* secondaryLabel */
   --auth-blue: #0a84ff;                     /* systemBlue */
   --auth-red: #ff453a;                      /* systemRed */
-  background: rgba(0, 0, 0, 0.55);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  --auth-dim: rgba(0, 0, 0, 0.55);
+  background: transparent;
   padding: 16px;
   overflow-y: auto;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* The dimmed, blurred page behind the card, on its own layer: while the
+   keyboard is up, ModalManager.js makes the window only as tall as the part
+   above it, but Safari's keyboard is see-through, so this layer stays full
+   size and reaches under it (owner, 2026-12-05: the page showed sharp behind
+   the keyboard). Fixed to the screen, not to the window: the window has no
+   filter or transform, so it is not this layer's containing block. */
+.modal.auth-modal::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 200vh;
+  z-index: -1;
+  background: var(--auth-dim);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  pointer-events: none;
 }
 
 .auth-modal .modal-content {
@@ -269,8 +288,8 @@
    above the keyboard; margin: auto lets it scroll if it is taller. */
 @media (max-width: 768px) {
   .modal.auth-modal {
+    --auth-dim: rgba(0, 0, 0, 0.6);
     padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);
-    background: rgba(0, 0, 0, 0.6);
   }
 
   .auth-modal .modal-content {
