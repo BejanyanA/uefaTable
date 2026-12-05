@@ -57,10 +57,10 @@ at.
 | `matches.css`, `knockouts.css`, `stage.css`, `instances.css` | Every custom-league format - Champions League, Europa League, EURO, World Cup; club and national; group stage and knockout-only | At least one club league and one national league, group and knockout views |
 | Any CSS with a `@media` rule | The other side of that width | Each side of every breakpoint you edit (480 px is the common one) |
 | `public/index.html` | First paint, the preload list, the pre-paint `not-home-route` script, server-side translation | Home in en, fr, am and ru on a cold load; `npm run preloads:check` |
-| HTML together with a CSS or JS file | Visitors whose browser still has the old file | Change the file's address (`?v=N` in the `<link>` or `<script>`) |
+| HTML together with a CSS file | Visitors whose browser still has the old file | Change the file's address (`?v=N` in the `<link>`) |
 | Any visible text | Four languages; some text is also translated on the server | Keys in `public/js/shared/langMap.js` for en, fr, am, ru; `SHELL_TEXT` and `LOCALIZED_HOME` in `public/_worker.js` if it is on the home shell |
 | Routes or screens | `public/js/shared/appRoutes.js` (one list for the browser and the Pages worker), `router.js`, `_routes.json`, noindex on private routes | Open the address directly AND reach it by clicking; an unknown address still returns 404 |
-| Module imports (add, remove, rename a file in `public/js`) | The preload list in `index.html` | `npm run preloads` |
+| Any file in `public/js` (a change, a new file, a rename) | The import map and preload list in `index.html`: each module's address carries its content hash, so browsers never run an old copy with a new page (Safari did, 2026-12-05: Russian broke) | `npm run preloads`, then commit `index.html` with the change; `npm run check` fails until you do |
 | Titles, descriptions, canonical, hreflang, structured data, `sitemap.xml`, `robots.txt`, the landing pages | Google indexing, which took real work to fix | View source in every language; language links must go both ways (`npm run check` reads them); do not change addresses that are indexed |
 | Login, logout, anything that depends on who is signed in | The same screen for a visitor, a signed-in user, and right after signing in | All three, including going Home from another screen after login |
 | `public/js/services/config.js`, `utils/helper.js` (allowed origins) | Which API each site talks to, and who the API accepts | Dev site talks to the dev API; production accepts only production |

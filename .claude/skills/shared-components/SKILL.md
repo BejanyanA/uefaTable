@@ -121,5 +121,6 @@ properties for the same look, are a copy: merge them.
 1. Every place that shows the piece still looks and behaves as before (open
    each one; the inventory says where they are).
 2. The searches above find no new copy.
-3. `npm test`, `npm run check -- --local`, `npm run preloads`.
+3. `npm run preloads` (after any change in `public/js`), `npm test`,
+   `npm run check -- --local`.
 4. Add a new shared piece to the inventory above in the same change.

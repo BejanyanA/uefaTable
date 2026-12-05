@@ -54,11 +54,12 @@ for (const file of scripts) {
 }
 check(`${scripts.length} scripts parse`, broken.length === 0, broken.join("; "));
 
-// 2. The preload list in index.html matches the real imports.
+// 2. The module block in index.html (import map with content hashes, preload
+// list, app.js tag) matches the files in public/js.
 try {
   execFileSync(process.execPath, [join(root, "tools/update-preloads.mjs"), "--check"], { stdio: "pipe" });
-  ok("preload list is up to date");
-} catch { fail("preload list is up to date", "run: npm run preloads"); }
+  ok("module addresses and preloads are up to date");
+} catch { fail("module addresses and preloads are up to date", "run: npm run preloads"); }
 
 // 3. Every translation key exists in every language.
 const { langMap } = await import(pathToFileURL(join(root, "public/js/shared/langMap.js")).href);

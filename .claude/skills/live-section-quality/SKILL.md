@@ -173,9 +173,10 @@ often we ask, how much we send and how we draw. Hold these:
   standings or finished matches. Stop timers when leaving Live.
 - **Change the page in place.** Compare by match or team id and touch only the
   cells that changed. No `innerHTML` of the whole list on every refresh.
-- **Keep the home page light.** Live code should load when Live opens. If you
-  add or remove a module import, run `npm run preloads` so the preload list in
-  `index.html` matches.
+- **Keep the home page light.** Live code should load when Live opens. After
+  any change to a file in `public/js`, run `npm run preloads` so the import
+  map (each module's address with its content hash) and the preload list in
+  `index.html` match.
 - **No new libraries, frameworks, web fonts or build step.** The site is plain
   JS modules and CSS, and the owner has ruled out bundling. A few hundred
   lines of our own code beat a dependency here.
