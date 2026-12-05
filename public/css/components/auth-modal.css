@@ -42,7 +42,8 @@
   to { opacity: 1; transform: none; }
 }
 
-.auth-modal h2 {
+.modal.auth-modal h2 {
+  width: auto;           /* modal.css makes it 100%, which ignores the side margins */
   margin: 0 44px 24px;
   overflow-wrap: anywhere;
   font-size: 1.5rem;
@@ -277,7 +278,7 @@
     margin: 0 auto;
   }
 
-  .auth-modal h2 {
+  .modal.auth-modal h2 {
     font-size: 1.25rem;
     margin: 4px 44px 20px;
   }
