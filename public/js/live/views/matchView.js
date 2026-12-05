@@ -10,7 +10,7 @@ import { t } from "../texts.js";
 import * as api from "../api.js";
 import {
   dateParts, eventMinute, eventMinuteParts, familyName, initialName, kickoffDateTime, kickoffTime, localDate, matchStatus,
-  scoreText, statShares, statText, updatedAgo,
+  roundName, scoreText, statShares, statText, updatedAgo,
 } from "../format.js";
 import { isMatchFavorite, toggleMatch } from "../favorites.js";
 import { createMatchStore } from "../matchStore.js";
@@ -458,7 +458,8 @@ function drawHead(self, data) {
 
   const comp = el("div", "lvd-comp");
   if (competition) comp.append(logo(competition.logo, 18, "lvd-comp-logo"), el("span", "lvd-comp-name", competition.name));
-  if (match.round) comp.append(el("span", "lvd-comp-round", match.round));
+  // "Regular Season - 15" reads "Matchday 15" in the visitor's language.
+  if (match.round) comp.append(el("span", "lvd-comp-round", roundName(match.round, t)));
   parts.push(comp);
 
   const status = matchStatus(match);

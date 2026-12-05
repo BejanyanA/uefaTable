@@ -1883,7 +1883,7 @@ export const langMap = {
     friend_rejected_success: "Заявка пользователя отклонена",
     friend_deleted_success: "Пользователь удален из друзей",
     wrong_current_password: "Неверный текущий пароль",
-    footerAbout: "О сайте",
+    footerAbout: "О проекте",
     footerContact: "Контакты",
     footerPrivacy: "Политика конфиденциальности",
     footerNotice: "UEFA Results не связан с УЕФА, ФИФА или каким-либо клубом, лигой или федерацией. Названия, логотипы и изображения команд и турниров принадлежат их владельцам и используются только для их обозначения.",
