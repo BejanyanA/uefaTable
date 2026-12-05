@@ -210,11 +210,15 @@ footer.page-footer {
   color: #ffffff;
 }
 
+/* Wraps onto a second line, inside 16px from the edges, when the words are
+   long (Russian, small phones) instead of running into the screen's edges. */
 .footer-links {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 6px 16px;
   margin-bottom: 10px;
+  padding: 0 16px;
 }
 
 .footer-links a {
