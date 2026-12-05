@@ -135,6 +135,16 @@ Shapes and sizes:
 - **Inputs:** `style.css` gives every input a box, border and shadow with
   `!important`; an iOS search field must override all three, or it shows two
   backgrounds.
+- **No zoom when a field is tapped** (owner, 2026-12-05): Safari zooms into a
+  field with text under 16px. On iPhone and iPad an inline script in
+  `index.html` adds `maximum-scale=1.0` to the viewport (Safari then stops
+  zooming into fields but still allows pinch zoom); Android keeps the plain
+  viewport, since it does not zoom into fields and a zoom limit there would
+  block pinch zoom. New fields still use 16px or more (iOS body is 17px).
+- **Login and Sign Up** (`auth-modal.css`, owner 2026-12-05): a frosted
+  `#1c1c1e` card, 54px `#2c2c2e` fields with the label inside, a full-width
+  systemBlue button, the round glass close button. Other modals still use
+  the old `modal.css`.
 
 Motion: short and quiet (about 0.2-0.3s, ease-out). Respect
 `prefers-reduced-motion`.

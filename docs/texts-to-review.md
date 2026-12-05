@@ -380,3 +380,13 @@ language. They now follow the language and lead to that language's page.
 The Russian footer link "Политика конфиденциальности" became
 "Конфиденциальность" (owner, 2026-12-05: it did not fit on phones), the short
 form French and Armenian use too.
+
+## 16. Login and Sign Up windows (written on 2026-12-05)
+
+A line under each window's button, leading to the other window. The
+sign-up button now says "Sign Up" (the existing text) instead of "Submit".
+
+| English | French | Armenian | Russian |
+| --- | --- | --- | --- |
+| No account yet? | Pas encore de compte ? | Դեռ հաշիվ չունե՞ք | Еще нет аккаунта? |
+| Already have an account? | Vous avez déjà un compte ? | Արդեն հաշիվ ունե՞ք | Уже есть аккаунт? |
