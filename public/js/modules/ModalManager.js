@@ -30,13 +30,17 @@ function fitToVisibleArea() {
 }
 
 // Scrolls the window so the focused field and its error line are inside it.
+// A password field (the one with the eye) brings the main button into view
+// too, so Sign Up can be pressed without scrolling (owner, 2026-12-05). The
+// field itself always stays in view, even when the button cannot fit.
 function showFocusedField() {
   const field = document.activeElement;
   if (!fitted || !field || field === fitted || !fitted.contains(field)) return;
   const block = field.closest(".input-league-name") || field;
   const error = block.nextElementSibling?.classList.contains("error") ? block.nextElementSibling : null;
+  const button = block.querySelector(".toggle-password") ? fitted.querySelector(".auth-submit") : null;
   const top = block.getBoundingClientRect().top;
-  const bottom = (error || block).getBoundingClientRect().bottom;
+  const bottom = (button || error || block).getBoundingClientRect().bottom;
   const area = fitted.getBoundingClientRect();
   if (bottom > area.bottom - FIELD_ROOM) {
     fitted.scrollTop += Math.min(bottom - (area.bottom - FIELD_ROOM), top - (area.top + FIELD_ROOM));
